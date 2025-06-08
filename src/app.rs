@@ -2,7 +2,7 @@ use std::{cell::RefCell, path::Path, rc::Rc};
 
 use anyhow::{Ok, Result};
 
-use crate::{api::HostApi, combatant::Combatant, game_state::GameState, wasm_runner::WasmRunner};
+use crate::{api::HostApi, game_state::GameState, wasm_runner::WasmRunner};
 
 pub struct App {
     runner: WasmRunner
