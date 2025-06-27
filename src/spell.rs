@@ -1,32 +1,25 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{combatant::AttributeType, game_state::TriggerType};
+use crate::{trigger::TriggerType};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spell {
     pub id: SpellID,
-    pub target_type: TargetType,
+    pub target_type: TargetType,    
     pub spell_type: SpellType,
-    pub scaling: Vec<ScalingFactor>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ScalingFactor {
-    pub stat: AttributeType,
-    pub multiplier: ScalingType,
-}
-
-/// An effect is an Event Listener, whenever a trigger happens
+/// An effect is an Event Listener
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Effect {
     pub id: EffectID,
-    pub remaining_turns: Option<u32>,
-    pub triggers: Option<Vec<TriggerType>>,
-    pub data: serde_json::Value,
+    pub remaining_turns: Option<u32>,           // Can have infinite turns (mainly caused by passives or items)
+    pub triggers: Option<Vec<TriggerType>>,     // List of triggers listened by the Effect
+    pub data: serde_json::Value,                // ? Maybe unnecessary
 }
 
-pub type SpellID = String;
-pub type EffectID = String;
+pub type SpellID = String;                      // ? Maybe use int
+pub type EffectID = String;                     // ? Maybe use int
 
 pub const SPELL_TYPE_COUNT: usize = 13;
 
@@ -73,5 +66,3 @@ pub enum ScalingType {
     D,
     E,
 }
-
-

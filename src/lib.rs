@@ -13,10 +13,7 @@ mod tests {
     }
 }
 
-mod api;
 mod combatant;
-mod app;
-mod game_state;
 mod spell;
 mod stats;
-mod wasm_runner;
+mod trigger;
