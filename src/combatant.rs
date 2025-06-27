@@ -5,9 +5,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
-    spell::{DamageType, Effect, EffectID, SpellID},
+    effect::{Effect, EffectID, TriggerType},
+    spell::{DamageType, SpellID},
     stats::{CombatStats, EffectiveValue},
-    trigger::TriggerType,
 };
 
 /// The basis of a Combat Character
@@ -93,11 +93,14 @@ impl Combatant {
             .unwrap_or(false);
 
         let stack_count = data.get("stacks").and_then(Value::as_u64).unwrap_or(1) as u32;
-        info!("Effect is{}stackable", if stackable { " " } else { " not " });
+        info!(
+            "Effect is{}stackable",
+            if stackable { " " } else { " not " }
+        );
 
         if let Some(existing) = self.effects.get_mut(&effect_id) {
             info!("The combatant {} already has this effect", self.id);
-            
+
             if stackable {
                 let prev = existing
                     .data
@@ -105,7 +108,12 @@ impl Combatant {
                     .and_then(Value::as_u64)
                     .unwrap_or(1);
                 existing.data["stacks"] = Value::from(prev + 1);
-                info!("Current stacks of Effect {} on Combatant {}: {}", effect_id, self.id, prev + 1);
+                info!(
+                    "Current stacks of Effect {} on Combatant {}: {}",
+                    effect_id,
+                    self.id,
+                    prev + 1
+                );
             }
             return;
         }

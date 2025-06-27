@@ -1,25 +1,20 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{trigger::TriggerType};
+use crate::combatant::Combatant;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spell {
     pub id: SpellID,
-    pub target_type: TargetType,    
+    pub target_type: TargetType,
     pub spell_type: SpellType,
 }
 
-/// An effect is an Event Listener
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Effect {
-    pub id: EffectID,
-    pub remaining_turns: Option<u32>,           // Can have infinite turns (mainly caused by passives or items)
-    pub triggers: Option<Vec<TriggerType>>,     // List of triggers listened by the Effect
-    pub data: serde_json::Value,                // ? Maybe unnecessary
+pub trait SpellTrait {
+    fn id(&self) -> &SpellID;
+    fn cast(&self, caster: &mut Combatant);
 }
 
-pub type SpellID = String;                      // ? Maybe use int
-pub type EffectID = String;                     // ? Maybe use int
+pub type SpellID = String; // ? Maybe use int
 
 pub const SPELL_TYPE_COUNT: usize = 13;
 

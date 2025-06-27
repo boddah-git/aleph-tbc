@@ -6,15 +6,15 @@ use crate::spell::SPELL_TYPE_COUNT;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct CombatStats {
-    pub max_hp: EffectiveValue<i32>,        // Max HP
-    pub max_sp: EffectiveValue<i32>,        // Max SP
-    pub max_poise: EffectiveValue<f32>,     // Max Poise/Parry Health
-    pub load: EffectiveValue<f32>,          // Max Item Load
-    pub skill_slots: EffectiveValue<u8>,    // Max Skill Slots
-    pub cast_speed: EffectiveValue<i32>,    // Turn Order Priority
+    pub max_hp: EffectiveValue<i32>,     // Max HP
+    pub max_sp: EffectiveValue<i32>,     // Max SP
+    pub max_poise: EffectiveValue<f32>,  // Max Poise/Parry Health
+    pub load: EffectiveValue<f32>,       // Max Item Load
+    pub skill_slots: EffectiveValue<u8>, // Max Skill Slots
+    pub cast_speed: EffectiveValue<i32>, // Turn Order Priority
 
-    pub proficiency: TypeModifierArray,     // Damage Dealt Multiplier
-    pub vs: TypeModifierArray,              // Damage Received Divider
+    pub proficiency: TypeModifierArray, // Damage Dealt Multiplier
+    pub vs: TypeModifierArray,          // Damage Received Divider
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -22,9 +22,9 @@ pub struct EffectiveValue<T>
 where
     T: Copy + NumCast + std::ops::Add<Output = T>,
 {
-    pub base_value: T,                      // Value unaltered throughout combat
-    pub adder: T,                           // Absolute value
-    pub multiplier: f32,                    // Multiplicative value
+    pub base_value: T,   // Value unaltered throughout combat
+    pub adder: T,        // Absolute value
+    pub multiplier: f32, // Multiplicative value
 }
 
 impl<T> EffectiveValue<T>

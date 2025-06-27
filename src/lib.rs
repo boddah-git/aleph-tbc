@@ -14,6 +14,8 @@ mod tests {
 }
 
 mod combatant;
+mod effect;
+mod registry;
 mod spell;
+mod state;
 mod stats;
-mod trigger;
