@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
-    effect::{Effect, EffectID, TriggerType},
+    effect::{Effect, EffectID, EventType},
     spell::{DamageType, SpellID},
     stats::{CombatStats, EffectiveValue},
 };
@@ -22,7 +22,7 @@ pub struct Combatant {
     pub stats: CombatStats,
     pub spells: Vec<SpellID>,
     pub effects: HashMap<EffectID, Effect>,
-    pub effect_triggers: HashMap<TriggerType, Vec<EffectID>>,
+    pub effect_triggers: HashMap<EventType, Vec<EffectID>>,
     pub attributes: Option<Attributes>,
 }
 
@@ -125,13 +125,12 @@ impl Combatant {
         }
 
         trace!("Registering triggers...");
-        let mut triggers = Vec::<TriggerType>::new();
+        let mut triggers = Vec::<EventType>::new();
 
         if let Some(triggers_arr) = data.get("triggers").and_then(Value::as_array) {
             for t in triggers_arr.iter().filter_map(Value::as_str) {
                 // Parse the string into TriggerType, expecting values like "OnParrySuccess", "OnTurnStart", etc.
-                if let Ok(trigger_type) = serde_json::from_str::<TriggerType>(&format!("\"{}\"", t))
-                {
+                if let Ok(trigger_type) = serde_json::from_str::<EventType>(&format!("\"{}\"", t)) {
                     triggers.push(trigger_type.clone());
 
                     if let Some(vec) = self.effect_triggers.get_mut(&trigger_type) {
@@ -150,7 +149,7 @@ impl Combatant {
         let effect = Effect {
             id: effect_id.clone(),
             remaining_turns: data.get("turns").and_then(Value::as_u64).map(|v| v as u32),
-            triggers: Some(triggers),
+            events: Some(triggers),
             data,
         };
         self.effects.insert(effect_id, effect);
@@ -160,7 +159,7 @@ impl Combatant {
     pub fn remove_effect(&mut self, effect_id: EffectID) {
         // TODO Add OnRemoveTrigger
         // 1. Remove any entries in `effect_triggers` whose value equals `effect_id`
-        if let Some(triggers) = &self.effects.get(&effect_id).unwrap().triggers {
+        if let Some(triggers) = &self.effects.get(&effect_id).unwrap().events {
             for trigger in triggers {
                 self.effect_triggers
                     .get_mut(&trigger)
@@ -173,7 +172,7 @@ impl Combatant {
         self.effects.remove(&effect_id);
     }
 
-    pub fn get_effects_for_trigger(&self, trigger: TriggerType) -> Option<Vec<EffectID>> {
+    pub fn get_effects_for_trigger(&self, trigger: EventType) -> Option<Vec<EffectID>> {
         self.effect_triggers.get(&trigger).cloned()
     }
 }
