@@ -5,19 +5,20 @@ use serde::{Deserialize, Serialize};
 pub struct Effect {
     pub id: EffectID,
     pub remaining_turns: Option<u32>, // Can have infinite turns (mainly caused by passives or items)
-    pub triggers: Option<Vec<TriggerType>>, // List of triggers listened by the Effect
+    pub events: Option<Vec<EventType>>, // List of triggers listened by the Effect
     pub data: serde_json::Value,      // ? Maybe unnecessary
 }
 
 pub trait EffectTrait {
     fn id(&self) -> &EffectID;
-    fn handle_trigger(&self);
+    fn get_events(&self) -> &Option<Vec<EventType>>;
+    fn handle_event(&self);
 }
 
 pub type EffectID = String; // ? Maybe use int
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-pub enum TriggerType {
+pub enum EventType {
     OnBattleStart,
     OnTurnStart,
     OnTurnEnd,
