@@ -20,6 +20,11 @@ pub struct BattleState {
 }
 
 impl BattleState {
+    /// Add a combatant to the battle state, used for Summons, new Encounters, etc.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an error if the combatant ID is already present in the field.
     pub fn add_combatant(
         &mut self,
         combatant: Combatant,
@@ -32,7 +37,7 @@ impl BattleState {
         };
 
         trace!("Verifying if Combatant {} is already in battle", id,);
-        if self.combatants.contains_key(&id) && vec.contains(&id) {
+        if self.combatants.contains_key(&id) {
             return Err(anyhow!("Combatant is already in battle"));
         }
 
@@ -43,6 +48,11 @@ impl BattleState {
         Ok(())
     }
 
+    /// Call all effects from all combatants triggered by a certain event.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an error if an effect ID that should be triggered in any combatant doesn't exist.
     pub fn trigger_event(&mut self, event: EventTriggerType) -> anyhow::Result<(), Error> {
         for combatant in self.combatants.values() {
             if let Some(effects) = combatant.effect_triggers.get(&event) {
@@ -57,6 +67,11 @@ impl BattleState {
         Ok(())
     }
 
+    /// Proceeds to the next turn. Returns the overall turn and the waiting combatant's ID.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an error if somehow the next combatant doesn't have an ID.
     pub fn next_turn(&mut self) -> anyhow::Result<(u32, CombatantID)> {
         let size = self.turn_order.len() as u32;
         self.turn_idx = (self.turn_idx + 1) % size;
