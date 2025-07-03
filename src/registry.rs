@@ -20,14 +20,6 @@ impl CombatRegistry {
         self.native_effects.insert(effect.id().to_string(), effect);
     }
 
-    pub fn get_spell(&self, spell_id: SpellID) -> anyhow::Result<Box<dyn SpellTrait>> {
-        if let Some(spell) = self.native_spells.get(&spell_id) {
-            todo!()
-        } else {
-            return Err(anyhow!("No spell found with id {}", spell_id));
-        }
-    }
-
     pub fn handle_event_for_effect(
         &self,
         effect_id: EffectID,
