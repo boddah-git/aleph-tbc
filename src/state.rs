@@ -31,19 +31,18 @@ impl BattleState {
         combatant_type: CombatantType,
     ) -> anyhow::Result<(), Error> {
         let id = combatant.id;
-        let vec = match combatant_type {
-            CombatantType::ALLY => &mut self.allies,
-            CombatantType::ENEMY => &mut self.enemies,
-        };
 
-        trace!("Verifying if Combatant {} is already in battle", id,);
+        trace!("Verifying if Combatant {} is already in battle", id);
         if self.combatants.contains_key(&id) {
             return Err(anyhow!("Combatant is already in battle"));
         }
 
         trace!("Adding Combatant {} into battle", id);
-        self.combatants.insert(id, combatant);
-        vec.push(id);
+        self.combatants.insert(id, combatant); // Adding to global combatant list
+        match combatant_type {
+            CombatantType::ALLY => self.allies.push(id), // Adding to respective team
+            CombatantType::ENEMY => self.allies.push(id),
+        }
 
         Ok(())
     }
@@ -56,8 +55,9 @@ impl BattleState {
     pub fn trigger_event(&mut self, event: EventTriggerType) -> anyhow::Result<(), Error> {
         for combatant in self.combatants.values() {
             if let Some(effects) = combatant.effect_triggers.get(&event) {
+                trace!("Trigger found for combatant {}", combatant.id);
                 for effect_id in effects {
-                    get_registry().handle_event_for_effect(effect_id.to_string(), event.clone())?;
+                    get_registry().handle_event_for_effect(effect_id.to_string(), event.clone())?; // ? May be incorrect
                 }
             } else {
                 trace!("No trigger found for combatant {}", combatant.id);
@@ -73,6 +73,8 @@ impl BattleState {
     ///
     /// This function will return an error if somehow the next combatant doesn't have an ID.
     pub fn next_turn(&mut self) -> anyhow::Result<(u32, CombatantID)> {
+        // ? Maybe have absolute and mutable turn queues for temporal turns that are cleaned up every overall turn completion
+
         let size = self.turn_order.len() as u32;
         self.turn_idx = (self.turn_idx + 1) % size;
 

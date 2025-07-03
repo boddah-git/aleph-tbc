@@ -4,6 +4,7 @@ use crate::combatant::Combatant;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spell {
+    // ? Necessary?
     pub id: SpellID,
     pub target_type: TargetType,
     pub spell_type: SpellType,
@@ -21,6 +22,7 @@ pub const SPELL_TYPE_COUNT: usize = 13;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[repr(usize)]
 pub enum DamageType {
+    // ? Maybe make it scalable, not Aleph-Dependent
     Slash = 0,
     Pierce,
     Blunt,
@@ -48,6 +50,7 @@ pub enum TargetType {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SpellType {
+    // ? Maybe should be in front
     Active,
     Passive,
 }

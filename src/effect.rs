@@ -6,7 +6,7 @@ pub struct Effect {
     pub id: EffectID,
     pub remaining_turns: Option<u32>, // Can have infinite turns (mainly caused by passives or items)
     pub events: Option<Vec<EventTriggerType>>, // List of triggers listened by the Effect
-    pub data: serde_json::Value,      // ? Maybe unnecessary
+    pub data: serde_json::Value,      // ? Maybe unnecessary/not correct
 }
 
 pub trait EffectTrait {
