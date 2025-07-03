@@ -5,7 +5,8 @@ use log::{info, trace};
 
 use crate::{
     combatant::{Combatant, CombatantID},
-    effect::EventType,
+    effect::EventTriggerType,
+    registry::get_registry,
 };
 
 pub struct BattleState {
@@ -42,8 +43,18 @@ impl BattleState {
         Ok(())
     }
 
-    pub fn trigger_event(&mut self, event: EventType) -> anyhow::Result<(), Error> {
-        todo!()
+    pub fn trigger_event(&mut self, event: EventTriggerType) -> anyhow::Result<(), Error> {
+        for combatant in self.combatants.values() {
+            if let Some(effects) = combatant.effect_triggers.get(&event) {
+                for effect_id in effects {
+                    get_registry().handle_event_for_effect(effect_id.to_string(), event.clone())?;
+                }
+            } else {
+                trace!("No trigger found for combatant {}", combatant.id);
+            }
+        }
+
+        Ok(())
     }
 
     pub fn next_turn(&mut self) -> anyhow::Result<(u32, CombatantID)> {
@@ -55,12 +66,11 @@ impl BattleState {
             self.turn += 1;
         }
 
-        let current_combatant = match self.turn_order.get(self.turn_idx as usize) {
-            Some(id) => id.clone(),
-            _ => return Err(anyhow!("No combatant id in index {}", self.turn_idx)),
-        };
-
-        Ok((self.turn, current_combatant))
+        if let Some(current_combatant) = self.turn_order.get(self.turn_idx as usize) {
+            Ok((self.turn, current_combatant.clone()))
+        } else {
+            return Err(anyhow!("No combatant id in index {}", self.turn_idx));
+        }
     }
 }
 
