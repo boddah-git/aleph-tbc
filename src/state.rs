@@ -53,17 +53,7 @@ impl BattleState {
     ///
     /// This function will return an error if an effect ID that should be triggered in any combatant doesn't exist.
     pub fn trigger_event(&mut self, event: EventTriggerType) -> anyhow::Result<(), Error> {
-        for combatant in self.combatants.values() {
-            if let Some(effects) = combatant.effect_triggers.get(&event) {
-                trace!("Trigger found for combatant {}", combatant.id);
-                for effect_id in effects {
-                    get_registry().handle_event_for_effect(effect_id.to_string(), event.clone())?; // ? May be incorrect
-                }
-            } else {
-                trace!("No trigger found for combatant {}", combatant.id);
-            }
-        }
-
+        // TODO
         Ok(())
     }
 

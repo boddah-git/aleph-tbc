@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
-    effect::{Effect, EffectID, EventTriggerType},
+    effect::{Effect, EffectData, EffectID, EventTriggerType},
     spell::{DamageType, SpellID},
     stats::{CombatStats, EffectiveValue},
 };
@@ -21,7 +21,7 @@ pub struct Combatant {
 
     pub stats: CombatStats,
     pub spells: Vec<SpellID>,
-    pub effects: HashMap<EffectID, Effect>,
+    pub effects: HashMap<EffectID, EffectData>,
     pub effect_triggers: HashMap<EventTriggerType, Vec<EffectID>>,
     pub attributes: Option<Attributes>,
 }
@@ -83,16 +83,12 @@ impl Combatant {
     }
 
     /// Adds (or stacks) an effect. Registers any triggers into `effect_triggers`.
-    pub fn add_effect(&mut self, effect_id: EffectID, mut data: Value) {
+    pub fn add_effect(&mut self, effect_id: EffectID, data: EffectData) {
         trace!("Adding Effect {} to Combatant {}", effect_id, self.id);
 
         trace!("Checking the effect's stackability and existance");
-        let stackable = data
-            .get("stackable")
-            .and_then(Value::as_bool)
-            .unwrap_or(false);
+        let stackable = data.stacks.is_some();
 
-        let stack_count = data.get("stacks").and_then(Value::as_u64).unwrap_or(1) as u32;
         info!(
             "Effect is{}stackable",
             if stackable { " " } else { " not " }
@@ -102,18 +98,7 @@ impl Combatant {
             info!("The combatant {} already has this effect", self.id);
 
             if stackable {
-                let prev = existing
-                    .data
-                    .get("stacks")
-                    .and_then(Value::as_u64)
-                    .unwrap_or(1);
-                existing.data["stacks"] = Value::from(prev + 1);
-                info!(
-                    "Current stacks of Effect {} on Combatant {}: {}",
-                    effect_id,
-                    self.id,
-                    prev + 1
-                );
+                // TODO
             }
             return;
         }
@@ -121,54 +106,23 @@ impl Combatant {
         info!("The effect is not present, adding...");
         if stackable {
             trace!("Initializing stacks...");
-            data["stacks"] = Value::from(stack_count);
+            // TODO
         }
 
         trace!("Registering triggers...");
         let mut triggers = Vec::<EventTriggerType>::new();
 
-        if let Some(triggers_arr) = data.get("triggers").and_then(Value::as_array) {
-            for t in triggers_arr.iter().filter_map(Value::as_str) {
-                // Parse the string into TriggerType, expecting values like "OnParrySuccess", "OnTurnStart", etc.
-                if let Ok(trigger_type) =
-                    serde_json::from_str::<EventTriggerType>(&format!("\"{}\"", t))
-                {
-                    triggers.push(trigger_type.clone());
-
-                    if let Some(vec) = self.effect_triggers.get_mut(&trigger_type) {
-                        vec.push(effect_id.clone());
-                    } else {
-                        let mut vec = Vec::<EffectID>::new();
-                        vec.push(effect_id.clone());
-
-                        self.effect_triggers.insert(trigger_type, vec);
-                    }
-                }
-            }
-        }
+        // TODO
 
         trace!("Adding effect to combatant...");
-        let effect = Effect {
-            id: effect_id.clone(),
-            remaining_turns: data.get("turns").and_then(Value::as_u64).map(|v| v as u32),
-            events: Some(triggers),
-            data,
-        };
-        self.effects.insert(effect_id, effect);
+        self.effects.insert(effect_id, data);
     }
 
     /// Removes an effect entirely, and also prunes its triggers from `effect_triggers`.
     pub fn remove_effect(&mut self, effect_id: EffectID) {
         // TODO Add OnRemoveTrigger
         // 1. Remove any entries in `effect_triggers` whose value equals `effect_id`
-        if let Some(triggers) = &self.effects.get(&effect_id).unwrap().events {
-            for trigger in triggers {
-                self.effect_triggers
-                    .get_mut(&trigger)
-                    .unwrap()
-                    .retain(|eid| *eid != effect_id)
-            }
-        }
+        // TODO
 
         // 2. Remove from `effects` map
         self.effects.remove(&effect_id);

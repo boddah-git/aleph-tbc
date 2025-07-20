@@ -1,15 +1,30 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
+use crate::combatant::CombatantID;
+
 /// An effect is an Event Listener
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Effect {
     pub id: EffectID,
-    pub remaining_turns: Option<u32>, // Can have infinite turns (mainly caused by passives or items)
-    pub events: Option<Vec<EventTriggerType>>, // List of triggers listened by the Effect
-    pub data: serde_json::Value,      // ? Maybe unnecessary/not correct
+    pub turns: Option<u32>, // Can have infinite turns (mainly caused by passives or items)
+    pub stackable: bool,
+
+    pub events: HashMap<EventTriggerType, Box<dyn Fn(EffectData) -> anyhow::Result<()> + Send + Sync>>,
 }
 
-pub trait EffectTrait {
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EffectData {
+    pub elapsed_turns: u32,
+    pub caster: CombatantID,
+    pub target: CombatantID,
+    
+    pub stacks: Option<u8>,
+    
+    pub extra_data: Option<serde_json::Value>
+}
+
+pub trait EffectTrait { // ? Maybe use something else
     fn id(&self) -> &EffectID;
     fn get_events(&self) -> &Option<Vec<EventTriggerType>>;
     fn handle_event(&self, event: EventTriggerType);
