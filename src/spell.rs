@@ -2,17 +2,12 @@ use serde::{Deserialize, Serialize};
 
 use crate::combatant::Combatant;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Spell {
-    // ? Necessary?
     pub id: SpellID,
     pub target_type: TargetType,
     pub spell_type: SpellType,
-}
 
-pub trait SpellTrait {
-    fn id(&self) -> &SpellID;
-    fn cast(&self, caster: &mut Combatant);
+    pub cast: Box<dyn Fn() -> anyhow::Result<()> + Send + Sync>
 }
 
 pub type SpellID = String; // ? Maybe use int

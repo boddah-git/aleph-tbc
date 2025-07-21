@@ -36,6 +36,7 @@ dependencies = [
  "log",
  "num-traits",
  "num_enum",
+ "once_cell",
  "serde",
  "serde_json",
  "tokio",

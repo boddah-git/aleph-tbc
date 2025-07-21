@@ -24,12 +24,6 @@ pub struct EffectData {
     pub extra_data: Option<serde_json::Value>
 }
 
-pub trait EffectTrait { // ? Maybe use something else
-    fn id(&self) -> &EffectID;
-    fn get_events(&self) -> &Option<Vec<EventTriggerType>>;
-    fn handle_event(&self, event: EventTriggerType);
-}
-
 pub type EffectID = String; // ? Maybe use int
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]

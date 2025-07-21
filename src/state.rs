@@ -6,7 +6,6 @@ use log::{info, trace};
 use crate::{
     combatant::{Combatant, CombatantID},
     effect::EventTriggerType,
-    registry::get_registry,
 };
 
 pub struct BattleState {
