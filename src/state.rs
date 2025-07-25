@@ -5,16 +5,18 @@ use log::{info, trace};
 
 use crate::{
     combatant::{Combatant, CombatantID},
-    effect::EventTriggerType,
+    effect::{EventTriggerData, EventTriggerType},
 };
+
+pub type Turn = u32;
 
 pub struct BattleState {
     pub combatants: HashMap<CombatantID, Combatant>,
     pub allies: Vec<CombatantID>,
     pub enemies: Vec<CombatantID>,
 
-    pub turn: u32,
-    pub turn_idx: u32,
+    pub turn: Turn,
+    pub turn_idx: Turn,
     pub turn_order: Vec<CombatantID>,
 }
 
@@ -51,7 +53,11 @@ impl BattleState {
     /// # Errors
     ///
     /// This function will return an error if an effect ID that should be triggered in any combatant doesn't exist.
-    pub fn trigger_event(&mut self, event: EventTriggerType) -> anyhow::Result<(), Error> {
+    pub fn trigger_event(
+        &mut self,
+        event: EventTriggerType,
+        event_data: EventTriggerData,
+    ) -> anyhow::Result<()> {
         // TODO
         Ok(())
     }
@@ -61,10 +67,10 @@ impl BattleState {
     /// # Errors
     ///
     /// This function will return an error if somehow the next combatant doesn't have an ID.
-    pub fn next_turn(&mut self) -> anyhow::Result<(u32, CombatantID)> {
+    pub fn next_turn(&mut self) -> anyhow::Result<(Turn, CombatantID)> {
         // ? Maybe have absolute and mutable turn queues for temporal turns that are cleaned up every overall turn completion
 
-        let size = self.turn_order.len() as u32;
+        let size = self.turn_order.len() as Turn;
         self.turn_idx = (self.turn_idx + 1) % size;
 
         if self.turn_idx == 0 {

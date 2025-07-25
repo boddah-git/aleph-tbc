@@ -1,13 +1,14 @@
 use std::{cmp::min, collections::HashMap};
 
+use anyhow::anyhow;
 use log::{info, trace};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::{
-    effect::{Effect, EffectData, EffectID, EventTriggerType},
+    effect::{EffectData, EffectID, EventTriggerType},
+    registry::NATIVE_REGISTRY,
     spell::{DamageType, SpellID},
-    stats::{CombatStats, EffectiveValue},
+    stats::{CombatStats, EffectiveValue, HP, Poise, SP},
 };
 
 /// The basis of a Combat Character
@@ -15,13 +16,13 @@ use crate::{
 pub struct Combatant {
     pub id: CombatantID,
 
-    pub current_hp: i32,
-    pub current_sp: i32,
-    pub current_poise: i32,
+    pub current_hp: HP,
+    pub current_sp: SP,
+    pub current_poise: Poise,
 
     pub stats: CombatStats,
     pub spells: Vec<SpellID>,
-    pub effects: HashMap<EffectID, EffectData>,
+    pub effects: HashMap<EffectID, EffectData>, // ? May be troublesome if two combatants cast the same effect on somebody
     pub effect_triggers: HashMap<EventTriggerType, Vec<EffectID>>,
     pub attributes: Option<Attributes>,
 }
@@ -46,7 +47,7 @@ impl Combatant {
     }
 
     /// Damage calculation (self is the Target), note that the Caster's `proficiency` has already been taken into account in `base_value`
-    pub fn apply_damage(&mut self, data: DamageData) -> i32 {
+    pub fn apply_damage(&mut self, data: DamageData) -> HP {
         trace!("Dealing damage to Combatant {}", self.id);
 
         let vs = match data.damage_type {
@@ -55,7 +56,7 @@ impl Combatant {
         };
 
         let effective_damage = min(
-            (vs * data.base_value).round() as i32, // base_value * vs
+            (vs * data.base_value).round() as HP, // base_value * vs
             self.current_hp,
         );
 
@@ -67,11 +68,11 @@ impl Combatant {
     }
 
     /// Healing calculation (self is the Target), note that the Caster's `proficiency` has already been taken into account in `base_value`
-    pub fn apply_heal(&mut self, base_value: f32) -> i32 {
+    pub fn apply_heal(&mut self, base_value: f32) -> HP {
         trace!("Healing Combatant {}", self.id);
 
         let effective_healing = min(
-            (base_value * self.stats.vs[DamageType::Support as usize].calculate()).round() as i32,
+            (base_value * self.stats.vs[DamageType::Support as usize].calculate()).round() as HP,
             self.stats.max_hp.calculate() - self.current_hp,
         );
 
@@ -83,7 +84,7 @@ impl Combatant {
     }
 
     /// Adds (or stacks) an effect. Registers any triggers into `effect_triggers`.
-    pub fn add_effect(&mut self, effect_id: EffectID, data: EffectData) {
+    pub fn add_effect(&mut self, effect_id: EffectID, data: EffectData) -> anyhow::Result<()> {
         trace!("Adding Effect {} to Combatant {}", effect_id, self.id);
 
         trace!("Checking the effect's stackability and existance");
@@ -98,24 +99,46 @@ impl Combatant {
             info!("The combatant {} already has this effect", self.id);
 
             if stackable {
-                // TODO
+                if let Some(mut stacks) = existing.stacks {
+                    stacks += 1;
+                }
             }
-            return;
+            return Ok(());
         }
 
-        info!("The effect is not present, adding...");
+        info!("The effect is not present, adding the effect...");
+        let mut data_copy = data.clone();
         if stackable {
             trace!("Initializing stacks...");
-            // TODO
+            data_copy.stacks = Some(1);
         }
 
+        if self.register_events(effect_id.clone()).is_ok() {
+            trace!("Adding effect to combatant...");
+            self.effects.insert(effect_id.clone(), data_copy);
+            return Ok(());
+        }
+
+        Err(anyhow!("Could not add effect {}", effect_id))
+    }
+
+    fn register_events(&mut self, effect_id: EffectID) -> anyhow::Result<()> {
         trace!("Registering triggers...");
-        let mut triggers = Vec::<EventTriggerType>::new();
-
-        // TODO
-
-        trace!("Adding effect to combatant...");
-        self.effects.insert(effect_id, data);
+        if let Some(vec) = NATIVE_REGISTRY.get_effect_events(effect_id.clone()).ok() {
+            for event in vec {
+                if let Some(vec) = self.effect_triggers.get_mut(&event) {
+                    vec.push(effect_id.clone()); // If the combatant was already triggered by that event...
+                } else {
+                    let vec = vec![effect_id.clone()]; // If not, I need to create the vector
+                    self.effect_triggers.insert(event, vec);
+                }
+            }
+            return Ok(());
+        }
+        Err(anyhow!(
+            "Could not register events for effect {}",
+            effect_id
+        ))
     }
 
     /// Removes an effect entirely, and also prunes its triggers from `effect_triggers`.

@@ -4,14 +4,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::spell::SPELL_TYPE_COUNT;
 
+pub type HP = u32;
+pub type SP = u32;
+pub type Poise = f32;
+pub type Load = f32;
+pub type SkillSlots = u8;
+pub type CastSpeed = u32;
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct CombatStats {
-    pub max_hp: EffectiveValue<i32>,     // Max HP
-    pub max_sp: EffectiveValue<i32>,     // Max SP
-    pub max_poise: EffectiveValue<f32>,  // Max Poise/Parry Health
-    pub load: EffectiveValue<f32>,       // Max Item Load
-    pub skill_slots: EffectiveValue<u8>, // Max Skill Slots
-    pub cast_speed: EffectiveValue<i32>, // Turn Order Priority
+    pub max_hp: EffectiveValue<HP>,              // Max HP
+    pub max_sp: EffectiveValue<SP>,              // Max SP
+    pub max_poise: EffectiveValue<Poise>,        // Max Poise/Parry Health
+    pub load: EffectiveValue<Load>,              // Max Item Load
+    pub skill_slots: EffectiveValue<SkillSlots>, // Max Skill Slots
+    pub cast_speed: EffectiveValue<CastSpeed>,   // Turn Order Priority
 
     pub proficiency: TypeModifierArray, // Damage Dealt Multiplier
     pub vs: TypeModifierArray,          // Damage Received Divider

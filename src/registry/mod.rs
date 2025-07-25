@@ -3,11 +3,13 @@ use once_cell::sync::Lazy;
 use std::collections::HashMap;
 
 use crate::{
-    effect::{Effect, EffectData, EffectID, EventTriggerType}, registry::effects::register_native_effects, spell::{Spell, SpellID}
+    effect::{Effect, EffectData, EffectID, EventTriggerType},
+    registry::effects::register_native_effects,
+    spell::{Spell, SpellID},
 };
 
-mod spells;
 mod effects;
+mod spells;
 
 pub struct CombatRegistry {
     spells: HashMap<SpellID, Spell>,
@@ -35,9 +37,23 @@ impl CombatRegistry {
             Err(anyhow!("No effect found with id '{}'", effect_id))
         }
     }
+
+    pub fn get_effect_events(&self, effect_id: EffectID) -> anyhow::Result<Vec<EventTriggerType>> {
+        if let Some(effect) = self.effects.get(&effect_id) {
+            let events = effect
+                .events
+                .keys()
+                .cloned()
+                .collect::<Vec<EventTriggerType>>();
+
+            Ok(events)
+        } else {
+            Err(anyhow!("No effect found with id '{}'", effect_id))
+        }
+    }
 }
 
-static NATIVE_REGISTRY: Lazy<CombatRegistry> = Lazy::new(|| {
-    CombatRegistry { spells: spells::register_native_spells(), effects: register_native_effects() }
+pub static NATIVE_REGISTRY: Lazy<CombatRegistry> = Lazy::new(|| CombatRegistry {
+    spells: spells::register_native_spells(),
+    effects: register_native_effects(),
 });
-
