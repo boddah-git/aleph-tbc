@@ -55,8 +55,8 @@ impl BattleState {
     /// This function will return an error if an effect ID that should be triggered in any combatant doesn't exist.
     pub fn trigger_event(
         &mut self,
-        event: EventTriggerType,
-        event_data: EventTriggerData,
+        event: &EventTriggerType,
+        event_data: &EventTriggerData,
     ) -> anyhow::Result<()> {
         // TODO
         Ok(())

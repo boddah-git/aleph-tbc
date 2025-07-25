@@ -19,12 +19,12 @@ pub struct CombatRegistry {
 impl CombatRegistry {
     pub fn handle_event_for_effect(
         &self,
-        effect_id: EffectID,
-        event: EventTriggerType,
-        data: EffectData,
+        effect_id: &EffectID,
+        event: &EventTriggerType,
+        data: &EffectData,
     ) -> anyhow::Result<()> {
-        if let Some(effect) = self.effects.get(&effect_id) {
-            if let Some(handler) = effect.events.get(&event) {
+        if let Some(effect) = self.effects.get(effect_id) {
+            if let Some(handler) = effect.events.get(event) {
                 handler(data)
             } else {
                 Err(anyhow!(
@@ -38,8 +38,8 @@ impl CombatRegistry {
         }
     }
 
-    pub fn get_effect_events(&self, effect_id: EffectID) -> anyhow::Result<Vec<EventTriggerType>> {
-        if let Some(effect) = self.effects.get(&effect_id) {
+    pub fn get_effect_events(&self, effect_id: &EffectID) -> anyhow::Result<Vec<EventTriggerType>> {
+        if let Some(effect) = self.effects.get(effect_id) {
             let events = effect
                 .events
                 .keys()

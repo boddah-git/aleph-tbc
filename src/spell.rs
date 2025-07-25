@@ -7,14 +7,14 @@ pub struct Spell {
     pub target_type: TargetType,
     pub spell_type: SpellType,
 
-    pub cast: Box<dyn Fn() -> anyhow::Result<()> + Send + Sync>
+    pub cast: Box<dyn Fn() -> anyhow::Result<()> + Send + Sync>,
 }
 
 pub type SpellID = String; // ? Maybe use int
 
 pub const SPELL_TYPE_COUNT: usize = 13;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Copy, Debug, Clone, Serialize, Deserialize)]
 #[repr(usize)]
 pub enum DamageType {
     // ? Maybe make it scalable, not Aleph-Dependent

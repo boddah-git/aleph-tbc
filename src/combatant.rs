@@ -22,14 +22,14 @@ pub struct Combatant {
 
     pub stats: CombatStats,
     pub spells: Vec<SpellID>,
-    pub effects: HashMap<EffectID, EffectData>, // ? May be troublesome if two combatants cast the same effect on somebody
+    pub effects: HashMap<EffectID, EffectData>,
     pub effect_triggers: HashMap<EventTriggerType, Vec<EffectID>>,
     pub attributes: Option<Attributes>,
 }
 
 impl Combatant {
     /// Helper function for Damage calculation (self is the Attacker), note that this doesn't take into account the target's `defense`
-    pub fn calculate_attack_damage(&mut self, data: DamageData) -> f32 {
+    pub fn calculate_attack_damage(&self, data: &DamageData) -> f32 {
         trace!("Entering damage calculation for Combatant {}", self.id);
 
         let proficiency = match data.damage_type {
@@ -47,7 +47,7 @@ impl Combatant {
     }
 
     /// Damage calculation (self is the Target), note that the Caster's `proficiency` has already been taken into account in `base_value`
-    pub fn apply_damage(&mut self, data: DamageData) -> HP {
+    pub fn apply_damage(&mut self, data: &DamageData) -> HP {
         trace!("Dealing damage to Combatant {}", self.id);
 
         let vs = match data.damage_type {
@@ -68,7 +68,7 @@ impl Combatant {
     }
 
     /// Healing calculation (self is the Target), note that the Caster's `proficiency` has already been taken into account in `base_value`
-    pub fn apply_heal(&mut self, base_value: f32) -> HP {
+    pub fn apply_heal(&mut self, base_value: &f32) -> HP {
         trace!("Healing Combatant {}", self.id);
 
         let effective_healing = min(
@@ -84,7 +84,7 @@ impl Combatant {
     }
 
     /// Adds (or stacks) an effect. Registers any triggers into `effect_triggers`.
-    pub fn add_effect(&mut self, effect_id: EffectID, data: EffectData) -> anyhow::Result<()> {
+    pub fn add_effect(&mut self, effect_id: &EffectID, mut data: EffectData) -> anyhow::Result<()> {
         trace!("Adding Effect {} to Combatant {}", effect_id, self.id);
 
         trace!("Checking the effect's stackability and existance");
@@ -95,7 +95,8 @@ impl Combatant {
             if stackable { " " } else { " not " }
         );
 
-        if let Some(existing) = self.effects.get_mut(&effect_id) {
+        if let Some(existing) = self.effects.get_mut(effect_id) {
+            // ! THIS IS INTENTIONAL: IF ANOTHER CASTER CASTS A PREVIOUSLY ADDED EFFECT, IT WILL ADD A STACK REGARDLESS OF WHO THE CASTER IS
             info!("The combatant {} already has this effect", self.id);
 
             if stackable {
@@ -107,25 +108,24 @@ impl Combatant {
         }
 
         info!("The effect is not present, adding the effect...");
-        let mut data_copy = data.clone();
-        if stackable {
+        if stackable && data.stacks.is_none() {
             trace!("Initializing stacks...");
-            data_copy.stacks = Some(1);
+            data.stacks = Some(1);
         }
 
-        if self.register_events(effect_id.clone()).is_ok() {
+        if self.register_events(effect_id).is_ok() {
             trace!("Adding effect to combatant...");
-            self.effects.insert(effect_id.clone(), data_copy);
+            self.effects.insert(effect_id.clone(), data);
             return Ok(());
         }
 
         Err(anyhow!("Could not add effect {}", effect_id))
     }
 
-    fn register_events(&mut self, effect_id: EffectID) -> anyhow::Result<()> {
+    fn register_events(&mut self, effect_id: &EffectID) -> anyhow::Result<()> {
         trace!("Registering triggers...");
-        if let Some(vec) = NATIVE_REGISTRY.get_effect_events(effect_id.clone()).ok() {
-            for event in vec {
+        if let Some(event_vec) = NATIVE_REGISTRY.get_effect_events(effect_id).ok() {
+            for event in event_vec {
                 if let Some(vec) = self.effect_triggers.get_mut(&event) {
                     vec.push(effect_id.clone()); // If the combatant was already triggered by that event...
                 } else {
@@ -142,17 +142,31 @@ impl Combatant {
     }
 
     /// Removes an effect entirely, and also prunes its triggers from `effect_triggers`.
-    pub fn remove_effect(&mut self, effect_id: EffectID) {
+    pub fn remove_effect(&mut self, effect_id: &EffectID) {
         // TODO Add OnRemoveTrigger
         // 1. Remove any entries in `effect_triggers` whose value equals `effect_id`
-        // TODO
+        self.remove_effect_from_events(effect_id);
 
         // 2. Remove from `effects` map
-        self.effects.remove(&effect_id);
+        self.effects.remove(effect_id);
     }
 
-    pub fn get_effects_for_trigger(&self, trigger: EventTriggerType) -> Option<Vec<EffectID>> {
-        self.effect_triggers.get(&trigger).cloned()
+    // TODO Tracing
+    fn remove_effect_from_events(&mut self, effect_id: &EffectID) {
+        if let Some(event_vec) = NATIVE_REGISTRY.get_effect_events(effect_id).ok() {
+            for event in event_vec {
+                if let Some(vec) = self.effect_triggers.get_mut(&event) {
+                    vec.retain(|e| !e.eq(effect_id));
+                    if vec.is_empty() {
+                        self.effect_triggers.remove(&event);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn get_effects_for_trigger(&self, trigger: &EventTriggerType) -> Option<Vec<EffectID>> {
+        self.effect_triggers.get(trigger).cloned()
     }
 }
 
@@ -171,6 +185,7 @@ pub const ATTRIBUTE_TYPE_COUNT: usize = 7;
 pub type CombatantID = u32;
 pub type Attributes = [EffectiveValue<i32>; ATTRIBUTE_TYPE_COUNT];
 
+#[derive(Copy, Clone, Debug)]
 pub struct DamageData {
     pub damage_type: Option<DamageType>,
     pub base_value: f32,

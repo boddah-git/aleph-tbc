@@ -11,7 +11,7 @@ pub struct Effect {
     pub stackable: bool,
 
     pub events:
-        HashMap<EventTriggerType, Box<dyn Fn(EffectData) -> anyhow::Result<()> + Send + Sync>>,
+        HashMap<EventTriggerType, Box<dyn Fn(&EffectData) -> anyhow::Result<()> + Send + Sync>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
