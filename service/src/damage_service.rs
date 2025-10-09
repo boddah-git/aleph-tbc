@@ -10,14 +10,14 @@ use model::{
 pub struct DamageServiceImpl;
 
 impl DamageService for DamageServiceImpl {
-    fn damage(mut target: Combatant, caster: &Combatant, damage_data: &DamageData) {
+    fn damage(target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
         let proficiency = match damage_data.damage_type {
             None => 1.0,
             Some(dt) => caster.stats.proficiency[dt as usize].calculate(),
         };
 
         let vs = match damage_data.damage_type {
-            None => 1.0,
+            None => 0.0,
             Some(dt) => target.stats.vs[dt as usize].calculate(),
         };
 
