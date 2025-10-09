@@ -24,4 +24,28 @@ pub struct CombatStats {
     pub vs: TypeModifierArray,          // Damage Received Divider
 }
 
+impl CombatStats {
+    pub fn new(
+        max_hp: HP,
+        max_sp: SP,
+        max_poise: Poise,
+        load: Load,
+        skill_slots: SkillSlots,
+        cast_speed: CastSpeed,
+        proficiency: [f32; DAMAGE_TYPE_COUNT],
+        vs: [f32; DAMAGE_TYPE_COUNT],
+    ) -> Self {
+        CombatStats {
+            max_hp: EffectiveValue::new(max_hp),
+            max_sp: EffectiveValue::new(max_sp),
+            max_poise: EffectiveValue::new(max_poise),
+            load: EffectiveValue::new(load),
+            skill_slots: EffectiveValue::new(skill_slots),
+            cast_speed: EffectiveValue::new(cast_speed),
+            proficiency: std::array::from_fn(|i| EffectiveValue::new(proficiency[i])),
+            vs: std::array::from_fn(|i| EffectiveValue::new(vs[i])),
+        }
+    }
+}
+
 pub type TypeModifierArray = [EffectiveValue<f32>; DAMAGE_TYPE_COUNT];
