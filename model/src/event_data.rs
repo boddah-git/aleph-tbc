@@ -83,7 +83,6 @@ pub struct OnHealData {
     pub healer_id: CombatantId,
     pub target_id: CombatantId,
     pub value: HP,
-    pub spell_id: Option<SpellId>,
 }
 
 // State change event data
