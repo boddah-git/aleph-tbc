@@ -1,4 +1,4 @@
-pub mod damage_service;
+pub mod health_service;
 
 #[cfg(test)]
 #[path = "test/mod.rs"]

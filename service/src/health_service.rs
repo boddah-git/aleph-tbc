@@ -1,6 +1,6 @@
 use std::cmp;
 
-use interfaces::service::damage_service::DamageService;
+use interfaces::service::health_service::HealthService;
 use model::{
     combat_stats::HP,
     combatant::Combatant,
@@ -9,9 +9,9 @@ use model::{
 };
 
 /// Domain service for damage calculations
-pub struct DamageServiceImpl;
+pub struct HealthServiceImpl;
 
-impl DamageService for DamageServiceImpl {
+impl HealthService for HealthServiceImpl {
     fn damage(target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
         let proficiency = match damage_data.damage_type {
             None => 1.0,
