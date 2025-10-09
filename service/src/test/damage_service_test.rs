@@ -4,9 +4,9 @@ use model::{
     damage::{DAMAGE_TYPE_COUNT, DamageData, DamageType},
 };
 
-use interfaces::service::health_service::HealthService;
+use interfaces::service::damage_service::DamageService;
 
-use crate::health_service::HealthServiceImpl; // bring trait into scope so associated method is callable
+use crate::damage_service::DamageServiceImpl; // bring trait into scope so associated method is callable
 
 const TEST_PROFICIENCY: [f32; DAMAGE_TYPE_COUNT] = [
     0.57, 1.12, 1.84, 0.92, 1.45, 1.73, 0.66, 1.28, 1.97, 0.83, 1.51, 0.59, 1.36,
@@ -33,7 +33,7 @@ fn damage_typed_reduces_target_hp() {
     let dd = DamageData::typed(DamageType::Slash, 30.0);
 
     // 2. Exercise
-    crate::health_service::HealthServiceImpl::damage(&mut target, &attacker, &dd);
+    crate::damage_service::DamageServiceImpl::damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -52,7 +52,7 @@ fn damage_pure_applies_without_type() {
     let dd = DamageData::pure(17.0);
 
     // 2. Exercise
-    HealthServiceImpl::damage(&mut target, &attacker, &dd);
+    DamageServiceImpl::damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -72,7 +72,7 @@ fn damage_kill() {
     let dd = DamageData::pure(9999.0);
 
     // 2. Exercise
-    HealthServiceImpl::damage(&mut target, &attacker, &dd);
+    DamageServiceImpl::damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_alive(), false);
