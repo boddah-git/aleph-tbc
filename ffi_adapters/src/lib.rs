@@ -12,10 +12,3 @@ mod tests {
         assert_eq!(result, 4);
     }
 }
-
-mod combatant;
-mod effect;
-mod registry;
-mod spell;
-mod state;
-mod stats;
