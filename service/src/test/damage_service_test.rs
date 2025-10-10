@@ -6,7 +6,7 @@ use model::{
 
 use interfaces::service::damage_service::DamageService;
 
-use crate::damage_service::DamageServiceImpl; // bring trait into scope so associated method is callable
+use crate::damage_service_impl::DamageServiceImpl; // bring trait into scope so associated method is callable
 
 const TEST_PROFICIENCY: [f32; DAMAGE_TYPE_COUNT] = [
     0.57, 1.12, 1.84, 0.92, 1.45, 1.73, 0.66, 1.28, 1.97, 0.83, 1.51, 0.59, 1.36,
@@ -33,7 +33,7 @@ fn damage_typed_reduces_target_hp() {
     let dd = DamageData::typed(DamageType::Slash, 30.0);
 
     // 2. Exercise
-    crate::damage_service::DamageServiceImpl::damage(&mut target, &attacker, &dd);
+    crate::damage_service_impl::DamageServiceImpl::damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -76,4 +76,23 @@ fn damage_kill() {
 
     // 3. Postconditions
     assert_eq!(target.is_alive(), false);
+}
+
+#[test]
+fn heal() {
+    // 1. Preconditions
+    let attacker_stats = make_stats(50);
+    let target_stats = make_stats(50);
+
+    let healer = Combatant::new(3u32, attacker_stats, Vec::new(), None);
+    let mut target = Combatant::new(4u32, target_stats, Vec::new(), None);
+    target.current_hp -= 20;
+
+    let hd = DamageData::new(Some(DamageType::Support), 50.0);
+
+    // 2. Exercise
+    DamageServiceImpl::heal(&mut target, &healer, &hd);
+
+    // 3. Postconditions
+    assert_eq!(target.current_hp > target.max_hp() - 20, true);
 }

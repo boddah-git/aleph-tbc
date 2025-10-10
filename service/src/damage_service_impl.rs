@@ -58,4 +58,8 @@ impl DamageService for DamageServiceImpl {
             value: (heal),
         });
     }
+
+    fn consume_sp(target: &mut Combatant, sp: model::combat_stats::SP) {
+        target.current_sp = target.current_sp.saturating_sub(sp);
+    }
 }
