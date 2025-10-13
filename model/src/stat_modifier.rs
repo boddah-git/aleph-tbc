@@ -1,5 +1,5 @@
 use crate::{
-    combat_stats::{CastSpeed, HP, Load, Poise, SP, SkillSlots, TypeModifierArray},
+    combat_stats::{CastSpeed, HP, Load, Poise, SP, SkillSlots},
     damage::{DAMAGE_TYPE_COUNT, DamageType},
 };
 
