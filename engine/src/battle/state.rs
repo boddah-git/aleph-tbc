@@ -2,8 +2,8 @@ use anyhow::{Result, anyhow};
 use log::{info, trace};
 use model::{
     combatant::Combatant,
+    enums::event_type::EventTriggerType,
     event_data::EventTriggerData,
-    event_type::EventTriggerType,
     identifiers::{CombatantId, Turn},
 };
 use std::collections::HashMap;

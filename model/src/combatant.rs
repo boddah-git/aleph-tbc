@@ -2,9 +2,9 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 use crate::{
-    attribute_type::Attributes,
     combat_stats::{CombatStats, HP, Poise, SP},
-    event_type::EventTriggerType,
+    enums::attribute_type::Attributes,
+    enums::event_type::EventTriggerType,
     identifiers::{CombatantId, EffectId, SpellId},
 };
 
