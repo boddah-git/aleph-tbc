@@ -1,4 +1,5 @@
 pub mod damage_service_impl;
+pub mod modifier_service_impl;
 
 #[cfg(test)]
 #[path = "test/mod.rs"]

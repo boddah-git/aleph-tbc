@@ -37,12 +37,12 @@ where
     }
 
     /// Adds to the adder component
-    pub fn add_modifier(&mut self, value: T) {
+    pub fn add_linear(&mut self, value: T) {
         self.adder = self.adder + value;
     }
 
     /// Applies a multiplicative modifier
-    pub fn apply_multiplier(&mut self, multiplier: f32) {
-        self.multiplier *= multiplier;
+    pub fn add_multiplier(&mut self, multiplier: f32) {
+        self.multiplier += multiplier;
     }
 }
