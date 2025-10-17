@@ -1,6 +1,7 @@
 pub mod combat_stats;
 pub mod combatant;
 pub mod damage;
+pub mod effect;
 pub mod effective_value;
 pub mod enums;
 pub mod event_data;

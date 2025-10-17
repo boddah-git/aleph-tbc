@@ -1,10 +1,10 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::{
     combat_stats::{CombatStats, HP, Poise, SP},
-    enums::attribute_type::Attributes,
-    enums::event_type::EventTriggerType,
+    effect::Effect,
+    enums::{attribute_type::Attributes, event_type::EventTriggerType},
     identifiers::{CombatantId, EffectId, SpellId},
 };
 
@@ -24,8 +24,8 @@ pub struct Combatant {
     pub attributes: Option<Attributes>,
 
     // Effect system integration
-    pub active_effects: Vec<EffectId>,
-    pub effect_triggers: HashMap<EventTriggerType, Vec<EffectId>>,
+    pub active_effects: HashMap<EffectId, Effect>,
+    pub effect_triggers: HashMap<EventTriggerType, HashSet<EffectId>>,
 }
 
 impl Combatant {
@@ -48,7 +48,7 @@ impl Combatant {
             stats,
             spells,
             attributes,
-            active_effects: Vec::new(),
+            active_effects: HashMap::new(),
             effect_triggers: HashMap::new(),
         }
     }
@@ -69,7 +69,7 @@ impl Combatant {
     }
 
     /// Gets effects that should trigger for a specific event
-    pub fn get_effects_for_trigger(&self, trigger: &EventTriggerType) -> Option<Vec<EffectId>> {
+    pub fn get_effects_for_trigger(&self, trigger: &EventTriggerType) -> Option<HashSet<EffectId>> {
         self.effect_triggers.get(trigger).cloned()
     }
 }
