@@ -6,4 +6,5 @@ use crate::{enums::event_type::EventTriggerType, identifiers::EffectId};
 pub struct Effect {
     pub id: EffectId,
     pub triggers: Vec<EventTriggerType>,
+    pub turns_left: Option<u8>,
 }
