@@ -1,16 +1,28 @@
 use serde::{Deserialize, Serialize};
 
-use crate::identifiers::CombatantId;
+use crate::{
+    enums::event_type::Event, events::event_list_builder::EventListBuilder,
+    identifiers::CombatantId,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct OnParryData {
-    pub result: ParryResult,
+pub struct ParryData {
     pub defender_id: CombatantId,
     pub attacker_id: CombatantId,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum ParryResult {
-    FAILED,
-    SUCCEEDED,
+impl EventListBuilder {
+    pub fn on_parry_succeded(self, defender_id: &CombatantId, attacker_id: &CombatantId) -> Self {
+        self.add(Event::OnParrySucceded(ParryData {
+            defender_id: defender_id.clone(),
+            attacker_id: attacker_id.clone(),
+        }))
+    }
+
+    pub fn on_parry_failed(self, defender_id: &CombatantId, attacker_id: &CombatantId) -> Self {
+        self.add(Event::OnParryFailed(ParryData {
+            defender_id: defender_id.clone(),
+            attacker_id: attacker_id.clone(),
+        }))
+    }
 }

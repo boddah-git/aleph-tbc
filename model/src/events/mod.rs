@@ -1,9 +1,9 @@
+pub mod event_list_builder;
 pub mod on_battle_start;
-pub mod on_damage_dealt;
+pub mod on_damage;
 pub mod on_death;
 pub mod on_effect;
 pub mod on_heal;
 pub mod on_parry;
 pub mod on_spell_casted;
-pub mod on_turn_end;
-pub mod on_turn_start;
+pub mod on_turn;

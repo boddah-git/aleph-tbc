@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use crate::{
     combat_stats::{CombatStats, HP, Poise, SP},
     effect::Effect,
-    enums::{attribute_type::Attributes, event_type::EventTriggerType},
+    enums::{attribute_type::Attributes, event_type::EventType},
     identifiers::{CombatantId, EffectId, SpellId},
 };
 
@@ -25,7 +25,7 @@ pub struct Combatant {
 
     // Effect system integration
     pub active_effects: HashMap<EffectId, Effect>,
-    pub effect_triggers: HashMap<EventTriggerType, HashSet<EffectId>>,
+    pub effect_triggers: HashMap<EventType, HashSet<EffectId>>,
 }
 
 impl Combatant {
@@ -69,7 +69,7 @@ impl Combatant {
     }
 
     /// Gets effects that should trigger for a specific event
-    pub fn get_effects_for_trigger(&self, trigger: &EventTriggerType) -> Option<HashSet<EffectId>> {
+    pub fn get_effects_for_trigger(&self, trigger: &EventType) -> Option<HashSet<EffectId>> {
         self.effect_triggers.get(trigger).cloned()
     }
 }

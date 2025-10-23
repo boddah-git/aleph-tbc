@@ -2,8 +2,7 @@ use anyhow::{Result, anyhow};
 use log::{info, trace};
 use model::{
     combatant::Combatant,
-    enums::event_type::EventTriggerType,
-    event_data::EventTriggerData,
+    enums::event_type::{Event, EventType},
     identifiers::{CombatantId, Turn},
 };
 use std::collections::HashMap;
@@ -206,11 +205,7 @@ impl BattleState {
     }
 
     /// Triggers an event for all combatants and processes their effects
-    pub fn trigger_event(
-        &mut self,
-        event: &EventTriggerType,
-        event_data: &EventTriggerData,
-    ) -> Result<()> {
+    pub fn trigger_event(&mut self, event: &EventType, event_data: &Event) -> Result<()> {
         let _ = event_data;
         trace!("Triggering event {:?}", event);
 

@@ -1,18 +1,42 @@
 use serde::{Deserialize, Serialize};
 
-use crate::identifiers::{CombatantId, EffectId};
+use crate::{
+    enums::event_type::Event,
+    events::event_list_builder::EventListBuilder,
+    identifiers::{CombatantId, EffectId},
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct OnEffectData {
-    pub status: EffectStatus,
+pub struct EffectData {
     pub effect_id: EffectId,
     pub target_id: CombatantId,
     pub source_id: Option<CombatantId>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub enum EffectStatus {
-    ADDED,
-    REMOVED,
-    TRIGGERED,
+impl EventListBuilder {
+    pub fn on_effect_added(
+        self,
+        effect_id: EffectId,
+        target_id: CombatantId,
+        source_id: Option<CombatantId>,
+    ) -> Self {
+        self.add(Event::OnEffectAdded(EffectData {
+            effect_id: effect_id,
+            target_id: target_id,
+            source_id: source_id,
+        }))
+    }
+
+    pub fn on_effect_removed(
+        self,
+        effect_id: &EffectId,
+        target_id: &CombatantId,
+        source_id: &Option<CombatantId>,
+    ) -> Self {
+        self.add(Event::OnEffectRemoved(EffectData {
+            effect_id: effect_id.clone(),
+            target_id: target_id.clone(),
+            source_id: source_id.clone(),
+        }))
+    }
 }
