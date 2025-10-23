@@ -5,7 +5,6 @@ use model::{
     combat_stats::HP,
     combatant::Combatant,
     damage::{DamageData, DamageType},
-    event_data::{EventTriggerData, OnDealDamageData, OnHealData},
 };
 
 /// Domain service for damage calculations
@@ -25,12 +24,6 @@ impl DamageService for DamageServiceImpl {
 
         let damage = target.current_hp.saturating_sub(absolute_damage);
         target.current_hp = damage;
-
-        let _etd = EventTriggerData::OnDealDamage(OnDealDamageData {
-            caster_id: (caster.id),
-            target_id: (target.id),
-            value: (damage),
-        });
     }
 
     fn heal(target: &mut Combatant, caster: &Combatant, heal_data: &DamageData) {
@@ -51,12 +44,6 @@ impl DamageService for DamageServiceImpl {
             target.current_hp.saturating_add(absolute_heal),
         );
         target.current_hp = heal;
-
-        let _etd = EventTriggerData::OnHeal(OnHealData {
-            healer_id: (caster.id),
-            target_id: (target.id),
-            value: (heal),
-        });
     }
 
     fn consume_sp(target: &mut Combatant, sp: model::combat_stats::SP) {

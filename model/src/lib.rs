@@ -5,6 +5,7 @@ pub mod effect;
 pub mod effective_value;
 pub mod enums;
 pub mod event_data;
+pub mod events;
 pub mod identifiers;
 pub mod spell;
 pub mod stat_modifier;
