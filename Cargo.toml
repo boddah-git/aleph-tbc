@@ -3,7 +3,7 @@ members = [
     "engine", 
     "ffi_adapters", "interfaces", 
     "model", 
-    "domain",
+    "domain", "application",
 ]
 
 [workspace.dependencies]
