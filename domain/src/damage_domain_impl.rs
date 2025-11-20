@@ -1,23 +1,26 @@
 use std::cmp;
 
-use interfaces::service::damage_service::DamageService;
+use interfaces::domain::damage_domain::DamageDomain;
 use model::{
     combat_stats::HP,
     combatant::Combatant,
-    damage::{DamageData, DamageType},
+    damage::{self, DamageData, DamageType},
 };
 
-/// Domain service for damage calculations
-pub struct DamageServiceImpl;
+/// Domain for damage calculations
+pub struct DamageDomainImpl;
 
-impl DamageService for DamageServiceImpl {
+impl DamageDomain for DamageDomainImpl {
     fn damage(target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
         let proficiency = match damage_data.damage_type {
             None => 1.0,
             Some(dt) => caster.stats.proficiency[dt as usize].calculate(),
         };
 
-        let vs = target.stats.vs[DamageType::Support as usize].calculate();
+        let vs = match damage_data.damage_type {
+            None => 1.0,
+            Some(dt) => target.stats.vs[dt as usize].calculate(),
+        };
 
         let absolute_damage =
             (damage_data.base_value * proficiency / (proficiency + vs)).round() as HP;

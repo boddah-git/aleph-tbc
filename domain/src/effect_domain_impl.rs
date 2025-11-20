@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
-use interfaces::service::effect_service::EffectService;
+use interfaces::domain::effect_domain::EffectDomain;
 use model::{combatant::Combatant, effect::Effect, identifiers::EffectId};
 
-pub struct EffectServiceImpl;
+pub struct EffectDomainImpl;
 
-impl EffectService for EffectServiceImpl {
+impl EffectDomain for EffectDomainImpl {
     fn add_effect(combatant: &mut Combatant, effect: &Effect) {
         combatant
             .active_effects

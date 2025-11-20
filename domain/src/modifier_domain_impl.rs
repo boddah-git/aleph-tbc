@@ -1,11 +1,11 @@
 use std::cmp;
 
-use interfaces::service::modifier_service::ModifierService;
+use interfaces::domain::modifier_domain::ModifierDomain;
 use model::{combatant::Combatant, stat_modifier::StatModifier};
 
-pub struct ModifierServiceImpl;
+pub struct ModifierDomainImpl;
 
-impl ModifierServiceImpl {
+impl ModifierDomainImpl {
     fn modify_hp(combatant: &mut Combatant, modifier: &StatModifier) {
         combatant.stats.max_hp.add_linear(modifier.max_hp_linear);
         combatant
@@ -95,7 +95,7 @@ impl ModifierServiceImpl {
     }
 }
 
-impl ModifierService for ModifierServiceImpl {
+impl ModifierDomain for ModifierDomainImpl {
     fn add_stat_modifier(
         combatant: &mut model::combatant::Combatant,
         modifier: &model::stat_modifier::StatModifier,
