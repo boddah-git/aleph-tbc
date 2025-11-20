@@ -1,6 +1,6 @@
 use interfaces::domain::damage_domain::DamageDomain;
 use model::{
-    combat_stats::{CombatStats, HP},
+    combat_stats::{CombatStats, HP, SP},
     combatant::Combatant,
     damage::{DAMAGE_TYPE_COUNT, DamageData, DamageType},
 };
@@ -93,4 +93,44 @@ fn heal() {
 
     // 3. Postconditions
     assert_eq!(target.current_hp > target.max_hp() - 20, true);
+}
+
+#[test]
+fn heal_without_type_applies_base_value() {
+    // 1. Preconditions
+    let caster_stats = make_stats(50);
+    let target_stats = make_stats(50);
+
+    let healer = Combatant::new(5u32, caster_stats, Vec::new(), None);
+    let mut target = Combatant::new(6u32, target_stats, Vec::new(), None);
+    target.current_hp = 10;
+
+    let hd = DamageData::pure(20.0);
+
+    // 2. Exercise
+    DamageDomainImpl::heal(&mut target, &healer, &hd);
+
+    // 3. Postconditions:
+    assert_eq!(target.current_hp, 30);
+}
+
+#[test]
+fn consume_sp_reduces_sp_and_saturates() {
+    // 1. Preconditions
+    let stats = make_stats(50);
+    let mut target = Combatant::new(7u32, stats, Vec::new(), None);
+
+    let initial_sp = target.current_sp;
+
+    // 2. Exercise
+    DamageDomainImpl::consume_sp(&mut target, 100 as SP);
+
+    // 3. Postconditions
+    assert_eq!(target.current_sp, initial_sp.saturating_sub(100));
+
+    // 2. Exercise
+    DamageDomainImpl::consume_sp(&mut target, 9999 as SP);
+
+    // 3. Postconditions
+    assert_eq!(target.current_sp, 0);
 }
