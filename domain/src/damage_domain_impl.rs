@@ -1,11 +1,7 @@
 use std::cmp;
 
 use interfaces::domain::damage_domain::DamageDomain;
-use model::{
-    combat_stats::HP,
-    combatant::Combatant,
-    damage::{self, DamageData, DamageType},
-};
+use model::{combat_stats::HP, combatant::Combatant, damage::DamageData};
 
 /// Domain for damage calculations
 pub struct DamageDomainImpl;
