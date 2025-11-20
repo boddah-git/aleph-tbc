@@ -1,7 +1,7 @@
-use crate::enums::event_type::Event;
+use crate::enums::event_type::{Event, EventList};
 
 pub struct EventListBuilder {
-    vec: Vec<Event>,
+    vec: EventList,
 }
 
 impl EventListBuilder {
@@ -14,7 +14,7 @@ impl EventListBuilder {
         self
     }
 
-    pub fn build(self) -> Vec<Event> {
+    pub fn build(self) -> EventList {
         self.vec
     }
 }

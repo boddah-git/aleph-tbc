@@ -67,3 +67,5 @@ impl Event {
         }
     }
 }
+
+pub type EventList = Vec<Event>;
