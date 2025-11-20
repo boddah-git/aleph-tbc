@@ -40,6 +40,8 @@ fn make_base_combatant() -> Combatant {
 
 const EPS: f32 = 1e-6;
 
+const MODIFIER_DOMAIN: ModifierDomainImpl = ModifierDomainImpl;
+
 #[test]
 fn test_add_linear_and_multiplicative_hp() {
     // 1. Preconditions
@@ -50,7 +52,7 @@ fn test_add_linear_and_multiplicative_hp() {
         .with_multiplicative_hp(0.5);
 
     // 2. Exercise
-    ModifierDomainImpl::add_stat_modifier(&mut c, &modifier);
+    MODIFIER_DOMAIN.add_stat_modifier(&mut c, &modifier);
 
     // 3. Postconditions
     let expected: HP = (((100u32 + 20u32) as f32) * 1.5f32) as HP;
@@ -71,7 +73,7 @@ fn test_add_only_multiplicative_sp() {
     // multiplicative only: +0.25 => final multiplier 1.25
     let modifier = StatModifier::new().with_multiplicative_sp(0.25);
 
-    ModifierDomainImpl::add_stat_modifier(&mut c, &modifier);
+    MODIFIER_DOMAIN.add_stat_modifier(&mut c, &modifier);
 
     let expected = (((50u32) as f32) * 1.25f32) as SP;
     assert_eq!(
@@ -90,7 +92,7 @@ fn test_skill_slots_linear_and_multiplicative() {
         .with_linear_skill_slots(1)
         .with_multiplicative_skill_slots(0.5);
 
-    ModifierDomainImpl::add_stat_modifier(&mut c, &modifier);
+    MODIFIER_DOMAIN.add_stat_modifier(&mut c, &modifier);
 
     let result = c.stats.skill_slots.calculate();
     assert_eq!(
@@ -114,7 +116,7 @@ fn test_proficiency_and_vs_arrays_updated() {
         .with_linear_vs(dt, 0.10)
         .with_multiplicative_vs(dt, 0.2);
 
-    ModifierDomainImpl::add_stat_modifier(&mut c, &modifier);
+    MODIFIER_DOMAIN.add_stat_modifier(&mut c, &modifier);
 
     let prof_value = c.stats.proficiency[idx].calculate();
     let expected_prof = (1.0f32 + 0.25f32) * (1.0f32 + 0.5f32);
@@ -153,7 +155,7 @@ fn test_combined_many_fields() {
         .with_linear_cast_speed(3)
         .with_multiplicative_cast_speed(0.5);
 
-    ModifierDomainImpl::add_stat_modifier(&mut c, &modifier);
+    MODIFIER_DOMAIN.add_stat_modifier(&mut c, &modifier);
 
     let expected_hp = (((100u32 + 10u32) as f32) * (1.0 + 0.1)) as HP;
     let expected_sp = (((50u32 + 5u32) as f32) * (1.0 + 0.2)) as SP;

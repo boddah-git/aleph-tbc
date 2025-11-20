@@ -18,6 +18,8 @@ fn make_stats() -> CombatStats {
     )
 }
 
+const SPELL_DOMAIN: SpellDomainImpl = SpellDomainImpl;
+
 #[test]
 fn cast_spell_applies_all_costs() {
     let stats = make_stats();
@@ -34,7 +36,7 @@ fn cast_spell_applies_all_costs() {
         poise_cost: Some(1.5),
     };
 
-    SpellDomainImpl::cast_spell(&mut combatant, &spell);
+    SPELL_DOMAIN.cast_spell(&mut combatant, &spell);
 
     assert_eq!(combatant.current_hp, initial_hp.saturating_sub(30));
     assert_eq!(combatant.current_sp, initial_sp.saturating_sub(20));
@@ -56,7 +58,7 @@ fn cast_spell_saturates_hp_and_sp_to_zero() {
         poise_cost: None,
     };
 
-    SpellDomainImpl::cast_spell(&mut combatant, &spell);
+    SPELL_DOMAIN.cast_spell(&mut combatant, &spell);
 
     assert_eq!(combatant.current_hp, 0);
     assert_eq!(combatant.current_sp, 0);
@@ -78,7 +80,7 @@ fn cast_spell_with_no_costs_changes_nothing() {
         poise_cost: None,
     };
 
-    SpellDomainImpl::cast_spell(&mut combatant, &spell);
+    SPELL_DOMAIN.cast_spell(&mut combatant, &spell);
 
     assert_eq!(combatant.current_hp, before_hp);
     assert_eq!(combatant.current_sp, before_sp);

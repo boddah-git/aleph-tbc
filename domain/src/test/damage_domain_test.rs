@@ -15,6 +15,8 @@ const TEST_VS: [f32; DAMAGE_TYPE_COUNT] = [
     0.12, 0.47, 0.89, 0.33, 0.58, 0.91, 0.04, 0.76, 0.27, 0.63, 0.15, 0.99, 0.41,
 ];
 
+const DAMAGE_DOMAIN: DamageDomainImpl = DamageDomainImpl;
+
 /// Helper to build a CombatStats with deterministic values.
 fn make_stats(max_hp: HP) -> CombatStats {
     CombatStats::new(max_hp, 500, 13.0, 15.0, 5, 32, TEST_PROFICIENCY, TEST_VS)
@@ -32,7 +34,7 @@ fn damage_typed_reduces_target_hp() {
     let dd = DamageData::typed(DamageType::Slash, 30.0);
 
     // 2. Exercise
-    DamageDomainImpl::damage(&mut target, &attacker, &dd);
+    DAMAGE_DOMAIN.damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -51,7 +53,7 @@ fn damage_pure_applies_without_type() {
     let dd = DamageData::pure(17.0);
 
     // 2. Exercise
-    DamageDomainImpl::damage(&mut target, &attacker, &dd);
+    DAMAGE_DOMAIN.damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -70,7 +72,7 @@ fn damage_kill() {
     let dd = DamageData::pure(9999.0);
 
     // 2. Exercise
-    DamageDomainImpl::damage(&mut target, &attacker, &dd);
+    DAMAGE_DOMAIN.damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_alive(), false);
@@ -89,7 +91,7 @@ fn heal() {
     let hd = DamageData::new(Some(DamageType::Support), 50.0);
 
     // 2. Exercise
-    DamageDomainImpl::heal(&mut target, &healer, &hd);
+    DAMAGE_DOMAIN.heal(&mut target, &healer, &hd);
 
     // 3. Postconditions
     assert_eq!(target.current_hp > target.max_hp() - 20, true);
@@ -108,7 +110,7 @@ fn heal_without_type_applies_base_value() {
     let hd = DamageData::pure(20.0);
 
     // 2. Exercise
-    DamageDomainImpl::heal(&mut target, &healer, &hd);
+    DAMAGE_DOMAIN.heal(&mut target, &healer, &hd);
 
     // 3. Postconditions:
     assert_eq!(target.current_hp, 30);
@@ -123,13 +125,13 @@ fn consume_sp_reduces_sp_and_saturates() {
     let initial_sp = target.current_sp;
 
     // 2. Exercise
-    DamageDomainImpl::consume_sp(&mut target, 100 as SP);
+    DAMAGE_DOMAIN.consume_sp(&mut target, 100 as SP);
 
     // 3. Postconditions
     assert_eq!(target.current_sp, initial_sp.saturating_sub(100));
 
     // 2. Exercise
-    DamageDomainImpl::consume_sp(&mut target, 9999 as SP);
+    DAMAGE_DOMAIN.consume_sp(&mut target, 9999 as SP);
 
     // 3. Postconditions
     assert_eq!(target.current_sp, 0);

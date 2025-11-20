@@ -6,3 +6,5 @@ edition = "2024"
 [dependencies]
 model = { path = "../model" }
 interfaces = { path = "../interfaces" }
+anyhow = { workspace = true }
+log = { workspace = true }

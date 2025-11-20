@@ -1,4 +1,3 @@
-use log::trace;
 use num_traits::NumCast;
 use serde::{Deserialize, Serialize};
 
@@ -28,8 +27,6 @@ where
 
     /// Returns `(B + A) * M` of this [`EffectiveValue<T>`].
     pub fn calculate(&self) -> T {
-        trace!("Calculating");
-
         let sum = self.base_value + self.adder;
         let as_f32 = sum.to_f32().unwrap_or_default(); // Cast T -> f32
         let scaled = as_f32 * self.multiplier;

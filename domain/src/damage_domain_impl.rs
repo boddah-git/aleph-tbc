@@ -7,7 +7,7 @@ use model::{combat_stats::HP, combatant::Combatant, damage::DamageData};
 pub struct DamageDomainImpl;
 
 impl DamageDomain for DamageDomainImpl {
-    fn damage(target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
+    fn damage(&self, target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
         let proficiency = match damage_data.damage_type {
             None => 1.0,
             Some(dt) => caster.stats.proficiency[dt as usize].calculate(),
@@ -25,7 +25,7 @@ impl DamageDomain for DamageDomainImpl {
         target.current_hp = damage;
     }
 
-    fn heal(target: &mut Combatant, caster: &Combatant, heal_data: &DamageData) {
+    fn heal(&self, target: &mut Combatant, caster: &Combatant, heal_data: &DamageData) {
         let proficiency = match heal_data.damage_type {
             None => 1.0,
             Some(dt) => caster.stats.proficiency[dt as usize].calculate(),
@@ -45,7 +45,7 @@ impl DamageDomain for DamageDomainImpl {
         target.current_hp = heal;
     }
 
-    fn consume_sp(target: &mut Combatant, sp: model::combat_stats::SP) {
+    fn consume_sp(&self, target: &mut Combatant, sp: model::combat_stats::SP) {
         target.current_sp = target.current_sp.saturating_sub(sp);
     }
 }

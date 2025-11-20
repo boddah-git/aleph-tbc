@@ -6,7 +6,7 @@ use model::{combatant::Combatant, effect::Effect, identifiers::EffectId};
 pub struct EffectDomainImpl;
 
 impl EffectDomain for EffectDomainImpl {
-    fn add_effect(combatant: &mut Combatant, effect: &Effect) {
+    fn add_effect(&self, combatant: &mut Combatant, effect: &Effect) {
         combatant
             .active_effects
             .insert(effect.id.clone(), effect.clone());
@@ -22,7 +22,7 @@ impl EffectDomain for EffectDomainImpl {
         }
     }
 
-    fn remove_effect(combatant: &mut Combatant, id: &EffectId) {
+    fn remove_effect(&self, combatant: &mut Combatant, id: &EffectId) {
         if let Some(effect) = combatant.active_effects.get(id) {
             for event_type in &effect.triggers {
                 if let Some(set) = combatant.effect_triggers.get_mut(event_type) {

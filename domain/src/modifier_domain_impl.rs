@@ -97,6 +97,7 @@ impl ModifierDomainImpl {
 
 impl ModifierDomain for ModifierDomainImpl {
     fn add_stat_modifier(
+        &self,
         combatant: &mut model::combatant::Combatant,
         modifier: &model::stat_modifier::StatModifier,
     ) {

@@ -21,6 +21,8 @@ fn make_stats() -> CombatStats {
     )
 }
 
+const EFFECT_DOMAIN: EffectDomainImpl = EffectDomainImpl;
+
 #[test]
 fn add_effect_inserts_into_active_and_triggers() {
     let stats = make_stats();
@@ -32,7 +34,7 @@ fn add_effect_inserts_into_active_and_triggers() {
         turns_left: Some(3),
     };
 
-    EffectDomainImpl::add_effect(&mut combatant, &e1);
+    EFFECT_DOMAIN.add_effect(&mut combatant, &e1);
 
     assert!(combatant.active_effects.contains_key(&e1.id));
 
@@ -47,7 +49,7 @@ fn add_effect_inserts_into_active_and_triggers() {
         turns_left: None,
     };
 
-    EffectDomainImpl::add_effect(&mut combatant, &e2);
+    EFFECT_DOMAIN.add_effect(&mut combatant, &e2);
 
     let set_after = combatant
         .get_effects_for_trigger(&EventType::OnSpellCasted)
@@ -74,10 +76,10 @@ fn remove_effect_cleans_up_active_and_triggers() {
         turns_left: None,
     };
 
-    EffectDomainImpl::add_effect(&mut combatant, &e1);
-    EffectDomainImpl::add_effect(&mut combatant, &e2);
+    EFFECT_DOMAIN.add_effect(&mut combatant, &e1);
+    EFFECT_DOMAIN.add_effect(&mut combatant, &e2);
 
-    EffectDomainImpl::remove_effect(&mut combatant, &e1.id);
+    EFFECT_DOMAIN.remove_effect(&mut combatant, &e1.id);
 
     assert!(!combatant.active_effects.contains_key(&e1.id));
     let heal_set = combatant.get_effects_for_trigger(&EventType::OnHeal);
@@ -90,7 +92,7 @@ fn remove_effect_cleans_up_active_and_triggers() {
     assert!(!spell_set.contains(&e1.id));
 
     let before_active: HashSet<_> = combatant.active_effects.keys().cloned().collect();
-    EffectDomainImpl::remove_effect(&mut combatant, &"nope".to_string());
+    EFFECT_DOMAIN.remove_effect(&mut combatant, &"nope".to_string());
     let after_active: HashSet<_> = combatant.active_effects.keys().cloned().collect();
     assert_eq!(before_active, after_active);
 }

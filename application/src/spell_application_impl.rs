@@ -1,9 +1,13 @@
-use interfaces::application::spell_application::SpellApplication;
+use interfaces::{
+    application::spell_application::SpellApplication, domain::spell_domain::SpellDomain,
+};
 
-pub struct SpellApplicationImpl;
+pub struct SpellApplicationImpl<S: SpellDomain> {
+    spell_domain: S,
+}
 
-impl SpellApplication for SpellApplicationImpl {
-    fn cast_spell(combatant: &mut model::combatant::Combatant, spell: &model::spell::Spell) {
-        todo!()
+impl<S: SpellDomain> SpellApplication for SpellApplicationImpl<S> {
+    fn cast_spell(&self, combatant: &mut model::combatant::Combatant, spell: &model::spell::Spell) {
+        self.spell_domain.cast_spell(combatant, spell);
     }
 }

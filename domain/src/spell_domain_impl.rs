@@ -4,7 +4,7 @@ use model::{combatant::Combatant, spell::Spell};
 pub struct SpellDomainImpl;
 
 impl SpellDomain for SpellDomainImpl {
-    fn cast_spell(combatant: &mut Combatant, spell: &Spell) {
+    fn cast_spell(&self, combatant: &mut Combatant, spell: &Spell) {
         if let Some(hp_cost) = spell.hp_cost {
             combatant.current_hp = combatant.current_hp.saturating_sub(hp_cost);
         }
