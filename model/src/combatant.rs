@@ -68,6 +68,14 @@ impl Combatant {
         self.stats.max_hp.calculate()
     }
 
+    pub fn max_sp(&self) -> SP {
+        self.stats.max_sp.calculate()
+    }
+
+    pub fn max_poise(&self) -> Poise {
+        self.stats.max_poise.calculate()
+    }
+
     /// Gets effects that should trigger for a specific event
     pub fn get_effects_for_trigger(&self, trigger: &EventType) -> Option<HashSet<EffectId>> {
         self.effect_triggers.get(trigger).cloned()

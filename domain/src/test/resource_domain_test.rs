@@ -1,11 +1,11 @@
-use interfaces::domain::damage_domain::DamageDomain;
+use interfaces::domain::resource_domain::ResourceDomain;
 use model::{
     combat_stats::{CombatStats, HP, SP},
     combatant::Combatant,
     damage::{DAMAGE_TYPE_COUNT, DamageData, DamageType},
 };
 
-use crate::damage_domain_impl::DamageDomainImpl; // bring trait into scope so associated method is callable
+use crate::resource_domain_impl::ResourceDomainImpl; // bring trait into scope so associated method is callable
 
 const TEST_PROFICIENCY: [f32; DAMAGE_TYPE_COUNT] = [
     0.57, 1.12, 1.84, 0.92, 1.45, 1.73, 0.66, 1.28, 1.97, 0.83, 1.51, 0.59, 1.36,
@@ -15,7 +15,7 @@ const TEST_VS: [f32; DAMAGE_TYPE_COUNT] = [
     0.12, 0.47, 0.89, 0.33, 0.58, 0.91, 0.04, 0.76, 0.27, 0.63, 0.15, 0.99, 0.41,
 ];
 
-const DAMAGE_DOMAIN: DamageDomainImpl = DamageDomainImpl;
+const RESOURCE_DOMAIN: ResourceDomainImpl = ResourceDomainImpl;
 
 /// Helper to build a CombatStats with deterministic values.
 fn make_stats(max_hp: HP) -> CombatStats {
@@ -34,7 +34,7 @@ fn damage_typed_reduces_target_hp() {
     let dd = DamageData::typed(DamageType::Slash, 30.0);
 
     // 2. Exercise
-    DAMAGE_DOMAIN.damage(&mut target, &attacker, &dd);
+    RESOURCE_DOMAIN.damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -53,7 +53,7 @@ fn damage_pure_applies_without_type() {
     let dd = DamageData::pure(17.0);
 
     // 2. Exercise
-    DAMAGE_DOMAIN.damage(&mut target, &attacker, &dd);
+    RESOURCE_DOMAIN.damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_at_full_health(), false);
@@ -72,7 +72,7 @@ fn damage_kill() {
     let dd = DamageData::pure(9999.0);
 
     // 2. Exercise
-    DAMAGE_DOMAIN.damage(&mut target, &attacker, &dd);
+    RESOURCE_DOMAIN.damage(&mut target, &attacker, &dd);
 
     // 3. Postconditions
     assert_eq!(target.is_alive(), false);
@@ -91,7 +91,7 @@ fn heal() {
     let hd = DamageData::new(Some(DamageType::Support), 50.0);
 
     // 2. Exercise
-    DAMAGE_DOMAIN.heal(&mut target, &healer, &hd);
+    RESOURCE_DOMAIN.heal(&mut target, &healer, &hd);
 
     // 3. Postconditions
     assert_eq!(target.current_hp > target.max_hp() - 20, true);
@@ -110,7 +110,7 @@ fn heal_without_type_applies_base_value() {
     let hd = DamageData::pure(20.0);
 
     // 2. Exercise
-    DAMAGE_DOMAIN.heal(&mut target, &healer, &hd);
+    RESOURCE_DOMAIN.heal(&mut target, &healer, &hd);
 
     // 3. Postconditions:
     assert_eq!(target.current_hp, 30);
@@ -125,13 +125,13 @@ fn consume_sp_reduces_sp_and_saturates() {
     let initial_sp = target.current_sp;
 
     // 2. Exercise
-    DAMAGE_DOMAIN.consume_sp(&mut target, 100 as SP);
+    RESOURCE_DOMAIN.consume_sp(&mut target, 100 as SP);
 
     // 3. Postconditions
     assert_eq!(target.current_sp, initial_sp.saturating_sub(100));
 
     // 2. Exercise
-    DAMAGE_DOMAIN.consume_sp(&mut target, 9999 as SP);
+    RESOURCE_DOMAIN.consume_sp(&mut target, 9999 as SP);
 
     // 3. Postconditions
     assert_eq!(target.current_sp, 0);

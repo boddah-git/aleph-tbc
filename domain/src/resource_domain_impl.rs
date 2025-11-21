@@ -1,12 +1,16 @@
-use std::cmp;
+use std::cmp::{self, min};
 
-use interfaces::domain::damage_domain::DamageDomain;
-use model::{combat_stats::HP, combatant::Combatant, damage::DamageData};
+use interfaces::domain::resource_domain::ResourceDomain;
+use model::{
+    combat_stats::{HP, Poise, SP},
+    combatant::Combatant,
+    damage::DamageData,
+};
 
 /// Domain for damage calculations
-pub struct DamageDomainImpl;
+pub struct ResourceDomainImpl;
 
-impl DamageDomain for DamageDomainImpl {
+impl ResourceDomain for ResourceDomainImpl {
     fn damage(&self, target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
         let proficiency = match damage_data.damage_type {
             None => 1.0,
@@ -45,7 +49,31 @@ impl DamageDomain for DamageDomainImpl {
         target.current_hp = heal;
     }
 
-    fn consume_sp(&self, target: &mut Combatant, sp: model::combat_stats::SP) {
+    fn consume_sp(&self, target: &mut Combatant, sp: SP) {
         target.current_sp = target.current_sp.saturating_sub(sp);
+    }
+
+    fn consume_pose(&self, target: &mut Combatant, poise: Poise) {
+        target.current_poise -= poise;
+    }
+
+    fn restore_sp(&self, target: &mut Combatant, sp: SP) {
+        target.current_sp = min(target.current_sp + sp, target.max_sp());
+    }
+
+    fn restore_poise(&self, target: &mut Combatant, poise: Poise) {
+        target.current_poise = target.max_poise().min(target.current_poise + poise);
+    }
+
+    fn revive(&self, target: &mut Combatant) {
+        target.current_hp = 1;
+    }
+
+    fn reset_sp(&self, target: &mut Combatant) {
+        target.current_sp = target.max_sp();
+    }
+
+    fn reset_poise(&self, target: &mut Combatant) {
+        target.current_poise = target.max_poise();
     }
 }
