@@ -1,8 +1,8 @@
 [workspace]
 members = [
-    "engine", 
-    "ffi_adapters", "interfaces", 
-    "model", 
+    "engine",
+    "ffi_adapters", "interfaces",
+    "model",
     "domain", "application",
 ]
 

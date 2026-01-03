@@ -9,7 +9,7 @@ impl EventListBuilder {
         Self { vec: Vec::new() }
     }
 
-    pub fn add(mut self, data: Event) -> Self {
+    pub(crate) fn add(mut self, data: Event) -> Self {
         self.vec.push(data);
         self
     }

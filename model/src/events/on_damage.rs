@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    combat_stats::HP, enums::event_type::Event, events::event_list_builder::EventListBuilder,
-    identifiers::CombatantId,
+    combat_stats::HP, combatant::CombatantId, enums::event_type::Event,
+    events::event_list_builder::EventListBuilder,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

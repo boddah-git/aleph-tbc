@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{enums::event_type::EventType, identifiers::EffectId};
+use crate::enums::event_type::EventType;
+
+pub type EffectId = String;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Effect {

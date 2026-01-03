@@ -1,7 +1,10 @@
 use interfaces::{
     application::effect_application::EffectApplication, domain::effect_domain::EffectDomain,
 };
-use model::{combatant::Combatant, effect::Effect, identifiers::EffectId};
+use model::{
+    combatant::Combatant,
+    effect::{Effect, EffectId},
+};
 
 pub struct EffectApplicationImpl<E: EffectDomain> {
     effect_domain: E,

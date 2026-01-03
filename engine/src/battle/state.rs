@@ -1,9 +1,9 @@
 use anyhow::{Result, anyhow};
 use log::{info, trace};
 use model::{
-    combatant::Combatant,
+    combatant::{Combatant, CombatantId},
     enums::event_type::{Event, EventType},
-    identifiers::{CombatantId, Turn},
+    identifiers::Turn,
 };
 use std::collections::HashMap;
 
@@ -41,14 +41,14 @@ impl BattleState {
         let mut turn_order = Vec::new();
 
         for combatant in ally_group {
-            let id = combatant.id;
+            let id = combatant.get_id();
             combatants.insert(id, combatant);
             allies.push(id);
             turn_order.push(id);
         }
 
         for combatant in enemy_group {
-            let id = combatant.id;
+            let id = combatant.get_id();
             combatants.insert(id, combatant);
             enemies.push(id);
             turn_order.push(id);
@@ -73,7 +73,7 @@ impl BattleState {
         combatant: Combatant,
         combatant_type: CombatantType,
     ) -> Result<()> {
-        let id = combatant.id;
+        let id = combatant.get_id();
 
         trace!("Verifying if Combatant {} is already in battle", id);
         if self.combatants.contains_key(&id) {
@@ -215,7 +215,7 @@ impl BattleState {
         for combatant in self.combatants.values() {
             if let Some(effect_ids) = combatant.get_effects_for_trigger(event) {
                 for effect_id in effect_ids {
-                    effects_to_trigger.push((combatant.id, effect_id));
+                    effects_to_trigger.push((combatant.get_id(), effect_id));
                 }
             }
         }

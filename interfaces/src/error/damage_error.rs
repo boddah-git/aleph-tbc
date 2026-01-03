@@ -24,3 +24,4 @@ impl fmt::Display for ResourceError {
 }
 
 impl Error for ResourceError {}
+pub type ResourceResult<T> = Result<T, ResourceError>;

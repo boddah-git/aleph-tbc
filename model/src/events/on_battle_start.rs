@@ -1,8 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    enums::event_type::Event, events::event_list_builder::EventListBuilder,
-    identifiers::CombatantId,
+    combatant::CombatantId, enums::event_type::Event, events::event_list_builder::EventListBuilder,
 };
 
 // Battle flow event data

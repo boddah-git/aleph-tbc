@@ -1,27 +1,31 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{damage::DAMAGE_TYPE_COUNT, effective_value::EffectiveValue};
+use crate::{
+    damage::{DAMAGE_TYPE_COUNT, DamageType},
+    enums::stat_type::StatType,
+    stat::Stat,
+};
 
 // Type aliases for combat stats
 pub type HP = u32;
 pub type SP = u32;
-pub type Poise = f32;
-pub type Load = f32;
+pub type Poise = f64;
+pub type Load = f64;
 pub type SkillSlots = u8;
 pub type CastSpeed = u32;
 
 /// Core combat statistics for a combatant
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CombatStats {
-    pub max_hp: EffectiveValue<HP>,              // Max HP
-    pub max_sp: EffectiveValue<SP>,              // Max SP
-    pub max_poise: EffectiveValue<Poise>,        // Max Poise/Parry Health
-    pub load: EffectiveValue<Load>,              // Max Item Load
-    pub skill_slots: EffectiveValue<SkillSlots>, // Max Skill Slots
-    pub cast_speed: EffectiveValue<CastSpeed>,   // Turn Order Priority
+    max_hp: Stat,      // Max HP
+    max_sp: Stat,      // Max SP
+    max_poise: Stat,   // Max Poise/Parry Health
+    load: Stat,        // Max Item Load
+    skill_slots: Stat, // Max Skill Slots
+    cast_speed: Stat,  // Turn Order Priority
 
-    pub proficiency: TypeModifierArray, // Damage Dealt Multiplier
-    pub vs: TypeModifierArray,          // Damage Received Divider
+    proficiency: DamageTypeArray, // Damage Dealt Multiplier
+    vs: DamageTypeArray,          // Damage Received Divider
 }
 
 impl CombatStats {
@@ -32,20 +36,35 @@ impl CombatStats {
         load: Load,
         skill_slots: SkillSlots,
         cast_speed: CastSpeed,
-        proficiency: [f32; DAMAGE_TYPE_COUNT],
-        vs: [f32; DAMAGE_TYPE_COUNT],
+        proficiency: [f64; DAMAGE_TYPE_COUNT],
+        vs: [f64; DAMAGE_TYPE_COUNT],
     ) -> Self {
         CombatStats {
-            max_hp: EffectiveValue::new(max_hp),
-            max_sp: EffectiveValue::new(max_sp),
-            max_poise: EffectiveValue::new(max_poise),
-            load: EffectiveValue::new(load),
-            skill_slots: EffectiveValue::new(skill_slots),
-            cast_speed: EffectiveValue::new(cast_speed),
-            proficiency: std::array::from_fn(|i| EffectiveValue::new(proficiency[i])),
-            vs: std::array::from_fn(|i| EffectiveValue::new(vs[i])),
+            max_hp: Stat::new(max_hp.into()),
+            max_sp: Stat::new(max_sp.into()),
+            max_poise: Stat::new(max_poise.into()),
+            load: Stat::new(load.into()),
+            skill_slots: Stat::new(skill_slots.into()),
+            cast_speed: Stat::new(cast_speed.into()),
+            proficiency: std::array::from_fn(|i| Stat::new(proficiency[i])),
+            vs: std::array::from_fn(|i| Stat::new(vs[i])),
         }
+    }
+
+    pub fn get_value(&self, stat: StatType) -> f64 {
+        let out = match stat {
+            StatType::MaxHp => &self.max_hp,
+            StatType::MaxSp => &self.max_sp,
+            StatType::MaxPoise => &self.max_poise,
+            StatType::Load => &self.load,
+            StatType::SkillSlots => &self.skill_slots,
+            StatType::CastSpeed => &self.cast_speed,
+            StatType::Proficiency(damage_type) => &self.proficiency[damage_type as usize],
+            StatType::Vs(damage_type) => &self.vs[damage_type as usize],
+        };
+
+        out.value()
     }
 }
 
-pub type TypeModifierArray = [EffectiveValue<f32>; DAMAGE_TYPE_COUNT];
+pub type DamageTypeArray = [Stat; DAMAGE_TYPE_COUNT];

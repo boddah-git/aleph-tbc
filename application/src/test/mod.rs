@@ -1,1 +1,0 @@
-mod resource_application_test;
