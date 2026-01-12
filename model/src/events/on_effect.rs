@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    combatant::CombatantId, effect::EffectId, enums::event_type::Event,
+    combatant::CombatantId, effect::effect::EffectId, enums::event_type::Event,
     events::event_list_builder::EventListBuilder,
 };
 

@@ -8,8 +8,8 @@ pub type ModifierId = u64;
 pub struct Modifier {
     modifier: ModifierType,
     category: ModifierCategory,
-    stacks: Option<usize>,
-    max_stacks: Option<usize>,
+    stacks: usize,
+    max_stacks: Option<usize>, // If not stackable => max_stacks = 1
 }
 
 impl Modifier {
@@ -17,8 +17,8 @@ impl Modifier {
         Self {
             modifier,
             category,
-            stacks: None,
-            max_stacks: None,
+            stacks: 1,
+            max_stacks: Some(1),
         }
     }
 
@@ -26,7 +26,7 @@ impl Modifier {
         Self {
             modifier,
             category,
-            stacks: Some(stacks),
+            stacks: stacks,
             max_stacks: None,
         }
     }
@@ -40,37 +40,36 @@ impl Modifier {
         Self {
             modifier,
             category,
-            stacks: Some(stacks.min(max_stacks)),
+            stacks: stacks.min(max_stacks),
             max_stacks: Some(max_stacks),
         }
     }
 
     pub fn is_stackable(&self) -> bool {
-        self.stacks.is_some()
+        !self.max_stacks.is_some_and(|x| x == 1)
     }
 
     pub fn current_stacks(&self) -> usize {
-        self.stacks.unwrap_or(1)
+        self.stacks
     }
 
     pub fn max_stack_limit(&self) -> Option<usize> {
         self.max_stacks
     }
 
-    pub(crate) fn add_stacks(&mut self, stacks: usize) -> Option<usize> {
-        if let Some(current) = self.stacks {
-            self.stacks = match self.max_stacks {
-                Some(max) => Some(max.min(current.saturating_add(stacks))),
-                None => Some(current.saturating_add(stacks)),
-            }
-        }
+    pub(crate) fn add_stacks(&mut self, stacks: usize) -> usize {
+        let current = self.stacks;
+        self.stacks = match self.max_stacks {
+            Some(max) => max.min(current.saturating_add(stacks)),
+            None => current.saturating_add(stacks),
+        };
 
-        None
+        self.stacks
     }
 
-    pub(crate) fn remove_stacks(&mut self, stacks: usize) -> Option<usize> {
-        let current = self.stacks?;
-        self.stacks = Some(current.saturating_sub(stacks));
+    pub(crate) fn remove_stacks(&mut self, stacks: usize) -> usize {
+        let current = self.stacks;
+        self.stacks = current.saturating_sub(stacks);
         self.stacks
     }
 }

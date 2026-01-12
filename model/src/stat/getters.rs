@@ -26,20 +26,20 @@ impl Stat {
         &self.modifiers
     }
 
-    fn calculate(&self) -> f64 {
+    pub fn calculate(&self) -> f64 {
         if self.is_nullified() {
             self.cached_value.set(self.apply_bounds(0.0));
         }
 
         self.dirty.set(false);
-        let value = (self.base + self.add_sum) * self.mul_product;
+        let value = (self.base + self.sum) * self.product;
         let bounded_value = self.apply_bounds(value);
         self.cached_value.set(bounded_value);
 
         bounded_value
     }
 
-    fn apply_bounds(&self, value: f64) -> f64 {
+    pub fn apply_bounds(&self, value: f64) -> f64 {
         let mut out = value;
 
         if let Some(min) = self.min_value {

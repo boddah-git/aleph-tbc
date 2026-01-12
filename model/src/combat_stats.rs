@@ -1,10 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    damage::{DAMAGE_TYPE_COUNT, DamageType},
-    enums::stat_type::StatType,
-    stat::Stat,
-};
+use crate::{damage::DAMAGE_TYPE_COUNT, enums::stat_type::StatType, stat::Stat};
 
 // Type aliases for combat stats
 pub type HP = u32;
@@ -64,6 +60,20 @@ impl CombatStats {
         };
 
         out.value()
+    }
+
+    #[cfg(feature = "mutable")]
+    pub fn get_stat_mut(&mut self, stat: StatType) -> &mut Stat {
+        match stat {
+            StatType::MaxHp => &mut self.max_hp,
+            StatType::MaxSp => &mut self.max_sp,
+            StatType::MaxPoise => &mut self.max_poise,
+            StatType::Load => &mut self.load,
+            StatType::SkillSlots => &mut self.skill_slots,
+            StatType::CastSpeed => &mut self.cast_speed,
+            StatType::Proficiency(damage_type) => &mut self.proficiency[damage_type as usize],
+            StatType::Vs(damage_type) => &mut self.vs[damage_type as usize],
+        }
     }
 }
 

@@ -1,15 +1,16 @@
 use num_traits::ToPrimitive;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
 
 pub mod eq;
 pub mod getters;
 pub mod ord;
+#[cfg(feature = "mutable")]
+pub mod setters;
 
 use crate::{
     combat_stats::{CombatStats, HP, Poise, SP},
-    effect::{Effect, EffectId},
-    enums::{attribute_type::Attributes, event_type::EventType, stat_type::StatType},
+    effect::bank::EffectBank,
+    enums::{attribute_type::Attributes, stat_type::StatType},
     spell::SpellId,
 };
 
@@ -31,8 +32,7 @@ pub struct Combatant {
     pub(crate) attributes: Option<Attributes>,
 
     // Effect system integration
-    pub(crate) active_effects: HashMap<EffectId, Effect>,
-    pub(crate) effect_triggers: HashMap<EventType, HashSet<EffectId>>,
+    pub(crate) effect_bank: EffectBank,
 }
 
 impl Combatant {
@@ -55,8 +55,7 @@ impl Combatant {
             stats,
             spells,
             attributes,
-            active_effects: HashMap::new(),
-            effect_triggers: HashMap::new(),
+            effect_bank: EffectBank::new(),
         }
     }
 }

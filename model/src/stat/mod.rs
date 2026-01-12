@@ -6,13 +6,15 @@ use crate::stat::modifier::{Modifier, ModifierId};
 
 pub mod getters;
 pub mod modifier;
+#[cfg(feature = "mutable")]
+pub mod setters;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Stat {
     base: f64,
 
-    add_sum: f64,
-    mul_product: f64,
+    sum: f64,
+    product: f64,
 
     nullify_count: usize,
 
@@ -30,9 +32,9 @@ impl Stat {
     pub fn new(base: f64) -> Self {
         Self {
             base,
-            add_sum: 0.0,
+            sum: 0.0,
             nullify_count: 0,
-            mul_product: 1.0,
+            product: 1.0,
             cached_value: Cell::new(base),
             dirty: Cell::new(false),
             modifiers: HashMap::new(),

@@ -1,10 +1,8 @@
-use std::collections::HashSet;
-
 use crate::{
     combat_stats::{HP, Poise, SP},
     combatant::{Combatant, CombatantId},
-    effect::EffectId,
-    enums::{event_type::EventType, stat_type::StatType},
+    effect::bank::EffectBank,
+    enums::stat_type::StatType,
 };
 
 impl Combatant {
@@ -24,9 +22,8 @@ impl Combatant {
         self.current_poise
     }
 
-    /// Gets effects that should trigger for a specific event
-    pub fn get_effects_for_trigger(&self, trigger: &EventType) -> Option<HashSet<EffectId>> {
-        self.effect_triggers.get(trigger).cloned()
+    pub fn get_effect_bank(&self) -> &EffectBank {
+        &self.effect_bank
     }
 
     pub fn is_alive(&self) -> bool {

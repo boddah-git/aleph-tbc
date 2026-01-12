@@ -1,10 +1,9 @@
-use std::cmp::{self, min};
+use std::cmp::{max, min};
 
 use interfaces::domain::resource_domain::ResourceDomain;
 use model::{
     combat_stats::{HP, Poise, SP},
     combatant::Combatant,
-    damage::DamageData,
     enums::stat_type::StatType,
 };
 
@@ -12,75 +11,65 @@ use model::{
 pub struct ResourceDomainImpl;
 
 impl ResourceDomain for ResourceDomainImpl {
-    fn damage(&self, target: &mut Combatant, caster: &Combatant, damage_data: &DamageData) {
-        let proficiency = match damage_data.damage_type {
-            None => 1.0,
-            Some(dt) => caster.stats.get_value(StatType::Proficiency(dt)),
-        };
+    fn consume_hp(&self, target: &mut Combatant, hp: HP) {
+        let current_hp = target.get_current_hp();
 
-        let vs = match damage_data.damage_type {
-            None => 1.0,
-            Some(dt) => target.stats.get_value(StatType::Vs(dt)),
-        };
+        let val = max(current_hp - hp, 0);
 
-        let absolute_damage =
-            (damage_data.base_value * proficiency / (proficiency + vs)).round() as HP;
-
-        let damage = target.current_hp.saturating_sub(absolute_damage);
-        target.current_hp = damage;
+        target.set_current_hp(val);
     }
 
-    fn heal(&self, target: &mut Combatant, caster: &Combatant, heal_data: &DamageData) {
-        let proficiency = match heal_data.damage_type {
-            None => 1.0,
-            Some(dt) => caster.stats.get_value(StatType::Proficiency(dt)),
-        };
+    fn restore_hp(&self, target: &mut Combatant, hp: HP) {
+        let current_hp = target.get_current_hp();
+        let max_hp = target.get_stat(StatType::MaxHp) as HP;
 
-        let vs = match heal_data.damage_type {
-            None => 0.0,
-            Some(dt) => target.stats.get_value(StatType::Vs(dt)),
-        };
+        let val = min(max_hp, current_hp + hp);
 
-        let absolute_heal = (heal_data.base_value * proficiency / (proficiency + vs)).round() as HP;
+        target.set_current_hp(val);
+    }
 
-        let heal = cmp::min(
-            target.stats.get_value(StatType::MaxHp) as HP,
-            target.current_hp.saturating_add(absolute_heal),
-        );
-        target.current_hp = heal;
+    fn reset_hp(&self, target: &mut Combatant) {
+        target.set_current_hp(target.get_stat(StatType::MaxHp) as HP);
     }
 
     fn consume_sp(&self, target: &mut Combatant, sp: SP) {
-        target.current_sp = target.current_sp.saturating_sub(sp);
-    }
+        let current_sp = target.get_current_sp();
+        let val = (current_sp - sp).max(0);
 
-    fn consume_pose(&self, target: &mut Combatant, poise: Poise) {
-        target.current_poise -= poise;
+        target.set_current_sp(val);
     }
 
     fn restore_sp(&self, target: &mut Combatant, sp: SP) {
-        target.current_sp = min(
-            target.current_sp + sp,
-            target.stats.get_value(StatType::MaxSp) as SP,
-        );
-    }
+        let current_sp = target.get_current_sp();
+        let max_sp = target.get_stat(StatType::MaxSp) as HP;
 
-    fn restore_poise(&self, target: &mut Combatant, poise: Poise) {
-        target.current_poise = target
-            .stats
-            .get_value(StatType::MaxPoise)
-            .min(target.current_poise + poise);
-    }
+        let val = min(max_sp, current_sp + sp);
 
-    fn revive(&self, target: &mut Combatant) {
-        target.current_hp = 1;
+        target.set_current_sp(val);
     }
 
     fn reset_sp(&self, target: &mut Combatant) {
-        target.current_sp = target.get_stat(StatType::MaxSp) as SP;
+        target.set_current_sp(target.get_stat(StatType::MaxSp) as SP);
+    }
+
+    fn consume_poise(&self, target: &mut Combatant, poise: Poise) {
+        let current_poise = target.get_current_poise();
+
+        let val = (current_poise - poise).max(0.0);
+
+        target.set_current_poise(val);
+    }
+
+    fn restore_poise(&self, target: &mut Combatant, poise: Poise) {
+        let current_poise = target.get_current_poise();
+        let max_poise = target.get_stat(StatType::MaxPoise);
+
+        let val = max_poise.min(current_poise + poise);
+
+        target.set_current_poise(val);
     }
 
     fn reset_poise(&self, target: &mut Combatant) {
-        target.current_poise = target.get_stat(StatType::MaxPoise);
+        target.set_current_poise(target.get_stat(StatType::MaxPoise));
     }
 }
