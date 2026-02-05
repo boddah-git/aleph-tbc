@@ -9,7 +9,7 @@ impl PartialOrd for Combatant {
 impl Ord for Combatant {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         self.stats
-            .get_value(StatType::CastSpeed)
-            .total_cmp(&other.stats.get_value(StatType::CastSpeed))
+            .get_stat_value(StatType::Initiative)
+            .total_cmp(&other.stats.get_stat_value(StatType::Initiative))
     }
 }

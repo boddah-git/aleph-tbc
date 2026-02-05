@@ -1,8 +1,11 @@
+use std::collections::HashSet;
+
 use crate::{
     combat_stats::{HP, Poise, SP},
     combatant::{Combatant, CombatantId},
     effect::bank::EffectBank,
     enums::stat_type::StatType,
+    stat::modifier::ModifierId,
 };
 
 impl Combatant {
@@ -31,6 +34,10 @@ impl Combatant {
     }
 
     pub fn get_stat(&self, stat: StatType) -> f64 {
-        self.stats.get_value(stat)
+        self.stats.get_stat_value(stat)
+    }
+
+    pub fn get_tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>> {
+        self.stats.get_tracked_modifier_stats(id)
     }
 }

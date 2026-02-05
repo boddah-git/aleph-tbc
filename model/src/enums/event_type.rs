@@ -11,14 +11,19 @@ use crate::events::{
 pub enum EventType {
     // Battle flow events
     OnBattleStart,
+
     OnTurnStart,
     OnTurnEnd,
 
     // Combat action events
     OnSpellCasted,
+
     OnDamageDealt,
+    OnDamageReceived,
+
     OnParrySucceded,
     OnParryFailed,
+
     OnHeal,
 
     // State change events
@@ -27,24 +32,31 @@ pub enum EventType {
     // Effect system events
     OnEffectAdded,
     OnEffectRemoved,
+    OnEffectTriggered,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Event {
     OnBattleStart(BattleStartData),
+
     OnTurnStart(TurnData),
     OnTurnEnd(TurnData),
 
     OnSpellCasted(SpellCastedData),
+
     OnDamageDealt(DamageDealtData),
+    OnDamageReceived(DamageDealtData),
+
     OnParrySucceded(ParryData),
     OnParryFailed(ParryData),
+
     OnHeal(HealData),
 
     OnDeath(DeathData),
 
     OnEffectAdded(EffectData),
     OnEffectRemoved(EffectData),
+    OnEffectTriggered(EffectData),
 }
 
 impl Event {
@@ -53,17 +65,16 @@ impl Event {
             Event::OnBattleStart(_) => EventType::OnBattleStart,
             Event::OnTurnStart(_) => EventType::OnTurnStart,
             Event::OnTurnEnd(_) => EventType::OnTurnStart,
-
             Event::OnSpellCasted(_) => EventType::OnSpellCasted,
             Event::OnDamageDealt(_) => EventType::OnDamageDealt,
+            Event::OnDamageReceived(_) => EventType::OnDamageReceived,
             Event::OnParrySucceded(_) => EventType::OnParrySucceded,
             Event::OnParryFailed(_) => EventType::OnParryFailed,
             Event::OnHeal(_) => EventType::OnHeal,
-
             Event::OnDeath(_) => EventType::OnDeath,
-
             Event::OnEffectAdded(_) => EventType::OnEffectAdded,
             Event::OnEffectRemoved(_) => EventType::OnEffectRemoved,
+            Event::OnEffectTriggered(_) => EventType::OnEffectTriggered,
         }
     }
 }

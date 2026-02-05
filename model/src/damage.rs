@@ -6,7 +6,7 @@ pub const DAMAGE_TYPE_COUNT: usize = 13;
 const DEFAULT_VARIANCE: f64 = 0.0;
 
 /// Different types of damage that can be dealt
-#[derive(Copy, Debug, Clone, Serialize, Deserialize)]
+#[derive(Copy, Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[repr(usize)]
 pub enum DamageType {
     Slash = 0,

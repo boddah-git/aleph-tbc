@@ -1,8 +1,12 @@
 use serde::{Deserialize, Serialize};
 
-use crate::enums::modifier_type::{ModifierCategory, ModifierType};
+use crate::{
+    effect::effect::EffectId,
+    enums::modifier_type::{ModifierCategory, ModifierType},
+};
 
-pub type ModifierId = u64;
+// For now I think the best option is to make it according to an EffectId
+pub type ModifierId = EffectId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Modifier {
@@ -55,6 +59,10 @@ impl Modifier {
 
     pub fn max_stack_limit(&self) -> Option<usize> {
         self.max_stacks
+    }
+
+    pub fn modifier_type(&self) -> ModifierType {
+        self.modifier
     }
 
     pub(crate) fn add_stacks(&mut self, stacks: usize) -> usize {

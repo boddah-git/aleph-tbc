@@ -43,9 +43,9 @@ impl Combatant {
         spells: Vec<SpellId>,
         attributes: Option<Attributes>,
     ) -> Self {
-        let current_hp = stats.get_value(StatType::MaxHp).to_u32().unwrap();
-        let current_sp = stats.get_value(StatType::MaxSp).to_u32().unwrap();
-        let current_poise = stats.get_value(StatType::MaxPoise).into();
+        let current_hp = stats.get_stat_value(StatType::MaxHp).to_u32().unwrap();
+        let current_sp = stats.get_stat_value(StatType::MaxSp).to_u32().unwrap();
+        let current_poise = stats.get_stat_value(StatType::MaxPoise).into();
 
         Self {
             id,

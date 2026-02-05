@@ -26,7 +26,7 @@ impl Stat {
         &self.modifiers
     }
 
-    pub fn calculate(&self) -> f64 {
+    fn calculate(&self) -> f64 {
         if self.is_nullified() {
             self.cached_value.set(self.apply_bounds(0.0));
         }
@@ -39,7 +39,7 @@ impl Stat {
         bounded_value
     }
 
-    pub fn apply_bounds(&self, value: f64) -> f64 {
+    fn apply_bounds(&self, value: f64) -> f64 {
         let mut out = value;
 
         if let Some(min) = self.min_value {

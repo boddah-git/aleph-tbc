@@ -1,68 +1,84 @@
-use std::collections::HashMap;
-
-use num_traits::Zero;
-
-use crate::stat::{
-    Stat,
-    modifier::{Modifier, ModifierId},
+use crate::{
+    enums::modifier_type::ModifierType,
+    stat::{
+        Stat,
+        modifier::{Modifier, ModifierId},
+    },
 };
 
 impl Stat {
-    pub fn mark_dirty(&mut self) {
-        self.dirty.set(true);
-    }
-
-    pub fn get_modifiers_mut(&mut self) -> &mut HashMap<ModifierId, Modifier> {
-        &mut self.modifiers
-    }
-
-    pub fn add_sum(&mut self, value: f64) {
-        self.sum += value;
-        self.mark_dirty();
-    }
-
-    pub fn remove_sum(&mut self, value: f64) {
-        self.sum -= value;
-        self.mark_dirty();
-    }
-
-    pub fn mul_product(&mut self, value: f64) {
-        self.product *= value;
-        self.mark_dirty();
-    }
-
-    pub fn div_product(&mut self, value: f64) {
-        if !value.is_zero() {
-            self.product /= value;
-            self.mark_dirty();
+    fn apply_modifier(&mut self, id: &ModifierId, stacks: usize) {
+        if let Some(modifier) = self.modifiers.get(id) {
+            match modifier.modifier_type() {
+                ModifierType::Additive(val) => self.sum += val * (stacks as f64),
+                ModifierType::Multiplicative(val) => self.product *= val.powf(stacks as f64),
+                ModifierType::Nullify => self.nullify_count += stacks,
+            };
+            self.dirty.set(true);
         }
     }
 
-    pub fn increment_nullify(&mut self) -> usize {
-        self.nullify_count = self.nullify_count.saturating_add(1);
-        self.mark_dirty();
-        self.nullify_count
+    fn unapply_modifier(&mut self, id: &ModifierId, stacks: usize) {
+        if let Some(modifier) = self.modifiers.get(id) {
+            match modifier.modifier_type() {
+                ModifierType::Additive(val) => self.sum -= val * (stacks as f64),
+                ModifierType::Multiplicative(val) => self.product /= val.powf(stacks as f64),
+                ModifierType::Nullify => {
+                    self.nullify_count = self.nullify_count.saturating_sub(stacks)
+                }
+            };
+            self.dirty.set(true);
+        }
     }
 
-    pub fn decrement_nullify(&mut self) -> usize {
-        self.nullify_count = self.nullify_count.saturating_sub(1);
-        self.mark_dirty();
-        self.nullify_count
+    pub fn insert_modifier(&mut self, id: ModifierId, modifier: Modifier) {
+        let stacks = modifier.current_stacks();
+
+        self.modifiers.insert(id.clone(), modifier);
+        self.apply_modifier(&id, stacks);
+    }
+
+    pub fn remove_modifier(&mut self, id: &ModifierId) -> Option<Modifier> {
+        if let Some(modifier) = self.modifiers.remove(id) {
+            let stacks = modifier.current_stacks();
+
+            // Creating a temporary reference to avoid borrow issues
+            match modifier.modifier_type() {
+                ModifierType::Additive(val) => self.sum -= val * (stacks as f64),
+                ModifierType::Multiplicative(val) => self.product /= val.powf(stacks as f64),
+                ModifierType::Nullify => {
+                    self.nullify_count = self.nullify_count.saturating_sub(stacks)
+                }
+            };
+            self.dirty.set(true);
+            Some(modifier)
+        } else {
+            None
+        }
     }
 
     pub fn set_base(&mut self, value: f64) {
-        self.base = value
+        self.base = value;
+        self.dirty.set(true);
     }
 
-    pub fn add_stacks(&mut self, modifier_id: ModifierId, stacks: usize) {
-        if let Some(modifier) = self.modifiers.get_mut(&modifier_id) {
-            modifier.add_stacks(stacks);
-        };
+    pub fn add_stacks(&mut self, modifier_id: &ModifierId, stacks: usize) -> Option<usize> {
+        if let Some(modifier) = self.modifiers.get_mut(modifier_id) {
+            let remaining = modifier.add_stacks(stacks);
+            self.apply_modifier(modifier_id, stacks);
+            Some(remaining)
+        } else {
+            None
+        }
     }
 
-    pub fn remove_stacks(&mut self, modifier_id: ModifierId, stacks: usize) {
-        if let Some(modifier) = self.modifiers.get_mut(&modifier_id) {
-            modifier.remove_stacks(stacks);
+    pub fn remove_stacks(&mut self, modifier_id: &ModifierId, stacks: usize) -> Option<usize> {
+        if let Some(modifier) = self.modifiers.get_mut(modifier_id) {
+            let remaining = modifier.remove_stacks(stacks);
+            self.unapply_modifier(modifier_id, stacks);
+            Some(remaining)
+        } else {
+            None
         }
     }
 }
