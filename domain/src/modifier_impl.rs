@@ -34,7 +34,7 @@ impl ModifierDomain for ModifierDomainImpl {
         }
     }
 
-    fn remove_modifier(&self, combatant: &mut Combatant, id: &ModifierId) {
+    fn remove_modifier_group(&self, combatant: &mut Combatant, id: &ModifierId) {
         if let Some(stat_types) = combatant.untrack_modifier(id) {
             for stat_type in stat_types.iter() {
                 combatant.get_stat_mut(stat_type).remove_modifier(id);
@@ -42,17 +42,17 @@ impl ModifierDomain for ModifierDomainImpl {
         }
     }
 
-    fn remove_stat_modifier(
-        &self,
-        combatant: &mut Combatant,
-        id: &ModifierId,
-        stat_type: &StatType,
-    ) {
+    fn remove_modifier(&self, combatant: &mut Combatant, id: &ModifierId, stat_type: &StatType) {
         combatant.get_stat_mut(&stat_type).remove_modifier(id);
         combatant.untrack_modifier_stat(id, stat_type);
     }
 
-    fn remove_modifier_stacks(&self, combatant: &mut Combatant, id: &ModifierId, stacks: usize) {
+    fn remove_modifier_group_stacks(
+        &self,
+        combatant: &mut Combatant,
+        id: &ModifierId,
+        stacks: usize,
+    ) {
         if let Some(list) = combatant.get_tracked_modifier_stats(id).cloned() {
             let empty_stats: Vec<StatType> = list
                 .iter()
@@ -78,7 +78,7 @@ impl ModifierDomain for ModifierDomainImpl {
         }
     }
 
-    fn remove_stat_modifier_stacks(
+    fn remove_modifier_stacks(
         &self,
         combatant: &mut Combatant,
         id: &ModifierId,
