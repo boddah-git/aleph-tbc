@@ -13,12 +13,6 @@ pub trait EffectApplication {
         effect: &EffectId,
     ) -> EffectResult<EffectInstanceId>;
 
-    fn add_effect_multi(
-        &self,
-        combatants: Vec<&mut Combatant>,
-        effect: &EffectId,
-    ) -> EffectResult<Vec<(CombatantId, EffectInstanceId)>>;
-
     fn remove_effect(&self, combatant: &mut Combatant, id: &EffectId) -> EffectResult<()>;
 
     fn remove_instance(&self, combatant: &mut Combatant, id: &EffectInstanceId)
