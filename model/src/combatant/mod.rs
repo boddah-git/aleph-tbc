@@ -10,7 +10,7 @@ pub mod setters;
 use crate::{
     combat_stats::{CombatStats, HP, Poise, SP},
     effect::bank::EffectBank,
-    enums::{attribute_type::Attributes, stat_type::StatType},
+    enums::stat_type::StatType,
     spell::SpellId,
 };
 
@@ -29,7 +29,6 @@ pub struct Combatant {
     // Core stats and abilities
     pub(crate) stats: CombatStats,
     pub(crate) spells: Vec<SpellId>,
-    pub(crate) attributes: Option<Attributes>,
 
     // Effect system integration
     pub(crate) effect_bank: EffectBank,
@@ -37,12 +36,7 @@ pub struct Combatant {
 
 impl Combatant {
     /// Creates a new combatant with the given parameters
-    pub fn new(
-        id: CombatantId,
-        stats: CombatStats,
-        spells: Vec<SpellId>,
-        attributes: Option<Attributes>,
-    ) -> Self {
+    pub fn new(id: CombatantId, stats: CombatStats, spells: Vec<SpellId>) -> Self {
         let current_hp = stats.get_stat_value(StatType::MaxHp).to_u32().unwrap();
         let current_sp = stats.get_stat_value(StatType::MaxSp).to_u32().unwrap();
         let current_poise = stats.get_stat_value(StatType::MaxPoise).into();
@@ -54,7 +48,6 @@ impl Combatant {
             current_poise,
             stats,
             spells,
-            attributes,
             effect_bank: EffectBank::new(),
         }
     }

@@ -7,3 +7,7 @@ pub mod events;
 pub mod identifiers;
 pub mod spell;
 pub mod stat;
+
+#[cfg(test)]
+#[path = "test/mod.rs"]
+mod test;

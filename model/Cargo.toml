@@ -9,4 +9,5 @@ serde_json = { workspace = true }
 num-traits = { workspace = true }
 
 [features]
+default = ["mutable"]
 mutable = []

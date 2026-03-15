@@ -6,12 +6,13 @@ use crate::stat::{
 };
 
 impl Stat {
+    // ---------------------- Basic Getters ----------------------
     pub fn base(&self) -> f64 {
         self.base
     }
 
     pub fn is_nullified(&self) -> bool {
-        self.nullify_count > 0
+        self.nullified_count > 0
     }
 
     pub fn min_value(&self) -> Option<f64> {
@@ -26,31 +27,26 @@ impl Stat {
         &self.modifiers
     }
 
+    /// Undirties the cached value and returns the result of this [`Stat`].
     fn calculate(&self) -> f64 {
-        if self.is_nullified() {
-            self.cached_value.set(self.apply_bounds(0.0));
-        }
-
         self.dirty.set(false);
-        let value = (self.base + self.sum) * self.product;
-        let bounded_value = self.apply_bounds(value);
-        self.cached_value.set(bounded_value);
-
-        bounded_value
+        if self.is_nullified() {
+            self.cached_value.set(self.clamp(0.0));
+            0.0
+        } else {
+            let value = (self.base + self.sum) * self.product;
+            let bounded_value = self.clamp(value);
+            self.cached_value.set(bounded_value);
+            bounded_value
+        }
     }
 
-    fn apply_bounds(&self, value: f64) -> f64 {
-        let mut out = value;
-
-        if let Some(min) = self.min_value {
-            out = out.max(min);
-        }
-
-        if let Some(max) = self.max_value {
-            out = out.min(max);
-        }
-
-        out
+    /// Clamps using the min and max value
+    fn clamp(&self, value: f64) -> f64 {
+        value.clamp(
+            self.min_value.unwrap_or(f64::NEG_INFINITY),
+            self.max_value.unwrap_or(f64::INFINITY),
+        )
     }
 
     pub fn value(&self) -> f64 {

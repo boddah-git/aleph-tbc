@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::damage::DamageType;
+use crate::damage::DamageTypeId;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, Copy)]
 pub enum StatType {
@@ -10,6 +10,6 @@ pub enum StatType {
     Load,
     SkillSlots,
     Initiative,
-    Proficiency(DamageType),
-    Vs(DamageType),
+    Proficiency(DamageTypeId),
+    Vs(DamageTypeId),
 }

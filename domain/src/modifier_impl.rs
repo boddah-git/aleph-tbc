@@ -1,4 +1,4 @@
-use interfaces::domain::modifier_domain::ModifierDomain;
+use interfaces::domain::modifier_domain::{ModifierDomain, RemovalAmount, RemovalScope};
 use model::{
     combatant::Combatant,
     enums::stat_type::StatType,
@@ -23,7 +23,6 @@ impl ModifierDomain for ModifierDomainImpl {
                 if current.is_stackable() {
                     stat.add_stacks(&id, modifier.current_stacks());
                 } else {
-                    stat.remove_modifier(&id); // ? I see it as a refresh
                     stat.insert_modifier(id, modifier);
                 }
             }
@@ -34,72 +33,85 @@ impl ModifierDomain for ModifierDomainImpl {
         }
     }
 
-    fn remove_modifier_group(&self, combatant: &mut Combatant, id: &ModifierId) {
-        if let Some(stat_types) = combatant.untrack_modifier(id) {
-            for stat_type in stat_types.iter() {
-                combatant.get_stat_mut(stat_type).remove_modifier(id);
-            }
-        }
-    }
-
-    fn remove_modifier(&self, combatant: &mut Combatant, id: &ModifierId, stat_type: &StatType) {
-        combatant.get_stat_mut(&stat_type).remove_modifier(id);
-        combatant.untrack_modifier_stat(id, stat_type);
-    }
-
-    fn remove_modifier_group_stacks(
+    fn remove_modifier(
         &self,
         combatant: &mut Combatant,
         id: &ModifierId,
-        stacks: usize,
+        scope: RemovalScope,
+        amount: RemovalAmount,
     ) {
-        if let Some(list) = combatant.get_tracked_modifier_stats(id).cloned() {
-            let empty_stats: Vec<StatType> = list
-                .iter()
-                .filter_map(|stat_type| {
-                    let stat = combatant.get_stat_mut(stat_type);
-                    if stat.remove_stacks(id, stacks)? == 0 {
-                        stat.remove_modifier(id);
-                        Some(*stat_type)
-                    } else {
-                        None
-                    }
-                })
-                .collect();
+        // 1. Determine which stats are being touched
+        let targets = self.resolve_targets(combatant, id, scope);
 
-            // Since you cannot remove while iterating...
-            if empty_stats.len() == list.len() {
-                combatant.untrack_modifier(id);
-            } else if !empty_stats.is_empty() {
-                for stat_type in empty_stats {
-                    combatant.untrack_modifier_stat(id, &stat_type);
-                }
-            }
-        }
+        // 2. Perform the removal and collect which stats are now empty
+        let emptied_stats = self.apply_removal_logic(combatant, id, targets, amount);
+
+        // 3. Sync the combatant's tracking state
+        self.finalize_tracking(combatant, id, emptied_stats);
     }
+}
 
-    fn remove_modifier_stacks(
+impl ModifierDomainImpl {
+    fn resolve_targets(
         &self,
-        combatant: &mut Combatant,
+        combatant: &Combatant,
         id: &ModifierId,
-        stat_type: &StatType,
-        stacks: usize,
-    ) {
-        let stat = combatant.get_stat_mut(stat_type);
-
-        if let Some(remaining) = stat.remove_stacks(id, stacks)
-            && remaining == 0
-        {
-            stat.remove_modifier(id);
-            combatant.untrack_modifier_stat(id, stat_type);
-
-            // If empty
-            if combatant
+        scope: RemovalScope,
+    ) -> Vec<StatType> {
+        match scope {
+            RemovalScope::Stat(stat_type) => vec![stat_type],
+            RemovalScope::All => combatant
                 .get_tracked_modifier_stats(id)
-                .map_or(true, |stats| stats.is_empty())
-            {
-                combatant.untrack_modifier(id);
+                .map(|list| list.iter().cloned().collect())
+                .unwrap_or_default(),
+        }
+    }
+
+    fn apply_removal_logic(
+        &self,
+        combatant: &mut Combatant,
+        id: &ModifierId,
+        targets: Vec<StatType>,
+        amount: RemovalAmount,
+    ) -> Vec<StatType> {
+        let mut emptied = Vec::new();
+
+        for stat_type in targets {
+            let stat = combatant.get_stat_mut(&stat_type);
+
+            let is_empty = match amount {
+                RemovalAmount::All => {
+                    stat.remove_modifier(id);
+                    true
+                }
+                RemovalAmount::Count(n) => stat.remove_stacks(id, n).map_or(false, |rem| rem == 0),
+            };
+
+            if is_empty {
+                stat.remove_modifier(id);
+                emptied.push(stat_type);
             }
-        };
+        }
+
+        emptied
+    }
+
+    fn finalize_tracking(
+        &self,
+        combatant: &mut Combatant,
+        id: &ModifierId,
+        emptied_stats: Vec<StatType>,
+    ) {
+        for stat_type in emptied_stats {
+            combatant.untrack_modifier_stat(id, &stat_type);
+        }
+
+        let has_remaining = combatant
+            .get_tracked_modifier_stats(id)
+            .map_or(false, |s| !s.is_empty());
+
+        if !has_remaining {
+            combatant.untrack_modifier(id);
+        }
     }
 }

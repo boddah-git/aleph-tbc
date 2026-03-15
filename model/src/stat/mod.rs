@@ -16,7 +16,7 @@ pub struct Stat {
     sum: f64,
     product: f64,
 
-    nullify_count: usize,
+    nullified_count: usize,
 
     min_value: Option<f64>,
     max_value: Option<f64>,
@@ -33,7 +33,7 @@ impl Stat {
         Self {
             base,
             sum: 0.0,
-            nullify_count: 0,
+            nullified_count: 0,
             product: 1.0,
             cached_value: Cell::new(base),
             dirty: Cell::new(false),
@@ -66,5 +66,15 @@ impl Stat {
         stat.max_value = Some(max);
         stat.dirty.set(true);
         stat
+    }
+}
+
+pub trait ToStat {
+    fn to_stat(&self) -> Stat;
+}
+
+impl ToStat for f64 {
+    fn to_stat(&self) -> Stat {
+        Stat::new(*self)
     }
 }

@@ -1,33 +1,14 @@
-use serde::{Deserialize, Serialize};
+pub type DamageTypeId = u16;
 
 /// Number of damage/spell types in the system
 pub const DAMAGE_TYPE_COUNT: usize = 13;
 
 const DEFAULT_VARIANCE: f64 = 0.0;
 
-/// Different types of damage that can be dealt
-#[derive(Copy, Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-#[repr(usize)]
-pub enum DamageType {
-    Slash = 0,
-    Pierce,
-    Blunt,
-    Thaumaturgy,
-    Theurgy,
-    Goetia,
-    Support,
-    Poison,
-    Bleed,
-    Burn,
-    Frost,
-    Zahir,
-    Sleep,
-}
-
 /// Value object representing damage data for calculations
 #[derive(Copy, Clone, Debug)]
 pub struct DamageData {
-    pub damage_type: Option<DamageType>,
+    pub damage_type: Option<DamageTypeId>,
     pub base_value: f64,
     pub can_crit: bool,
     pub is_piercing: bool,
@@ -37,7 +18,7 @@ pub struct DamageData {
 impl DamageData {
     /// Creates new damage data
     pub fn new(
-        damage_type: Option<DamageType>,
+        damage_type: Option<DamageTypeId>,
         base_value: f64,
         can_crit: bool,
         is_piercing: bool,
@@ -52,7 +33,7 @@ impl DamageData {
         }
     }
 
-    pub fn typed(damage_type: DamageType, base_value: f64) -> Self {
+    pub fn typed(damage_type: DamageTypeId, base_value: f64) -> Self {
         Self {
             damage_type: Some(damage_type),
             base_value,
