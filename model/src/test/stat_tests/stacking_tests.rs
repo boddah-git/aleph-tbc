@@ -1,5 +1,5 @@
 use crate::{
-    enums::modifier_type::{ModifierCategory, ModifierType},
+    enums::modifier_type::ModifierType,
     stat::{Stat, modifier::Modifier},
 };
 
@@ -14,11 +14,9 @@ fn add_stacks_increases_effect() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let stackable = Modifier::stackable(
-        ModifierType::Additive(BONUS_PER_STACK),
-        ModifierCategory::Buff,
-        INITIAL_STACKS,
-    );
+    let stackable = Modifier::builder(ModifierType::Additive(BONUS_PER_STACK))
+        .stacks(INITIAL_STACKS)
+        .build();
     s.insert_modifier(1, stackable);
     assert_eq!(s.value(), BASE + BONUS_PER_STACK * INITIAL_STACKS as f64);
 
@@ -40,11 +38,9 @@ fn remove_stacks_decreases_effect() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let stackable = Modifier::stackable(
-        ModifierType::Additive(BONUS_PER_STACK),
-        ModifierCategory::Buff,
-        INITIAL_STACKS,
-    );
+    let stackable = Modifier::builder(ModifierType::Additive(BONUS_PER_STACK))
+        .stacks(INITIAL_STACKS)
+        .build();
     s.insert_modifier(1, stackable);
     assert_eq!(s.value(), BASE + BONUS_PER_STACK * INITIAL_STACKS as f64);
 
@@ -66,12 +62,10 @@ fn stacks_respect_max_stack_limit() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let capped = Modifier::with_max_stacks(
-        ModifierType::Additive(BONUS_PER_STACK),
-        ModifierCategory::Buff,
-        INITIAL_STACKS,
-        MAX_STACKS,
-    );
+    let capped = Modifier::builder(ModifierType::Additive(BONUS_PER_STACK))
+        .stacks(INITIAL_STACKS)
+        .max_stacks(MAX_STACKS)
+        .build();
     s.insert_modifier(1, capped);
 
     // 2. Action

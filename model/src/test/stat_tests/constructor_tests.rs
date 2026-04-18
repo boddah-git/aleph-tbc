@@ -40,7 +40,7 @@ fn with_bounds_clamps_correctly() {
     const MAX: f64 = 20.0;
 
     // 1. Preconditions
-    let s = Stat::with_bounds(BASE, MIN, MAX);
+    let s = Stat::with_bounds(BASE, Some(MIN), Some(MAX));
 
     // 2. Action
     let value = s.value();
@@ -56,7 +56,7 @@ fn with_max_clamps_base_above_max() {
     const MAX: f64 = 100.0;
 
     // 1. Preconditions
-    let s = Stat::with_max(BASE, MAX);
+    let s = Stat::with_bounds(BASE, None, Some(MAX));
 
     // 2. Action
     let value = s.value();
@@ -71,7 +71,7 @@ fn with_min_clamps_base_below_min() {
     const MIN: f64 = 0.0;
 
     // 1. Preconditions
-    let s = Stat::with_min(BASE, MIN);
+    let s = Stat::with_bounds(BASE, Some(MIN), None);
 
     // 2. Action
     let value = s.value();

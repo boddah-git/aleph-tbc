@@ -1,5 +1,5 @@
 use crate::{
-    enums::modifier_type::{ModifierCategory, ModifierType},
+    enums::modifier_type::ModifierType,
     stat::{Stat, modifier::Modifier},
     test::stat_tests::buff_mod,
 };
@@ -16,7 +16,7 @@ fn value_never_goes_below_min() {
     // 2. Action
     s.insert_modifier(
         1,
-        Modifier::new(ModifierType::Additive(PENALTY), ModifierCategory::Debuff),
+        Modifier::builder(ModifierType::Additive(PENALTY)).build(),
     );
 
     // 3. Postconditions
@@ -30,7 +30,7 @@ fn value_never_exceeds_max() {
     const BONUS: f64 = 200.0;
 
     // 1. Preconditions
-    let mut s = Stat::with_max(BASE, MAX);
+    let mut s = Stat::with_bounds(BASE, None, Some(MAX));
 
     // 2. Action
     s.insert_modifier(1, buff_mod(BONUS));

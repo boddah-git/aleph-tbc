@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use strum_macros::EnumDiscriminants;
 
 use crate::events::{
     on_battle_start::BattleStartData, on_damage::DamageDealtData, on_death::DeathData,
@@ -6,36 +7,9 @@ use crate::events::{
     on_spell_casted::SpellCastedData, on_turn::TurnData,
 };
 
-/// All possible events that can trigger effects in the combat system
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-pub enum EventType {
-    // Battle flow events
-    OnBattleStart,
-
-    OnTurnStart,
-    OnTurnEnd,
-
-    // Combat action events
-    OnSpellCasted,
-
-    OnDamageDealt,
-    OnDamageReceived,
-
-    OnParrySucceded,
-    OnParryFailed,
-
-    OnHeal,
-
-    // State change events
-    OnDeath,
-
-    // Effect system events
-    OnEffectAdded,
-    OnEffectRemoved,
-    OnEffectTriggered,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, EnumDiscriminants)]
+#[strum_discriminants(name(EventType))]
+#[strum_discriminants(derive(Serialize, Deserialize, Hash, PartialEq, Eq))]
 pub enum Event {
     OnBattleStart(BattleStartData),
 
@@ -59,24 +33,7 @@ pub enum Event {
     OnEffectTriggered(EffectData),
 }
 
-impl Event {
-    pub fn event_type(&self) -> EventType {
-        match self {
-            Event::OnBattleStart(_) => EventType::OnBattleStart,
-            Event::OnTurnStart(_) => EventType::OnTurnStart,
-            Event::OnTurnEnd(_) => EventType::OnTurnStart,
-            Event::OnSpellCasted(_) => EventType::OnSpellCasted,
-            Event::OnDamageDealt(_) => EventType::OnDamageDealt,
-            Event::OnDamageReceived(_) => EventType::OnDamageReceived,
-            Event::OnParrySucceded(_) => EventType::OnParrySucceded,
-            Event::OnParryFailed(_) => EventType::OnParryFailed,
-            Event::OnHeal(_) => EventType::OnHeal,
-            Event::OnDeath(_) => EventType::OnDeath,
-            Event::OnEffectAdded(_) => EventType::OnEffectAdded,
-            Event::OnEffectRemoved(_) => EventType::OnEffectRemoved,
-            Event::OnEffectTriggered(_) => EventType::OnEffectTriggered,
-        }
-    }
-}
-
 pub type EventList = Vec<Event>;
+
+// Example of usage:
+// let event_type: EventType = my_event.into();

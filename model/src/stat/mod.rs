@@ -1,40 +1,33 @@
-use std::{cell::Cell, collections::HashMap};
-
-use serde::{Deserialize, Serialize};
-
 use crate::stat::modifier::{Modifier, ModifierId};
+use serde::{Deserialize, Serialize};
+use std::{cell::Cell, collections::HashMap};
 
 pub mod getters;
 pub mod modifier;
+pub mod operation;
 #[cfg(feature = "mutable")]
 pub mod setters;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Stat {
-    base: f64,
-
-    sum: f64,
-    product: f64,
-
-    nullified_count: usize,
-
-    min_value: Option<f64>,
-    max_value: Option<f64>,
-
-    cached_value: Cell<f64>,
-    dirty: Cell<bool>,
-
-    modifiers: HashMap<ModifierId, Modifier>,
+    pub(crate) base: f64,
+    pub(crate) sum: f64,
+    pub(crate) product: f64,
+    pub(crate) nullified_count: usize,
+    pub(crate) min_value: Option<f64>,
+    pub(crate) max_value: Option<f64>,
+    pub(crate) cached_value: Cell<f64>,
+    pub(crate) dirty: Cell<bool>,
+    pub(crate) modifiers: HashMap<ModifierId, Modifier>,
 }
 
 impl Stat {
-    /// Creates a new [`Stat`] with min_value 0.
     pub fn new(base: f64) -> Self {
         Self {
             base,
             sum: 0.0,
-            nullified_count: 0,
             product: 1.0,
+            nullified_count: 0,
             cached_value: Cell::new(base),
             dirty: Cell::new(false),
             modifiers: HashMap::new(),
@@ -43,27 +36,11 @@ impl Stat {
         }
     }
 
-    /// Creates a new [`Stat`] with minimum and maximum bounds.
-    pub fn with_bounds(base: f64, min: f64, max: f64) -> Self {
+    /// Pass `None` to either bound to preserve the `new` default (min=0, max=unbounded).
+    pub fn with_bounds(base: f64, min: Option<f64>, max: Option<f64>) -> Self {
         let mut stat = Self::new(base);
-        stat.min_value = Some(min);
-        stat.max_value = Some(max);
-        stat.dirty.set(true);
-        stat
-    }
-
-    /// Creates a new [`Stat`] with minimum bounds.
-    pub fn with_min(base: f64, min: f64) -> Self {
-        let mut stat = Self::new(base);
-        stat.min_value = Some(min);
-        stat.dirty.set(true);
-        stat
-    }
-
-    /// Creates a new [`Stat`] with maximum bounds.
-    pub fn with_max(base: f64, max: f64) -> Self {
-        let mut stat = Self::new(base);
-        stat.max_value = Some(max);
+        stat.min_value = min;
+        stat.max_value = max;
         stat.dirty.set(true);
         stat
     }

@@ -1,83 +1,81 @@
+use crate::{
+    effect::effect::EffectId, enums::modifier_type::ModifierType, stat::operation::Operation,
+};
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    effect::effect::EffectId,
-    enums::modifier_type::{ModifierCategory, ModifierType},
-};
-
-// For now I think the best option is to make it according to an EffectId
 pub type ModifierId = EffectId;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Modifier {
     modifier: ModifierType,
-    category: ModifierCategory,
     stacks: usize,
-    max_stacks: Option<usize>, // If not stackable => max_stacks = 1
+    max_stacks: Option<usize>,
 }
 
-impl Modifier {
-    pub fn new(modifier: ModifierType, category: ModifierCategory) -> Self {
+pub struct ModifierBuilder {
+    modifier: ModifierType,
+    stacks: usize,
+    max_stacks: Option<usize>,
+}
+
+impl ModifierBuilder {
+    pub fn new(modifier: ModifierType) -> Self {
         Self {
             modifier,
-            category,
             stacks: 1,
             max_stacks: Some(1),
         }
     }
 
-    pub fn stackable(modifier: ModifierType, category: ModifierCategory, stacks: usize) -> Self {
-        Self {
-            modifier,
-            category,
-            stacks: stacks,
-            max_stacks: None,
-        }
+    /// Makes the modifier stackable. Call `.max_stacks()` after to add a ceiling.
+    pub fn stacks(mut self, stacks: usize) -> Self {
+        self.stacks = stacks;
+        self.max_stacks = None;
+        self
     }
 
-    pub fn with_max_stacks(
-        modifier: ModifierType,
-        category: ModifierCategory,
-        stacks: usize,
-        max_stacks: usize,
-    ) -> Self {
-        Self {
-            modifier,
-            category,
-            stacks: stacks.min(max_stacks),
-            max_stacks: Some(max_stacks),
+    pub fn max_stacks(mut self, max: usize) -> Self {
+        self.max_stacks = Some(max);
+        self.stacks = self.stacks.min(max);
+        self
+    }
+
+    pub fn build(self) -> Modifier {
+        Modifier {
+            modifier: self.modifier,
+            stacks: self.stacks,
+            max_stacks: self.max_stacks,
         }
+    }
+}
+
+impl Modifier {
+    pub fn builder(modifier: ModifierType) -> ModifierBuilder {
+        ModifierBuilder::new(modifier)
     }
 
     pub fn is_stackable(&self) -> bool {
-        !self.max_stacks.is_some_and(|x| x == 1)
+        self.max_stacks.map_or(true, |max| max > 1)
     }
 
     pub fn current_stacks(&self) -> usize {
         self.stacks
     }
-
     pub fn max_stack_limit(&self) -> Option<usize> {
         self.max_stacks
     }
-
     pub fn modifier_type(&self) -> ModifierType {
         self.modifier
     }
 
-    pub(crate) fn add_stacks(&mut self, stacks: usize) -> usize {
-        let current = self.stacks;
-        self.stacks = match self.max_stacks {
-            Some(max) => max.min(current.saturating_add(stacks)),
-            None => current.saturating_add(stacks),
+    pub(crate) fn delta_stacks(&mut self, op: Operation) -> usize {
+        self.stacks = match op {
+            Operation::Add(s) => match self.max_stacks {
+                Some(max) => max.min(self.stacks.saturating_add(s)),
+                None => self.stacks.saturating_add(s),
+            },
+            Operation::Remove(s) => self.stacks.saturating_sub(s),
         };
-
-        self.stacks
-    }
-
-    pub(crate) fn remove_stacks(&mut self, stacks: usize) -> usize {
-        let current = self.stacks;
-        self.stacks = current.saturating_sub(stacks);
         self.stacks
     }
 }

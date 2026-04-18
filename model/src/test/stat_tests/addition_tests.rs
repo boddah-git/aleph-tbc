@@ -1,5 +1,5 @@
 use crate::{
-    enums::modifier_type::{ModifierCategory, ModifierType},
+    enums::modifier_type::ModifierType,
     stat::{Stat, modifier::Modifier},
     test::stat_tests::buff_mod,
 };
@@ -64,10 +64,7 @@ fn negative_additive_modifier_reduces_value() {
     let mut s = Stat::new(BASE);
 
     // 2. Action
-    s.insert_modifier(
-        1,
-        Modifier::new(ModifierType::Additive(PENALTY), ModifierCategory::Debuff),
-    );
+    s.insert_modifier(1, Modifier::builder(ModifierType::Additive(PENALTY)).build());
 
     // 3. Postconditions
     assert_eq!(s.value(), EXPECTED);

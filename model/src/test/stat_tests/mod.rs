@@ -1,18 +1,15 @@
-use crate::{
-    enums::modifier_type::{ModifierCategory, ModifierType},
-    stat::modifier::Modifier,
-};
+use crate::{enums::modifier_type::ModifierType, stat::modifier::Modifier};
 
 pub(crate) fn buff_mod(value: f64) -> Modifier {
-    Modifier::new(ModifierType::Additive(value), ModifierCategory::Buff)
+    Modifier::builder(ModifierType::Additive(value)).build()
 }
 
 pub(crate) fn mul_mod(value: f64) -> Modifier {
-    Modifier::new(ModifierType::Multiplicative(value), ModifierCategory::Buff)
+    Modifier::builder(ModifierType::Multiplicative(value)).build()
 }
 
 pub(crate) fn nullify_mod() -> Modifier {
-    Modifier::new(ModifierType::Nullify, ModifierCategory::Debuff)
+    Modifier::builder(ModifierType::Nullify).build()
 }
 
 mod addition_tests;

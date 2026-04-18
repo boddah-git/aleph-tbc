@@ -3,58 +3,37 @@ use crate::{
     stat::{
         Stat,
         modifier::{Modifier, ModifierId},
+        operation::Operation,
     },
 };
 
 impl Stat {
-    fn apply_modifier(&mut self, id: &ModifierId, stacks: usize) {
-        if let Some(modifier) = self.modifiers.get(id) {
-            match modifier.modifier_type() {
-                ModifierType::Additive(val) => self.sum += val * (stacks as f64),
-                ModifierType::Multiplicative(val) => self.product *= val.powf(stacks as f64),
-                ModifierType::Nullify => self.nullified_count += stacks,
-            };
-            self.dirty.set(true);
+    fn delta_modifier(&mut self, modifier_type: &ModifierType, op: Operation) {
+        match modifier_type {
+            ModifierType::Additive(val) => self.sum += *val * op,
+            ModifierType::Multiplicative(val) => self.product *= val.powf(f64::from(op)),
+            ModifierType::Nullify if op.is_add() => self.nullified_count += op.stacks(),
+            ModifierType::Nullify => {
+                self.nullified_count = self.nullified_count.saturating_sub(op.stacks())
+            }
         }
-    }
-
-    fn unapply_modifier(&mut self, id: &ModifierId, stacks: usize) {
-        if let Some(modifier) = self.modifiers.get(id) {
-            match modifier.modifier_type() {
-                ModifierType::Additive(val) => self.sum -= val * (stacks as f64),
-                ModifierType::Multiplicative(val) => self.product /= val.powf(stacks as f64),
-                ModifierType::Nullify => {
-                    self.nullified_count = self.nullified_count.saturating_sub(stacks)
-                }
-            };
-            self.dirty.set(true);
-        }
+        self.dirty.set(true);
     }
 
     pub fn insert_modifier(&mut self, id: ModifierId, modifier: Modifier) {
-        let stacks = modifier.current_stacks();
-
-        self.modifiers.insert(id.clone(), modifier);
-        self.apply_modifier(&id, stacks);
+        let op = Operation::Add(modifier.current_stacks());
+        let modifier_type = modifier.modifier_type();
+        self.modifiers.insert(id, modifier);
+        self.delta_modifier(&modifier_type, op);
     }
 
     pub fn remove_modifier(&mut self, id: &ModifierId) -> Option<Modifier> {
-        if let Some(modifier) = self.modifiers.remove(id) {
-            let stacks = modifier.current_stacks();
-
-            // Creating a temporary reference to avoid borrow issues
-            match modifier.modifier_type() {
-                ModifierType::Additive(val) => self.sum -= val * (stacks as f64),
-                ModifierType::Multiplicative(val) => self.product /= val.powf(stacks as f64),
-                ModifierType::Nullify => {
-                    self.nullified_count = self.nullified_count.saturating_sub(stacks)
-                }
-            };
-            self.dirty.set(true);
-            Some(modifier)
-        } else {
-            None
-        }
+        let modifier = self.modifiers.remove(id)?;
+        self.delta_modifier(
+            &modifier.modifier_type(),
+            Operation::Remove(modifier.current_stacks()),
+        );
+        Some(modifier)
     }
 
     pub fn set_base(&mut self, value: f64) {
@@ -62,25 +41,32 @@ impl Stat {
         self.dirty.set(true);
     }
 
-    pub fn add_stacks(&mut self, modifier_id: &ModifierId, stacks: usize) -> Option<usize> {
-        if let Some(modifier) = self.modifiers.get_mut(modifier_id) {
-            let old = modifier.current_stacks();
-            let new = modifier.add_stacks(stacks);
-            self.apply_modifier(modifier_id, new - old);
-            Some(new)
-        } else {
-            None
-        }
+    fn delta_stacks(&mut self, id: &ModifierId, op: Operation) -> Option<usize> {
+        let (modifier_type, old) = {
+            let m = self.modifiers.get(id)?;
+            (m.modifier_type(), m.current_stacks())
+        };
+        let new = self.modifiers.get_mut(id)?.delta_stacks(op);
+        let diff = old.abs_diff(new);
+        self.delta_modifier(
+            &modifier_type,
+            match op {
+                Operation::Add(_) => Operation::Add(diff),
+                Operation::Remove(_) => Operation::Remove(diff),
+            },
+        );
+        Some(new)
     }
 
-    pub fn remove_stacks(&mut self, modifier_id: &ModifierId, stacks: usize) -> Option<usize> {
-        if let Some(modifier) = self.modifiers.get_mut(modifier_id) {
-            let old = modifier.current_stacks();
-            let new = modifier.remove_stacks(stacks);
-            self.unapply_modifier(modifier_id, old - new);
-            Some(new)
-        } else {
-            None
+    pub fn add_stacks(&mut self, id: &ModifierId, stacks: usize) -> Option<usize> {
+        self.delta_stacks(id, Operation::Add(stacks))
+    }
+
+    pub fn remove_stacks(&mut self, id: &ModifierId, stacks: usize) -> Option<usize> {
+        let new = self.delta_stacks(id, Operation::Remove(stacks))?;
+        if new == 0 {
+            self.modifiers.remove(id);
         }
+        Some(new)
     }
 }

@@ -6,12 +6,3 @@ pub enum ModifierType {
     Multiplicative(f64),
     Nullify,
 }
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum ModifierCategory {
-    Buff,
-    Debuff,
-    Equipment,
-    Passive,
-    Consumable,
-}
