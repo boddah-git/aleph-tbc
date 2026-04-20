@@ -8,7 +8,7 @@ use crate::{
         effect::EffectId,
         instance::{EffectInstance, EffectInstanceId},
     },
-    enums::event_type::EventType,
+    events::EventType,
 };
 
 pub mod getters;

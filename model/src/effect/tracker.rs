@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use crate::{combatant::CombatantId, enums::event_type::EventType};
+use crate::{combatant::CombatantId, events::EventType};
 
 #[derive(Debug, Clone, Default)]
 pub struct EventTracker {

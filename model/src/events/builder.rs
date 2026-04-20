@@ -1,4 +1,8 @@
-use crate::enums::event_type::{Event, EventList};
+// use crate::enums::event_type::{Event, EventList};
+
+use crate::events::Event;
+
+pub type EventList = Vec<Event>;
 
 pub struct EventListBuilder {
     vec: EventList,
