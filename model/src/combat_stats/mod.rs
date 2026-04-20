@@ -61,7 +61,7 @@ impl CombatStats {
         }
     }
 
-    pub fn get_stat_value(&self, stat: StatType) -> f64 {
+    pub fn stat_value(&self, stat: StatType) -> f64 {
         let out = match stat {
             StatType::MaxHp => &self.max_hp,
             StatType::MaxSp => &self.max_sp,
@@ -76,7 +76,7 @@ impl CombatStats {
         out.value()
     }
 
-    pub fn get_tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>> {
+    pub fn tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>> {
         self.modifier_tracker.get(&id)
     }
 }

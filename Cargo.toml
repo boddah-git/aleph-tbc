@@ -11,8 +11,10 @@ anyhow = "1.0"
 log = "0.4"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-# num-traits = "0.2"
+getset = "0.1.6"
+num-traits = "0.2.19"
 strum = { version = "0.28.0", features = ["derive"] }
+delegate = "0.13.5"
 
 
 # Development dependencies

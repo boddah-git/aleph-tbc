@@ -1,16 +1,18 @@
+use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
 
 use crate::{combatant::CombatantId, effect::effect::EffectId};
 
 pub type EffectInstanceId = u64;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters)]
+#[getset(get_copy = "pub")]
 pub struct EffectInstance {
-    pub instance_id: EffectInstanceId,
-    pub effect_id: EffectId,
-    pub source_id: Option<CombatantId>,
-    pub turns_elapsed: u8,
-    pub stacks: u8,
+    instance_id: EffectInstanceId,
+    effect_id: EffectId,
+    source_id: Option<CombatantId>,
+    turns_elapsed: u8,
+    stacks: u8,
 }
 
 impl EffectInstance {
@@ -26,27 +28,5 @@ impl EffectInstance {
             turns_elapsed: 0,
             stacks: 1,
         }
-    }
-}
-
-impl EffectInstance {
-    pub fn instance_id(&self) -> EffectInstanceId {
-        self.instance_id
-    }
-
-    pub fn effect_id(&self) -> EffectId {
-        self.effect_id
-    }
-
-    pub fn caster_id(&self) -> Option<CombatantId> {
-        self.source_id
-    }
-
-    pub fn turns_elapsed(&self) -> u8 {
-        self.turns_elapsed
-    }
-
-    pub fn stacks(&self) -> u8 {
-        self.stacks
     }
 }

@@ -1,11 +1,13 @@
 use crate::{
     effect::effect::EffectId, enums::modifier_type::ModifierType, stat::operation::Operation,
 };
+use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
 
 pub type ModifierId = EffectId;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters)]
+#[get_copy = "pub"]
 pub struct Modifier {
     modifier: ModifierType,
     stacks: usize,
@@ -19,7 +21,7 @@ pub struct ModifierBuilder {
 }
 
 impl ModifierBuilder {
-    pub fn new(modifier: ModifierType) -> Self {
+    fn new(modifier: ModifierType) -> Self {
         Self {
             modifier,
             stacks: 1,
@@ -56,16 +58,6 @@ impl Modifier {
 
     pub fn is_stackable(&self) -> bool {
         self.max_stacks.map_or(true, |max| max > 1)
-    }
-
-    pub fn current_stacks(&self) -> usize {
-        self.stacks
-    }
-    pub fn max_stack_limit(&self) -> Option<usize> {
-        self.max_stacks
-    }
-    pub fn modifier_type(&self) -> ModifierType {
-        self.modifier
     }
 
     pub(crate) fn delta_stacks(&mut self, op: Operation) -> usize {

@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use strum_macros::EnumDiscriminants;
+use strum::EnumDiscriminants;
 
 use crate::events::{
     on_battle_start::BattleStartData, on_damage::DamageDealtData, on_death::DeathData,
@@ -9,7 +9,7 @@ use crate::events::{
 
 #[derive(Debug, Clone, Serialize, Deserialize, EnumDiscriminants)]
 #[strum_discriminants(name(EventType))]
-#[strum_discriminants(derive(Serialize, Deserialize, Hash, PartialEq, Eq))]
+#[strum_discriminants(derive(Serialize, Deserialize, Hash))]
 pub enum Event {
     OnBattleStart(BattleStartData),
 

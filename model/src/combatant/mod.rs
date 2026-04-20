@@ -1,4 +1,5 @@
-// use num_traits::ToPrimitive;
+use getset::Getters;
+use num_traits::ToPrimitive;
 use serde::{Deserialize, Serialize};
 
 pub mod eq;
@@ -6,46 +7,44 @@ pub mod getters;
 pub mod ord;
 #[cfg(feature = "mutable")]
 pub mod setters;
+pub mod vitals;
 
 use crate::{
-    combat_stats::{CombatStats, HP, Poise, SP},
-    effect::bank::EffectBank,
-    enums::stat_type::StatType,
-    spell::SpellId,
+    combat_stats::CombatStats, combatant::vitals::Vitals, effect::bank::EffectBank,
+    enums::stat_type::StatType, spell::SpellId,
 };
 
 pub type CombatantId = u32;
 
 /// Core combat entity representing a fighter in battle
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Getters)]
 pub struct Combatant {
+    #[get = "pub"]
     pub(crate) id: CombatantId,
 
     // Current combat state
-    pub(crate) current_hp: HP,
-    pub(crate) current_sp: SP,
-    pub(crate) current_poise: Poise,
+    #[get = "pub"]
+    pub(crate) vitals: Vitals,
 
     // Core stats and abilities
     pub(crate) stats: CombatStats,
     pub(crate) spells: Vec<SpellId>,
 
     // Effect system integration
+    #[get = "pub"]
     pub(crate) effect_bank: EffectBank,
 }
 
 impl Combatant {
     /// Creates a new combatant with the given parameters
     pub fn new(id: CombatantId, stats: CombatStats, spells: Vec<SpellId>) -> Self {
-        let current_hp = stats.get_stat_value(StatType::MaxHp).to_u32().unwrap();
-        let current_sp = stats.get_stat_value(StatType::MaxSp).to_u32().unwrap();
-        let current_poise = stats.get_stat_value(StatType::MaxPoise).into();
+        let current_hp = stats.stat_value(StatType::MaxHp).to_u32().unwrap();
+        let current_sp = stats.stat_value(StatType::MaxSp).to_u32().unwrap();
+        let current_poise = stats.stat_value(StatType::MaxPoise).into();
 
         Self {
             id,
-            current_hp,
-            current_sp,
-            current_poise,
+            vitals: Vitals::new(current_hp, current_sp, current_poise),
             stats,
             spells,
             effect_bank: EffectBank::new(),

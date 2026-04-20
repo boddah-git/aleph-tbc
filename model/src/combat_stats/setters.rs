@@ -7,7 +7,7 @@ use crate::{
 };
 
 impl CombatStats {
-    pub fn get_stat_mut(&mut self, stat: &StatType) -> &mut Stat {
+    pub fn stat_mut(&mut self, stat: &StatType) -> &mut Stat {
         match stat {
             StatType::MaxHp => &mut self.max_hp,
             StatType::MaxSp => &mut self.max_sp,

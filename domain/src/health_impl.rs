@@ -10,7 +10,7 @@ impl ResourceDomain for HealthDomain {
     type Value = HP;
 
     fn consume(&self, target: &mut Combatant, value: Self::Value) -> Self::Value {
-        let old = target.get_current_hp();
+        let old = target.current_hp();
         let new = old.saturating_sub(value);
         target.set_current_hp(new);
 
@@ -18,8 +18,8 @@ impl ResourceDomain for HealthDomain {
     }
 
     fn restore(&self, target: &mut Combatant, value: Self::Value) -> Self::Value {
-        let old = target.get_current_hp();
-        let max = target.get_stat(StatType::MaxHp) as HP;
+        let old = target.current_hp();
+        let max = target.stat_value(StatType::MaxHp) as HP;
 
         let new = min(old.saturating_add(value), max);
         target.set_current_hp(new);
@@ -28,8 +28,8 @@ impl ResourceDomain for HealthDomain {
     }
 
     fn reset(&self, target: &mut Combatant) -> Self::Value {
-        let old = target.get_current_hp();
-        let max = target.get_stat(StatType::MaxHp) as HP;
+        let old = target.current_hp();
+        let max = target.stat_value(StatType::MaxHp) as HP;
         target.set_current_hp(max);
 
         max.saturating_sub(old)

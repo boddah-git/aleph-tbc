@@ -21,18 +21,15 @@ impl Stat {
     }
 
     pub fn insert_modifier(&mut self, id: ModifierId, modifier: Modifier) {
-        let op = Operation::Add(modifier.current_stacks());
-        let modifier_type = modifier.modifier_type();
+        let op = Operation::Add(modifier.stacks());
+        let modifier_type = modifier.modifier();
         self.modifiers.insert(id, modifier);
         self.delta_modifier(&modifier_type, op);
     }
 
     pub fn remove_modifier(&mut self, id: &ModifierId) -> Option<Modifier> {
         let modifier = self.modifiers.remove(id)?;
-        self.delta_modifier(
-            &modifier.modifier_type(),
-            Operation::Remove(modifier.current_stacks()),
-        );
+        self.delta_modifier(&modifier.modifier(), Operation::Remove(modifier.stacks()));
         Some(modifier)
     }
 
@@ -44,7 +41,7 @@ impl Stat {
     fn delta_stacks(&mut self, id: &ModifierId, op: Operation) -> Option<usize> {
         let (modifier_type, old) = {
             let m = self.modifiers.get(id)?;
-            (m.modifier_type(), m.current_stacks())
+            (m.modifier(), m.stacks())
         };
         let new = self.modifiers.get_mut(id)?.delta_stacks(op);
         let diff = old.abs_diff(new);

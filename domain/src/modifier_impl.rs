@@ -15,13 +15,13 @@ impl ModifierDomain for ModifierDomainImpl {
         stat_type: StatType,
         modifier: Modifier,
     ) {
-        let stat = combatant.get_stat_mut(&stat_type);
+        let stat = combatant.stat_mut(&stat_type);
         let modifiers = stat.modifiers();
 
         match modifiers.get(&id) {
             Some(current) => {
                 if current.is_stackable() {
-                    stat.add_stacks(&id, modifier.current_stacks());
+                    stat.add_stacks(&id, modifier.stacks());
                 } else {
                     stat.insert_modifier(id, modifier);
                 }
@@ -61,7 +61,7 @@ impl ModifierDomainImpl {
         match scope {
             RemovalScope::Stat(stat_type) => vec![stat_type],
             RemovalScope::All => combatant
-                .get_tracked_modifier_stats(id)
+                .tracked_modifier_stats(id)
                 .map(|list| list.iter().cloned().collect())
                 .unwrap_or_default(),
         }
@@ -77,7 +77,7 @@ impl ModifierDomainImpl {
         let mut emptied = Vec::new();
 
         for stat_type in targets {
-            let stat = combatant.get_stat_mut(&stat_type);
+            let stat = combatant.stat_mut(&stat_type);
 
             let is_empty = match amount {
                 RemovalAmount::All => {
@@ -107,7 +107,7 @@ impl ModifierDomainImpl {
         }
 
         let has_remaining = combatant
-            .get_tracked_modifier_stats(id)
+            .tracked_modifier_stats(id)
             .map_or(false, |s| !s.is_empty());
 
         if !has_remaining {

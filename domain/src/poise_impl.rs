@@ -7,7 +7,7 @@ impl ResourceDomain for BalanceDomain {
     type Value = Poise;
 
     fn consume(&self, target: &mut Combatant, value: Self::Value) -> Self::Value {
-        let old = target.get_current_poise();
+        let old = target.current_poise();
         let new = (old - value).max(0.0);
         target.set_current_poise(new);
 
@@ -15,8 +15,8 @@ impl ResourceDomain for BalanceDomain {
     }
 
     fn restore(&self, target: &mut Combatant, value: Self::Value) -> Self::Value {
-        let old = target.get_current_poise();
-        let max = target.get_stat(StatType::MaxPoise) as Poise;
+        let old = target.current_poise();
+        let max = target.stat_value(StatType::MaxPoise) as Poise;
 
         let new = old + value.min(max);
         target.set_current_poise(new);
@@ -25,8 +25,8 @@ impl ResourceDomain for BalanceDomain {
     }
 
     fn reset(&self, target: &mut Combatant) -> Self::Value {
-        let old = target.get_current_poise();
-        let max = target.get_stat(StatType::MaxPoise) as Poise;
+        let old = target.current_poise();
+        let max = target.stat_value(StatType::MaxPoise) as Poise;
         target.set_current_poise(max);
 
         max - old
