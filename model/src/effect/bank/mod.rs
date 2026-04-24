@@ -12,6 +12,7 @@ use crate::{
 };
 
 pub mod getters;
+pub mod query;
 
 #[cfg(feature = "mutable")]
 pub mod setters;

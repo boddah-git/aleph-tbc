@@ -1,35 +1,62 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::hash_map;
 
 use crate::{
-    combatant::CombatantId,
     effect::{
         bank::EffectBank,
-        effect::EffectId,
         instance::{EffectInstance, EffectInstanceId},
     },
     events::EventType,
 };
 
 impl EffectBank {
-    pub fn get_instances_mut(&mut self) -> &mut HashMap<EffectInstanceId, EffectInstance> {
-        &mut self.instances
+    pub fn insert(
+        &mut self,
+        instance: EffectInstance,
+        events: impl IntoIterator<Item = EventType>,
+    ) {
+        let id = instance.instance_id();
+
+        for event in events {
+            self.events.entry(event).or_default().insert(id);
+        }
+
+        self.by_effect
+            .entry(instance.effect_id())
+            .or_default()
+            .insert(id);
+
+        if let Some(source) = instance.source_id() {
+            self.by_source.entry(source).or_default().insert(id);
+        }
+
+        self.instances.insert(id, instance);
     }
 
-    pub fn get_events_mut(&mut self) -> &mut HashMap<EventType, HashSet<EffectInstanceId>> {
-        &mut self.events
-    }
+    pub fn delete(&mut self, id: &EffectInstanceId) -> Option<EffectInstance> {
+        let instance = self.instances.remove(id)?;
 
-    pub fn get_events_by_effect(&mut self) -> &mut HashMap<EffectId, HashSet<EffectInstanceId>> {
-        &mut self.by_effect
-    }
+        let effect_id = instance.effect_id();
+        if let hash_map::Entry::Occupied(mut entry) = self.by_effect.entry(effect_id) {
+            entry.get_mut().remove(id);
+            if entry.get().is_empty() {
+                entry.remove();
+            }
+        }
 
-    pub fn get_events_by_source(&mut self) -> &mut HashMap<CombatantId, HashSet<EffectInstanceId>> {
-        &mut self.by_source
-    }
+        if let Some(source) = instance.source_id() {
+            if let hash_map::Entry::Occupied(mut entry) = self.by_source.entry(source) {
+                entry.get_mut().remove(id);
+                if entry.get().is_empty() {
+                    entry.remove();
+                }
+            }
+        }
 
-    pub fn get_next_instance_id(&mut self) -> EffectInstanceId {
-        let out = self.next_instance_id;
-        self.next_instance_id += 1;
-        out
+        self.events.retain(|_, set| {
+            set.remove(id);
+            !set.is_empty()
+        });
+
+        Some(instance)
     }
 }
