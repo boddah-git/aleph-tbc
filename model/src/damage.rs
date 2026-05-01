@@ -1,8 +1,5 @@
 pub type DamageTypeId = u16;
 
-/// Number of damage/spell types in the system
-pub const DAMAGE_TYPE_COUNT: usize = 13;
-
 const DEFAULT_VARIANCE: f64 = 0.0;
 
 /// Value object representing damage data for calculations
