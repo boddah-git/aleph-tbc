@@ -5,7 +5,7 @@ use crate::effect::{
         EffectBank,
         query::{BaseIter, EffectQuery},
     },
-    effect::EffectId,
+    EffectId,
     instance::{EffectInstance, EffectInstanceId},
 };
 

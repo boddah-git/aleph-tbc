@@ -10,6 +10,7 @@ num-traits ={ workspace = true }
 getset = { workspace = true }
 strum = { workspace = true }
 delegate = { workspace = true }
+smallvec = { workspace = true }
 
 [features]
 default = ["mutable"]

@@ -5,7 +5,7 @@ use std::{
 
 use model::{
     combatant::CombatantId,
-    effect::{effect::EffectId, instance::EffectInstanceId},
+    effect::{EffectId, instance::EffectInstanceId},
 };
 
 #[derive(Debug)]

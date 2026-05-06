@@ -1,6 +1,6 @@
 use model::{
     combatant::Combatant,
-    effect::{effect::EffectId, instance::EffectInstance},
+    effect::{EffectId, instance::EffectInstance},
 };
 
 pub trait EffectDomain {

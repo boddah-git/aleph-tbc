@@ -1,5 +1,5 @@
 use crate::{
-    combat_stats::HP, combatant::CombatantId, define_events, effect::effect::EffectId,
+    combat_stats::HP, combatant::CombatantId, define_events, effect::EffectId,
     events::builder::EventListBuilder, identifiers::Turn, spell::SpellId,
 };
 

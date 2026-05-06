@@ -9,7 +9,7 @@ use std::{
 use crate::{
     combatant::CombatantId,
     effect::{
-        effect::EffectId,
+        EffectId,
         instance::{EffectInstance, EffectInstanceId},
     },
     events::EventType,

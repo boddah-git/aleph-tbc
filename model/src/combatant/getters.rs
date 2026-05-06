@@ -5,16 +5,11 @@ use delegate::delegate;
 use crate::{
     combat_stats::{HP, Poise, SP},
     combatant::Combatant,
-    effect::bank::EffectBank,
     enums::stat_type::StatType,
     stat::modifier::ModifierId,
 };
 
 impl Combatant {
-    pub fn get_effect_bank(&self) -> &EffectBank {
-        &self.effect_bank
-    }
-
     pub fn is_alive(&self) -> bool {
         self.vitals.hp > 0
     }

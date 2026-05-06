@@ -1,5 +1,5 @@
 use crate::{
-    effect::effect::EffectId, enums::modifier_type::ModifierType, stat::operation::Operation,
+    effect::EffectId, enums::modifier_type::ModifierType, stat::operation::Operation,
 };
 use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};

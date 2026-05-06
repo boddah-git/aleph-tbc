@@ -2,7 +2,7 @@ use crate::{
     combatant::CombatantId,
     effect::{
         bank::EffectBank,
-        effect::EffectId,
+        EffectId,
         instance::{EffectInstance, EffectInstanceId},
     },
     events::EventType,

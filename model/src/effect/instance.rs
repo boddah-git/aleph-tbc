@@ -1,7 +1,7 @@
 use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
 
-use crate::{combatant::CombatantId, effect::effect::EffectId};
+use crate::{combatant::CombatantId, effect::EffectId};
 
 pub type EffectInstanceId = u64;
 

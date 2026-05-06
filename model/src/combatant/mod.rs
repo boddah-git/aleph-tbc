@@ -1,4 +1,4 @@
-use getset::Getters;
+use getset::{CopyGetters, Getters};
 use num_traits::ToPrimitive;
 use serde::{Deserialize, Serialize};
 
@@ -17,13 +17,13 @@ use crate::{
 pub type CombatantId = u32;
 
 /// Core combat entity representing a fighter in battle
-#[derive(Debug, Clone, Serialize, Deserialize, Getters)]
+#[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters)]
 pub struct Combatant {
-    #[get = "pub"]
+    #[get_copy = "pub"]
     pub(crate) id: CombatantId,
 
     // Current combat state
-    #[get = "pub"]
+    #[get_copy = "pub"]
     pub(crate) vitals: Vitals,
 
     // Core stats and abilities

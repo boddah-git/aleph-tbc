@@ -1,6 +1,6 @@
 use model::{
     combatant::{Combatant, CombatantId},
-    effect::{effect::EffectId, instance::EffectInstanceId},
+    effect::{EffectId, instance::EffectInstanceId},
 };
 
 use crate::error::effect_error::EffectResult;
