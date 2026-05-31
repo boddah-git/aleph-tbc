@@ -26,7 +26,7 @@ An ***event*** is something that happens in the battle, it is up to the programm
 An ***effect*** is an action or set of instructions triggered by an **event**.
 > **Example**: An enemy deals damage, the effect `Counter` is triggered by `OnDamageRecieved`, the effect deals damage to the enemy
 
-In order to avoid infinite loops, events can only be triggered once per type per combatant in an action phase.
+In order to avoid infinite loops, events can only be triggered once per combatant per spell.
 
 Let's use a step-by-step example:
 
@@ -40,44 +40,14 @@ Let's use a step-by-step example:
 - B deals damage to A
 - A's Counter is triggered by `OnDamageReceived`, deals damage to B
 - A's Salvage is triggered by `OnDamageReceived`, heals a bit
-- For A: `OnDamageReceived` gets blocked until next turn
+- For A: `OnDamageReceived` gets blocked until next spell
 - B's Counter is triggered by `OnDamageReceived`, deals damage to A
-- For B: `OnDamageReceived` gets blocked until next turn
+- For B: `OnDamageReceived` gets blocked until next spell
 - Since `OnDamageReceived` is blocked for A, Counter isn't triggered
 
 # C's turn:
 - C deals damage to A
 - A's Counter is triggered by `OnDamageReceived`, deals damage to C
 - A's Salvage is triggered by `OnDamageReceived`, heals a bit
-- For A: `OnDamageReceived` gets blocked until next turn
-```
-
-## Game-Specific Changes
-
-### Damage Types
-
-In `model/src/damage.rs`, change the DamageTypes according to the game
-
-```rs
-/// Number of damage/spell types in the system
-pub const DAMAGE_TYPE_COUNT: usize = 13;
-
-/// Different types of damage that can be dealt
-#[derive(Copy, Debug, Clone, Serialize, Deserialize)]
-#[repr(usize)]
-pub enum DamageType {
-    Slash = 0,
-    Pierce,
-    Blunt,
-    Thaumaturgy,
-    Theurgy,
-    Goetia,
-    Support,
-    Poison,
-    Bleed,
-    Burn,
-    Frost,
-    Zahir,
-    Sleep,
-}
+- For A: `OnDamageReceived` gets blocked until next spell
 ```
