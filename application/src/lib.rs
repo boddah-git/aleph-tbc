@@ -2,4 +2,3 @@
 #[path = "test/mod.rs"]
 mod test;
 
-mod arena;

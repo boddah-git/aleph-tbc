@@ -51,3 +51,5 @@ Let's use a step-by-step example:
 - A's Salvage is triggered by `OnDamageReceived`, heals a bit
 - For A: `OnDamageReceived` gets blocked until next spell
 ```
+
+Also, since turns are never mentioned in the business logic, this system technically works for non-turned-based combat systems

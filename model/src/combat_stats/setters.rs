@@ -3,23 +3,10 @@ use std::collections::HashSet;
 use crate::{
     combat_stats::CombatStats,
     enums::stat_type::StatType,
-    stat::{Stat, modifier::ModifierId},
+    stat::modifier::ModifierId,
 };
 
 impl CombatStats {
-    pub fn stat_mut(&mut self, stat: &StatType) -> &mut Stat {
-        match stat {
-            StatType::MaxHp => &mut self.max_hp,
-            StatType::MaxSp => &mut self.max_sp,
-            StatType::MaxPoise => &mut self.max_poise,
-            StatType::Load => &mut self.load,
-            StatType::SkillSlots => &mut self.skill_slots,
-            StatType::Initiative => &mut self.initiative,
-            StatType::Proficiency(damage_type) => &mut self.proficiency[*damage_type as usize],
-            StatType::Vs(damage_type) => &mut self.vs[*damage_type as usize],
-        }
-    }
-
     pub(crate) fn track_modifier(&mut self, modifier_id: ModifierId, stat_type: StatType) {
         self.modifier_tracker
             .entry(modifier_id)

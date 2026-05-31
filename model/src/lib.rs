@@ -7,6 +7,7 @@ pub mod events;
 pub mod spell;
 pub mod stat;
 pub mod turn;
+pub mod vitals;
 
 #[cfg(test)]
 #[path = "test/mod.rs"]

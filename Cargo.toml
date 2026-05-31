@@ -15,7 +15,7 @@ getset = "0.1.6"
 num-traits = "0.2.19"
 strum = { version = "0.28.0", features = ["derive"] }
 delegate = "0.13.5"
-smallvec = "1.15.1"
+smallvec = { version = "1.15.1", features = ["serde"] }
 
 
 # Development dependencies

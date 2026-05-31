@@ -1,6 +1,7 @@
-pub type DamageTypeId = u16;
+pub type DamageTypeId = u8;
 
 const DEFAULT_VARIANCE: f64 = 0.0;
+pub const MAX_DAMAGE_TYPES: u8 = u8::MAX;
 
 /// Value object representing damage data for calculations
 #[derive(Copy, Clone, Debug)]

@@ -9,6 +9,9 @@ pub mod operation;
 #[cfg(feature = "mutable")]
 pub mod setters;
 
+pub type StatId = usize;
+pub const MAX_STATS: usize = 16;
+
 #[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters)]
 pub struct Stat {
     #[get_copy = "pub"]

@@ -1,6 +1,6 @@
 use crate::{
-    combat_stats::HP, combatant::CombatantId, define_events, effect::EffectId,
-    events::builder::EventListBuilder, spell::SpellId, turn::Turn,
+    combatant::CombatantId, define_events, effect::EffectId,
+    events::builder::EventListBuilder, spell::SpellId, turn::Turn, vitals::Vital,
 };
 
 use strum::EnumDiscriminants;
@@ -16,7 +16,7 @@ define_events! {
     OnDamageDealt => on_damage_dealt => DamageDealtData {
         caster_id: CombatantId,
         target_id: CombatantId,
-        value: HP,
+        value: Vital,
     },
 
     OnDeath => on_death => DeathData {
@@ -40,7 +40,7 @@ define_events! {
     OnHeal => on_heal => HealData {
         healer_id: CombatantId,
         target_id: CombatantId,
-        value: HP,
+        value: Vital,
     },
 
     // Parry events (split structs)
