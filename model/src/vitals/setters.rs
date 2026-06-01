@@ -15,4 +15,12 @@ impl Vitals {
         self.values[vital as usize] += delta;
         self.values[vital as usize]
     }
+
+    pub fn set(&mut self, vital: u8, value: f64) -> f64 {
+        assert!(vital < self.size);
+
+        self.values[vital as usize] = value;
+        self.values[vital as usize]
+
+    }
 }

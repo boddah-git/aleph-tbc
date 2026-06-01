@@ -32,4 +32,8 @@ impl Vitals {
     pub fn is_alive(&self) -> bool {
         self.values[self.primary_vital as usize] > 0.0
     }
+
+    pub fn is_depleted(&self, vital: u8) -> bool {
+        self.values[vital as usize] == 0.0
+    }
 }

@@ -1,14 +1,11 @@
-pub type DamageTypeId = u8;
-
-const DEFAULT_VARIANCE: f64 = 0.0;
-pub const MAX_DAMAGE_TYPES: u8 = u8::MAX;
+use crate::damage::{DEFAULT_VARIANCE, DamageTypeId, crit::Crit};
 
 /// Value object representing damage data for calculations
 #[derive(Copy, Clone, Debug)]
 pub struct DamageData {
     pub damage_type: Option<DamageTypeId>,
     pub base_value: f64,
-    pub can_crit: bool,
+    pub crit: Option<Crit>,
     pub is_piercing: bool,
     pub variance: f64,
 }
@@ -18,14 +15,14 @@ impl DamageData {
     pub fn new(
         damage_type: Option<DamageTypeId>,
         base_value: f64,
-        can_crit: bool,
+        crit: Option<Crit>,
         is_piercing: bool,
         variance: f64,
     ) -> Self {
         Self {
             damage_type,
             base_value,
-            can_crit,
+            crit,
             is_piercing,
             variance,
         }
@@ -35,7 +32,7 @@ impl DamageData {
         Self {
             damage_type: Some(damage_type),
             base_value,
-            can_crit: false,
+            crit: None,
             is_piercing: false,
             variance: DEFAULT_VARIANCE,
         }
@@ -45,7 +42,7 @@ impl DamageData {
         Self {
             damage_type: None,
             base_value,
-            can_crit: false,
+            crit: None,
             is_piercing: true,
             variance: DEFAULT_VARIANCE,
         }
@@ -61,8 +58,8 @@ impl DamageData {
         self
     }
 
-    pub fn crittable(mut self) -> Self {
-        self.can_crit = true;
+    pub fn crittable(mut self, chance: f64, multiplier: f64) -> Self {
+        self.crit = Some(Crit::new(chance, multiplier));
         self
     }
 }

@@ -1,0 +1,13 @@
+use model::vitals::Vital;
+
+pub struct DamageResult {
+    damage_dealt: f64,
+    is_crit: bool,
+    variance: f64
+}
+
+impl DamageResult {
+    pub fn new(damage_dealt: f64, is_crit: bool, variance: f64) -> Self {
+        Self { damage_dealt, is_crit, variance }
+    }
+}

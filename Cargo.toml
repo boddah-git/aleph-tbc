@@ -16,6 +16,7 @@ num-traits = "0.2.19"
 strum = { version = "0.28.0", features = ["derive"] }
 delegate = "0.13.5"
 smallvec = { version = "1.15.1", features = ["serde"] }
+rand = "0.10.1" 
 
 
 # Development dependencies

@@ -7,3 +7,5 @@ edition = "2024"
 model = { path = "../model", features = ["mutable"]}
 interfaces = { path = "../interfaces" }
 
+rand = { workspace = true }
+
