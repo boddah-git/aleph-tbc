@@ -157,6 +157,7 @@ dependencies = [
 name = "interfaces"
 version = "0.1.0"
 dependencies = [
+ "getset",
  "model",
 ]
 

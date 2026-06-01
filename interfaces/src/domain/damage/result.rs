@@ -1,5 +1,6 @@
-use model::vitals::Vital;
-
+use getset::CopyGetters;
+#[derive(Debug, Clone, Copy, CopyGetters)]
+#[get_copy = "pub"]
 pub struct DamageResult {
     damage_dealt: f64,
     is_crit: bool,
