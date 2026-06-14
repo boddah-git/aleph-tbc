@@ -1,27 +1,27 @@
 use std::{error::Error, fmt};
 
 #[derive(Debug)]
-pub enum ResourceError {
+pub enum DamageError {
     DeadTargetError,
     DeadCasterError,
     ReviveAliveCombatantError,
 }
 
-impl fmt::Display for ResourceError {
+impl fmt::Display for DamageError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ResourceError::DeadCasterError => {
+            DamageError::DeadCasterError => {
                 write!(f, "Error: Caster must be alive")
             }
-            ResourceError::DeadTargetError => {
+            DamageError::DeadTargetError => {
                 write!(f, "Error: Target must be alive")
             }
-            ResourceError::ReviveAliveCombatantError => {
+            DamageError::ReviveAliveCombatantError => {
                 write!(f, "Error: Cannot revive an already alive combatant")
             }
         }
     }
 }
 
-impl Error for ResourceError {}
-pub type ResourceResult<T> = Result<T, ResourceError>;
+impl Error for DamageError {}
+pub type ResourceResult<T> = Result<T, DamageError>;

@@ -3,7 +3,8 @@ members = [
     "interfaces",
     "model",
     "domain", 
-    "application",
+    "application", 
+    "bindings",
 ]
 
 [workspace.dependencies]
@@ -17,6 +18,7 @@ strum = { version = "0.28.0", features = ["derive"] }
 delegate = "0.13.5"
 smallvec = { version = "1.15.1", features = ["serde"] }
 rand = "0.10.1" 
+interoptopus = "0.14.27"
 
 
 # Development dependencies
