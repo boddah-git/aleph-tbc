@@ -43,17 +43,6 @@ define_events! {
         value: Vital,
     },
 
-    // Parry events (split structs)
-    OnParrySucceded => on_parry_succeded => ParrySucceededData {
-        defender_id: CombatantId,
-        attacker_id: CombatantId,
-    },
-
-    OnParryFailed => on_parry_failed => ParryFailedData {
-        defender_id: CombatantId,
-        attacker_id: CombatantId,
-    },
-
     // Spell
     OnSpellCasted => on_spell_casted => SpellCastedData {
         spell_id: SpellId,
