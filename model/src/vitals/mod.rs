@@ -1,3 +1,4 @@
+use getset::CopyGetters;
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 
@@ -8,10 +9,12 @@ pub const MAX_VITALS: usize = 16;
 #[cfg(feature = "mutable")]
 pub mod setters;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, CopyGetters)]
 pub struct Vitals {
     pub(crate) values: SmallVec<[Vital; MAX_VITALS]>,
     pub(crate) primary_vital: VitalId,
+
+    #[get_copy = "pub"]
     pub(crate) size: u8
 }
 
@@ -23,7 +26,7 @@ impl Vitals {
         Self { values: SmallVec::from_slice(values), primary_vital, size }
     }
 
-    pub fn get(&self, vital: u8) -> Vital {
+    pub fn get(&self, vital: VitalId) -> Vital {
         assert!(vital < self.size);
 
         self.values[vital as usize]
@@ -33,7 +36,7 @@ impl Vitals {
         self.values[self.primary_vital as usize] > 0.0
     }
 
-    pub fn is_depleted(&self, vital: u8) -> bool {
+    pub fn is_depleted(&self, vital: VitalId) -> bool {
         self.values[vital as usize] == 0.0
     }
 }
