@@ -15,8 +15,7 @@ pub trait EffectApplication {
 
     fn remove_effect(&self, combatant: &mut Combatant, id: &EffectId) -> EffectResult<()>;
 
-    fn remove_instance(&self, combatant: &mut Combatant, id: &EffectInstanceId)
-    -> EffectResult<()>;
+    fn remove_instance(&self, combatant: &mut Combatant, id: &EffectInstanceId) -> EffectResult<()>;
 
     fn has_effect(&self, combatant: &Combatant, id: &EffectId) -> EffectResult<bool>;
 
