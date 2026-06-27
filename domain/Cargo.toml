@@ -9,3 +9,6 @@ interfaces = { path = "../interfaces" }
 
 rand = { workspace = true }
 
+[[test]]
+name = "modifier_tests"
+path = "tests/modifier_tests.rs"
