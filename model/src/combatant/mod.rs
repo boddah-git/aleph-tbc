@@ -33,3 +33,9 @@ pub struct Combatant {
     pub(crate) effect_bank: EffectBank,
 }
 
+impl Combatant {
+    pub fn new(id: CombatantId, vitals: Vitals, stats: CombatStats, spells: Vec<SpellId>) -> Self {
+        Self { id, vitals, stats, spells, effect_bank: EffectBank::new() }
+    }
+}
+

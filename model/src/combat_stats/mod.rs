@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
+use getset::MutGetters;
 use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 
@@ -17,16 +18,17 @@ pub type StatsArray = SmallVec<[Stat; MAX_STATS]>;
 pub type DamageTypeArray = Vec<Stat>;
 
 /// Core combat statistics for a combatant
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, MutGetters)]
 pub struct CombatStats {
-    vital_capacities: VitalCapacitiesArray,
+    pub(crate) vital_capacities: VitalCapacitiesArray,
 
-    stats: StatsArray,
+    pub(crate) stats: StatsArray,
 
-    proficiency: DamageTypeArray, // Damage Dealt Multiplier
-    vs: DamageTypeArray,          // Damage Received Divider
+    pub(crate) proficiency: DamageTypeArray, // Damage Dealt Multiplier
 
-    modifier_tracker: ModifierTracker,
+    pub(crate) vs: DamageTypeArray,          // Damage Received Divider
+
+    // pub(crate) modifier_tracker: ModifierTracker, // TODO delete
 }
 
 impl CombatStats {
@@ -41,7 +43,7 @@ impl CombatStats {
             stats: stats.iter().map(|x| x.to_stat()).collect(),
             proficiency: proficiency.iter().map(|x| x.to_stat()).collect(),
             vs: vs.iter().map(|x| x.to_stat()).collect(),
-            modifier_tracker: HashMap::new(),
+            // modifier_tracker: HashMap::new(), // TODO delete
         }
     }
 
@@ -56,9 +58,9 @@ impl CombatStats {
         out.value()
     }
 
-    pub fn tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>> {
-        self.modifier_tracker.get(&id)
-    }
+    // pub fn tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>> { // TODO delete
+    //     self.modifier_tracker.get(&id)
+    // }
 }
 
 

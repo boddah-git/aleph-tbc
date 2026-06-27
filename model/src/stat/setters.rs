@@ -21,8 +21,16 @@ impl Stat {
     }
 
     pub fn insert_modifier(&mut self, id: ModifierId, modifier: Modifier) {
+        if let Some(old) = self.modifiers.remove(&id) {
+            self.delta_modifier(
+                &old.modifier(),
+                Operation::Remove(old.stacks()),
+            );
+        }
+
         let op = Operation::Add(modifier.stacks());
         let modifier_type = modifier.modifier();
+
         self.modifiers.insert(id, modifier);
         self.delta_modifier(&modifier_type, op);
     }
