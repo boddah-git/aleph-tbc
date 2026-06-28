@@ -28,7 +28,7 @@ pub struct Combatant {
     pub(crate) stats: CombatStats,
     pub(crate) spells: Vec<SpellId>,
 
-    // Effect system integration
+    // Effect system integration // TODO remove
     #[get = "pub"]
     pub(crate) effect_bank: EffectBank,
 }

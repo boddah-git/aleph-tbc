@@ -19,6 +19,12 @@ define_events! {
         value: Vital,
     },
 
+    OnDamageReceived => on_damage_received => DamageReceivedData {
+        caster_id: CombatantId,
+        target_id: CombatantId,
+        value: Vital,
+    },
+
     OnDeath => on_death => DeathData {
         combatant_id: CombatantId,
     },

@@ -14,7 +14,6 @@ impl Combatant {
 
         to self.stats {
             pub fn stat_value(&self, stat: StatType) -> f64;
-            // pub fn tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>>; // TODO delete
         }
 
     }

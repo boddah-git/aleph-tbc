@@ -2,7 +2,7 @@ use model::{combatant::CombatantId, events::{Event, EventType}};
 
 use crate::error::event_error::EventResult;
 
-pub trait EventApplication {
+pub trait EventDomain {
     fn begin_recording(&mut self) -> EventResult<()>;
 
     fn end_recording(&mut self) -> EventResult<()>;
@@ -17,10 +17,4 @@ pub trait EventApplication {
         combatant: CombatantId,
         event: EventType,
     ) -> bool;
-
-    fn record_trigger(
-        &mut self,
-        combatant: CombatantId,
-        event: EventType,
-    );
 }

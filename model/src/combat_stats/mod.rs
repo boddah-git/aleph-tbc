@@ -27,8 +27,6 @@ pub struct CombatStats {
     pub(crate) proficiency: DamageTypeArray, // Damage Dealt Multiplier
 
     pub(crate) vs: DamageTypeArray,          // Damage Received Divider
-
-    // pub(crate) modifier_tracker: ModifierTracker, // TODO delete
 }
 
 impl CombatStats {
@@ -43,7 +41,6 @@ impl CombatStats {
             stats: stats.iter().map(|x| x.to_stat()).collect(),
             proficiency: proficiency.iter().map(|x| x.to_stat()).collect(),
             vs: vs.iter().map(|x| x.to_stat()).collect(),
-            // modifier_tracker: HashMap::new(), // TODO delete
         }
     }
 
@@ -57,10 +54,6 @@ impl CombatStats {
 
         out.value()
     }
-
-    // pub fn tracked_modifier_stats(&self, id: &ModifierId) -> Option<&HashSet<StatType>> { // TODO delete
-    //     self.modifier_tracker.get(&id)
-    // }
 }
 
 
