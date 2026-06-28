@@ -17,7 +17,6 @@ pub const BASE_DEF: f64 = 50.0;
 
 pub const MOD_A: ModifierId = 1;
 pub const MOD_B: ModifierId = 2;
-pub const MOD_C: ModifierId = 3;
 
 pub fn domain() -> DefaultModifierDomain {
     DefaultModifierDomain::new()
@@ -26,6 +25,23 @@ pub fn domain() -> DefaultModifierDomain {
 pub fn combatant() -> Combatant {
     Combatant::new(
         COMBATANT_ID,
+        Vitals::new(&[100.0], 0, 1),
+        CombatStats::new(
+            &[100.0],
+            &[
+                BASE_ATK, // Attack
+                BASE_DEF,  // Defense
+            ],
+            &[100.0],
+            &[100.0],
+        ),
+        vec![],
+    )
+}
+
+pub fn combatant_with_id(id: CombatantId) -> Combatant {
+    Combatant::new(
+        id,
         Vitals::new(&[100.0], 0, 1),
         CombatStats::new(
             &[100.0],
@@ -58,18 +74,18 @@ pub fn additive_stacks(
     .build()
 }
 
-// pub fn additive_max(
-//     value: f64,
-//     stacks: usize,
-//     max: usize,
-// ) -> Modifier {
-//     Modifier::builder(
-//         ModifierType::Additive(value),
-//     )
-//     .stacks(stacks)
-//     .max_stacks(max)
-//     .build()
-// }
+pub fn additive_max(
+    value: f64,
+    stacks: usize,
+    max: usize,
+) -> Modifier {
+    Modifier::builder(
+        ModifierType::Additive(value),
+    )
+    .stacks(stacks)
+    .max_stacks(max)
+    .build()
+}
 
 pub fn multiplicative(value: f64) -> Modifier {
     Modifier::builder(
@@ -77,34 +93,6 @@ pub fn multiplicative(value: f64) -> Modifier {
     )
     .build()
 }
-
-pub fn multiplicative_stacks(
-    value: f64,
-    stacks: usize,
-) -> Modifier {
-    Modifier::builder(
-        ModifierType::Multiplicative(value),
-    )
-    .stacks(stacks)
-    .build()
-}
-
-// pub fn nullify() -> Modifier {
-//     Modifier::builder(
-//         ModifierType::Nullify,
-//     )
-//     .build()
-// }
-
-// pub fn nullify_stacks(
-//     stacks: usize,
-// ) -> Modifier {
-//     Modifier::builder(
-//         ModifierType::Nullify,
-//     )
-//     .stacks(stacks)
-//     .build()
-// }
 
 pub fn setup() -> (DefaultModifierDomain, Combatant) {
     (domain(), combatant())

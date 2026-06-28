@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 pub type ModifierId = EffectId;
 
-#[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters)]
+#[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters, Copy)]
 #[get_copy = "pub"]
 pub struct Modifier {
     modifier: ModifierType,
@@ -25,7 +25,7 @@ impl ModifierBuilder {
         Self {
             modifier,
             stacks: 1,
-            max_stacks: Some(1),
+            max_stacks: None,
         }
     }
 

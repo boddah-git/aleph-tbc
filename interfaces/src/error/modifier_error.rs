@@ -5,36 +5,28 @@ use std::{
 
 use model::stat::modifier::ModifierId;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Copy)]
 pub enum ModifierError {
     ModifierNotFound(ModifierId),
-    MaxStacksReached { current: usize, max: usize },
-    InvalidStackCount(usize),
-    NotStackable(ModifierId),
-    InvalidBounds { min: f64, max: f64 },
+    MaxStacksReached { current: usize },
+    ModifierAlreadyPresent(ModifierId),
+    NoStatsForModifier()
 }
 
 impl Display for ModifierError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             ModifierError::ModifierNotFound(id) => write!(f, "Modifier with ID {} not found", id),
-            ModifierError::MaxStacksReached { current, max } => {
-                write!(f, "Maximum stacks reached: {}/{}", current, max)
+            ModifierError::MaxStacksReached { current} => {
+                write!(f, "Maximum stacks reached: {}", current)
             }
-            ModifierError::InvalidStackCount(count) => {
-                write!(f, "Invalid stack count: {}", count)
-            }
-            ModifierError::NotStackable(id) => {
-                write!(f, "Modifier {} is not stackable", id)
-            }
-            ModifierError::InvalidBounds { min, max } => {
-                write!(
-                    f,
-                    "Invalid bounds: min ({}) must be less than max ({})",
-                    min, max
-                )
-            }
-        }
+            ModifierError::ModifierAlreadyPresent(id) => {
+                write!(f, "Modifier {} is already present", id)
+            },
+            ModifierError::NoStatsForModifier() => {
+                write!(f, "There are no StatTypes for modification")
+            },
+                    }
     }
 }
 

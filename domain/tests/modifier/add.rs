@@ -1,18 +1,25 @@
+use interfaces::{
+    domain::modifier::ModifierDomain,
+    error::modifier_error::ModifierError,
+};
+
 use crate::modifier::fixtures::*;
-use interfaces::domain::modifier::ModifierDomain;
 
 #[test]
-fn adds_single_additive_modifier() {
+fn add_modifier_to_single_stat() {
+    // Arrange
     let (mut domain, mut combatant) = setup();
 
+    // Act
     add!(
         domain,
-        &mut combatant,
+        combatant,
         MOD_A,
-        ATTACK,
+        &[ATTACK],
         additive(10.0)
     );
 
+    // Assert
     assert_stats!(
         &combatant,
         ATTACK => BASE_ATK + 10.0,
@@ -21,215 +28,193 @@ fn adds_single_additive_modifier() {
 }
 
 #[test]
-fn adds_multiple_modifier_ids_to_same_stat() {
+fn add_modifier_to_multiple_stats() {
+    // Arrange
+    let (mut domain, mut combatant) = setup();
+    // Act
+    add!(
+        domain,
+        combatant,
+        MOD_A,
+        &[ATTACK, DEFENSE],
+        additive(10.0)
+    );
+
+    // Assert
+    assert_stats!(
+        &combatant,
+        ATTACK => BASE_ATK + 10.0,
+        DEFENSE => BASE_DEF + 10.0,
+    );
+}
+
+#[test]
+fn multiple_modifiers_accumulate_on_same_stat() {
+    // Arrange
     let (mut domain, mut combatant) = setup();
 
     add!(
         domain,
-        &mut combatant,
+        combatant,
         MOD_A,
-        ATTACK,
+        &[ATTACK],
         additive(10.0)
     );
 
+    // Act
     add!(
         domain,
-        &mut combatant,
+        combatant,
         MOD_B,
-        ATTACK,
+        &[ATTACK],
         additive(5.0)
     );
 
+    // Assert
     assert_stats!(
         &combatant,
-        ATTACK => BASE_ATK + 10.0 + 5.0,
+        ATTACK => BASE_ATK + 15.0,
         DEFENSE => BASE_DEF,
     );
 }
 
 #[test]
-fn adds_same_modifier_id_to_multiple_stats() {
+fn same_modifier_can_affect_multiple_stats_simultaneously() {
+    // Arrange
     let (mut domain, mut combatant) = setup();
 
+    // Act
     add!(
         domain,
-        &mut combatant,
+        combatant,
         MOD_A,
-        ATTACK,
-        additive(10.0)
-    );
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        DEFENSE,
-        additive(5.0)
-    );
-
-    assert_stats!(
-        &combatant,
-        ATTACK => BASE_ATK + 10.0,
-        DEFENSE => BASE_DEF + 5.0,
-    );
-}
-
-#[test]
-fn modifiers_on_one_stat_do_not_affect_other_stats() {
-    let (mut domain, mut combatant) = setup();
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        ATTACK,
+        &[ATTACK, DEFENSE],
         additive(25.0)
     );
 
+    // Assert
     assert_stats!(
         &combatant,
         ATTACK => BASE_ATK + 25.0,
+        DEFENSE => BASE_DEF + 25.0,
+    );
+}
+
+#[test]
+fn duplicate_identifier_returns_modifier_already_present() {
+    // Arrange
+    let (mut domain, mut combatant) = setup();
+
+    add!(
+        domain,
+        combatant,
+        MOD_A,
+        &[ATTACK],
+        additive(10.0)
+    );
+
+    // Act
+    let result = domain.add_modifier(
+        &mut combatant,
+        MOD_A,
+        &[DEFENSE],
+        additive(50.0),
+    );
+
+    // Assert
+    assert!(matches!(
+        result,
+        Err(ModifierError::ModifierAlreadyPresent(MOD_A))
+    ));
+
+    assert_stats!(
+        &combatant,
+        ATTACK => BASE_ATK + 10.0,
         DEFENSE => BASE_DEF,
     );
 }
 
 #[test]
-fn additive_modifier_with_multiple_stacks_is_applied() {
+fn different_identifiers_can_modify_same_stat() {
+    // Arrange
     let (mut domain, mut combatant) = setup();
 
     add!(
         domain,
-        &mut combatant,
+        combatant,
         MOD_A,
-        ATTACK,
-        additive_stacks(10.0, 3)
-    );
-
-    assert_stats!(
-        &combatant,
-        ATTACK => BASE_ATK + (10.0 * 3.0),
-    );
-}
-
-#[test]
-fn multiplicative_modifier_is_applied() {
-    let (mut domain, mut combatant) = setup();
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        ATTACK,
-        multiplicative(2.0)
-    );
-
-    assert_stats!(
-        &combatant,
-        ATTACK => BASE_ATK * 2.0,
-    );
-}
-
-#[test]
-fn multiplicative_modifier_with_multiple_stacks_is_applied() {
-    let (mut domain, mut combatant) = setup();
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        ATTACK,
-        multiplicative_stacks(2.0, 3)
-    );
-
-    assert_stats!(
-        &combatant,
-        ATTACK => BASE_ATK * 2.0 * 2.0 * 2.0,
-    );
-}
-
-#[test]
-fn additive_and_multiplicative_modifiers_stack() {
-    let (mut domain, mut combatant) = setup();
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        ATTACK,
-        additive(25.0)
-    );
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_B,
-        ATTACK,
-        multiplicative(2.0)
-    );
-
-    assert_stats!(
-        &combatant,
-        ATTACK => (BASE_ATK + 25.0) * 2.0,
-    );
-}
-
-#[test]
-fn multiple_stats_accept_multiple_modifier_ids_independently() {
-    let (mut domain, mut combatant) = setup();
-
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        ATTACK,
+        &[ATTACK],
         additive(10.0)
     );
 
+    // Act
     add!(
         domain,
-        &mut combatant,
+        combatant,
         MOD_B,
-        DEFENSE,
+        &[ATTACK],
         additive(20.0)
     );
 
-    add!(
-        domain,
-        &mut combatant,
-        MOD_C,
-        ATTACK,
-        additive(5.0)
-    );
-
+    // Assert
     assert_stats!(
         &combatant,
-        ATTACK => BASE_ATK + 10.0 + 5.0,
-        DEFENSE => BASE_DEF + 20.0,
+        ATTACK => BASE_ATK + 30.0,
+        DEFENSE => BASE_DEF,
     );
 }
 
 #[test]
-fn replacing_existing_modifier_replaces_previous_value() {
+fn empty_stat_list_returns_no_stats_for_modifier() {
+    // Arrange
     let (mut domain, mut combatant) = setup();
 
-    add!(
-        domain,
+    // Act
+    let result = domain.add_modifier(
         &mut combatant,
         MOD_A,
-        ATTACK,
-        additive(10.0)
+        &[],
+        additive(10.0),
     );
 
-    add!(
-        domain,
-        &mut combatant,
-        MOD_A,
-        ATTACK,
-        additive(30.0)
-    );
+    // Assert
+    assert!(matches!(
+        result,
+        Err(ModifierError::NoStatsForModifier())
+    ));
 
     assert_stats!(
         &combatant,
-        ATTACK => BASE_ATK + 30.0,
+        ATTACK => BASE_ATK,
+        DEFENSE => BASE_DEF,
+    );
+}
+
+#[test]
+fn failed_add_does_not_reserve_identifier() {
+    // Arrange
+    let (mut domain, mut combatant) = setup();
+
+    let _ = domain.add_modifier(
+        &mut combatant,
+        MOD_A,
+        &[],
+        additive(10.0),
+    );
+
+    // Act
+    add!(
+        domain,
+        combatant,
+        MOD_A,
+        &[ATTACK],
+        additive(10.0)
+    );
+
+    // Assert
+    assert_stats!(
+        &combatant,
+        ATTACK => BASE_ATK + 10.0,
+        DEFENSE => BASE_DEF,
     );
 }

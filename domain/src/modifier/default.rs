@@ -1,13 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
 use interfaces::{
-    domain::modifier::{ModifierDomain, RemovalAmount, RemovalResult, ModifierScope},
-    error::modifier_error::ModifierResult,
+    domain::modifier::{ModifierDomain, RemovalResult}, error::modifier_error::{ModifierError, ModifierResult},
 };
 use model::{
-    combatant::{Combatant, CombatantId},
-    enums::stat_type::StatType,
-    stat::modifier::{Modifier, ModifierId},
+    combatant::{Combatant, CombatantId}, enums::stat_type::StatType, stat::modifier::{Modifier, ModifierId},
 };
 
 type ModifierTracker = HashMap<(CombatantId, ModifierId), HashSet<StatType>>;
@@ -20,14 +17,28 @@ impl ModifierDomain for DefaultModifierDomain {
     fn add_modifier(
         &mut self,
         combatant: &mut Combatant,
-        identifier: ModifierId,
-        stat_type: StatType,
+        id: ModifierId,
+        stat_types: &[StatType],
         modifier: Modifier,
     ) -> ModifierResult<()> {
-        let stat = combatant.get_stat_mut(stat_type);
+        if self.tracker.contains_key(&(combatant.id(), id)) {
+            return Err(ModifierError::ModifierAlreadyPresent(id));
+        }
 
-        stat.insert_modifier(identifier, modifier);
-        self.track_modifier(combatant.id(), identifier, stat_type);
+        if stat_types.is_empty() {
+            return Err(ModifierError::NoStatsForModifier());
+        }
+
+        let mut set = HashSet::new();
+
+        for &stat_type in stat_types {
+            let stat = combatant.get_stat_mut(stat_type);
+
+            stat.insert_modifier(id, modifier);
+            set.insert(stat_type);
+        }
+
+        self.tracker.insert((combatant.id(), id), set);
 
         Ok(())
     }
@@ -36,17 +47,81 @@ impl ModifierDomain for DefaultModifierDomain {
         &mut self,
         combatant: &mut Combatant,
         id: ModifierId,
-        scope: ModifierScope,
-        amount: RemovalAmount,
     ) -> ModifierResult<RemovalResult> {
-        Ok(match scope {
-            ModifierScope::AllStats => {
-                self.remove_modifier_from_all_stats(combatant, id, amount)
+        let pair = (combatant.id(), id);
+        
+        if let Some(set) = self.tracker.remove(&pair) {
+            for stat_type in set {
+                combatant.get_stat_mut(stat_type).remove_modifier(&id);
             }
-            ModifierScope::Stat(stat) => {
-                self.remove_modifier_from_single_stat(combatant, id, amount, stat)
+            Ok(RemovalResult::Removed)
+        } else {
+            Err(ModifierError::ModifierNotFound(id))
+        }
+    }
+    
+    fn add_stacks(
+        &mut self,
+        combatant: &mut Combatant,
+        id: ModifierId,
+        stacks: usize,
+    ) -> ModifierResult<usize> {
+        let pair = (combatant.id(), id);
+
+        if let Some(set) = self.tracker.get(&pair) {
+            let mut new_stacks = None;
+
+            for stat_type in set {
+                let stat = combatant.get_stat_mut(*stat_type);
+                let m = stat.get_modifier(id).expect("Tracker and StatModifiers do not match");
+                if Some(m.stacks()) == m.max_stacks() {
+                    return Err(ModifierError::MaxStacksReached { current: m.stacks() });
+                }
+
+                let local_stacks = stat.add_stacks(&id, stacks).expect("Tracker and StatModifiers do not match");
+
+                match new_stacks {
+                    Some(expected) => assert_eq!(expected, local_stacks),
+                    None => new_stacks = Some(local_stacks),
+                };
             }
-        })
+
+            Ok(new_stacks.expect("Tracker and StatModifiers do not match"))
+        } else {
+            Err(ModifierError::ModifierNotFound(id))
+        }
+    }
+    
+    fn remove_stacks(
+        &mut self,
+        combatant: &mut Combatant,
+        id: ModifierId,
+        stacks: usize
+    ) -> ModifierResult<RemovalResult> {
+        let pair = (combatant.id(), id);
+
+        if let Some(set) = self.tracker.get(&pair) {
+            let mut new_stacks = None;
+
+            for stat_type in set {
+                let local_stacks = combatant.get_stat_mut(*stat_type).remove_stacks(&id, stacks).expect("Tracker and StatModifiers do not match");
+
+                match new_stacks {
+                    Some(expected) => assert_eq!(expected, local_stacks),
+                    None => new_stacks = Some(local_stacks)
+                };
+            }
+
+            if new_stacks.is_some_and(|x| x == 0) {
+                self.tracker.remove(&pair);
+                Ok(RemovalResult::Removed)
+            } else {
+                Ok(RemovalResult::StillPresent(new_stacks.expect("Tracker and StatModifiers do not match")))
+            }
+
+        } else {
+            Err(ModifierError::ModifierNotFound(id))
+        }
     }
 }
 
@@ -54,108 +129,6 @@ impl DefaultModifierDomain {
     pub fn new() -> Self {
         Self {
             tracker: HashMap::new(),
-        }
-    }
-
-    fn remove_modifier_from_all_stats(
-        &mut self,
-        combatant: &mut Combatant,
-        id: ModifierId,
-        amount: RemovalAmount,
-    ) -> RemovalResult {
-        let key = (combatant.id(), id);
-
-        let Some(stats) = self.tracker.remove(&key) else {
-            return RemovalResult::NotFound;
-        };
-
-        let mut still_present = false;
-
-        for stat in stats {
-            match self.remove_modifier_from_stat(combatant, id, amount, stat) {
-                RemovalResult::StillPresent => {
-                    still_present = true;
-                    self.track_modifier(combatant.id(), id, stat);
-                }
-                RemovalResult::Removed | RemovalResult::NotFound => {}
-            }
-        }
-
-        if still_present {
-            RemovalResult::StillPresent
-        } else {
-            RemovalResult::Removed
-        }
-    }
-
-    fn remove_modifier_from_single_stat(
-        &mut self,
-        combatant: &mut Combatant,
-        id: ModifierId,
-        amount: RemovalAmount,
-        stat: StatType,
-    ) -> RemovalResult {
-        let result = self.remove_modifier_from_stat(combatant, id, amount, stat);
-
-        if matches!(result, RemovalResult::Removed) {
-            self.untrack_modifier_stat(combatant.id(), id, &stat);
-        }
-
-        result
-    }
-
-    fn remove_modifier_from_stat(
-        &mut self,
-        combatant: &mut Combatant,
-        id: ModifierId,
-        amount: RemovalAmount,
-        stat_type: StatType,
-    ) -> RemovalResult {
-        let stat = combatant.get_stat_mut(stat_type);
-
-        match amount {
-            RemovalAmount::All => {
-                if stat.remove_modifier(&id).is_some() {
-                    RemovalResult::Removed
-                } else {
-                    RemovalResult::NotFound
-                }
-            }
-
-            RemovalAmount::Count(stacks) => match stat.remove_stacks(&id, stacks) {
-                None => RemovalResult::NotFound,
-                Some(0) => RemovalResult::Removed,
-                Some(_) => RemovalResult::StillPresent,
-            },
-        }
-    }
-
-    fn track_modifier(
-        &mut self,
-        combatant_id: CombatantId,
-        modifier_id: ModifierId,
-        stat_type: StatType,
-    ) {
-        self.tracker
-            .entry((combatant_id, modifier_id))
-            .or_default()
-            .insert(stat_type);
-    }
-
-    fn untrack_modifier_stat(
-        &mut self,
-        combatant_id: CombatantId,
-        modifier_id: ModifierId,
-        stat_type: &StatType,
-    ) {
-        let key = (combatant_id, modifier_id);
-
-        if let Some(set) = self.tracker.get_mut(&key) {
-            set.remove(stat_type);
-
-            if set.is_empty() {
-                self.tracker.remove(&key);
-            }
         }
     }
 }
