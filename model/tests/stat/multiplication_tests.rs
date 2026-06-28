@@ -1,7 +1,8 @@
-use crate::{
-    stat::Stat,
-    test::stat_tests::{buff_mod, mul_mod},
-};
+use model::stat::Stat;
+
+use crate::stat::{buff_mod, mul_mod};
+
+
 
 #[test]
 fn multiplicative_modifier_scales_value() {

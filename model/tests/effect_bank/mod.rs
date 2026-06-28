@@ -1,4 +1,4 @@
-use crate::{
+use model::{
     combatant::CombatantId,
     effect::{
         bank::EffectBank,

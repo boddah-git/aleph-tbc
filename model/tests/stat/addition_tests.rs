@@ -1,8 +1,6 @@
-use crate::{
-    enums::modifier_type::ModifierType,
-    stat::{Stat, modifier::Modifier},
-    test::stat_tests::buff_mod,
-};
+use model::{enums::modifier_type::ModifierType, stat::{Stat, modifier::Modifier}};
+
+use crate::stat::buff_mod;
 
 #[test]
 fn additive_modifier_adds_to_value() {

@@ -1,8 +1,7 @@
-use crate::{
-    enums::modifier_type::ModifierType,
-    stat::{Stat, modifier::Modifier},
-    test::stat_tests::nullify_mod,
-};
+use model::{enums::modifier_type::ModifierType, stat::{Stat, modifier::Modifier}};
+
+use crate::stat::nullify_mod;
+
 
 #[test]
 fn nullify_sets_value_to_zero() {

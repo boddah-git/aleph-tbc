@@ -1,7 +1,6 @@
-use crate::{
-    enums::modifier_type::ModifierType,
-    stat::{Stat, modifier::Modifier},
-};
+use model::{enums::modifier_type::ModifierType, stat::{Stat, modifier::Modifier}};
+
+
 
 #[test]
 fn add_stacks_increases_effect() {

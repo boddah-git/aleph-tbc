@@ -1,8 +1,8 @@
-use crate::{
-    enums::modifier_type::ModifierType,
-    stat::{Stat, modifier::Modifier},
-    test::stat_tests::buff_mod,
-};
+use model::{enums::modifier_type::ModifierType, stat::{Stat, modifier::Modifier}};
+
+use crate::stat::buff_mod;
+
+
 
 #[test]
 fn value_never_goes_below_min() {

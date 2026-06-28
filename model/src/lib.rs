@@ -9,6 +9,3 @@ pub mod stat;
 pub mod turn;
 pub mod vitals;
 
-#[cfg(test)]
-#[path = "test/mod.rs"]
-mod test;

@@ -1,4 +1,5 @@
-use crate::stat::Stat;
+use model::stat::Stat;
+
 
 #[test]
 fn new_stat_has_correct_base() {
