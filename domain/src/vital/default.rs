@@ -45,8 +45,10 @@ impl VitalDomain for DefaultVitalDomain {
 
     fn restore(&self, combatant: &mut Combatant, value: Vital) -> VitalResult<Vital> {
         self.check_id(combatant)?;
+        let max = combatant.stat_value(StatType::VitalCapacity(self.id));
+        let current = combatant.vitals().get(self.id);
 
-        Ok(combatant.vitals_mut().add(self.id, value))
+        Ok(combatant.vitals_mut().add(self.id, value.min(max-current)))
     }
 
     fn is_depleted(&self, combatant: &Combatant) -> VitalResult<bool> {
