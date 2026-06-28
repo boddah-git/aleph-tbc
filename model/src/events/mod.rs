@@ -1,6 +1,5 @@
 use crate::{
-    combatant::CombatantId, define_events, effect::EffectId,
-    events::builder::EventListBuilder, spell::SpellId, turn::Turn, vitals::Vital,
+    combatant::CombatantId, define_events, effect::EffectId, events::builder::EventListBuilder, spell::SpellId, turn::Turn, vitals::{Vital, VitalId},
 };
 
 use strum::EnumDiscriminants;
@@ -13,6 +12,20 @@ define_events! {
         combatants: Vec<CombatantId>,
     },
 
+    OnBattleEnded => on_battle_ended => BattleEndedData {
+        // winner
+        dead_combatants: Vec<CombatantId>
+    },
+
+    OnCombatantJoined => on_combatant_joined => CombatantJoinedData {
+        combatant_id: CombatantId
+    },
+
+    OnCombatantLeft => on_combatant_left => CombatantLeftData {
+        combatant_id: CombatantId
+    },
+
+    // Main Vital
     OnDamageDealt => on_damage_dealt => DamageDealtData {
         caster_id: CombatantId,
         target_id: CombatantId,
@@ -25,8 +38,37 @@ define_events! {
         value: Vital,
     },
 
+    OnKill => on_kill => KillData {
+        killer_id: CombatantId,
+        victim_id: CombatantId
+    },
+
     OnDeath => on_death => DeathData {
+        killer_id: Option<CombatantId>,
+        victim_id: CombatantId,
+    },
+
+    OnRevived => on_revived => RevivedData {
         combatant_id: CombatantId,
+        reviver_id: Option<CombatantId>
+    },
+
+    // Secondary Vitals
+    OnVitalConsumed => on_vital_consumed => VitalConsumedData {
+        combatant_id: CombatantId,
+        vital: VitalId,
+        amount_consumed: Vital
+    },
+
+    OnVitalRecovered => on_vital_recovered => VitalRecoveredData {
+        combatant_id: CombatantId,
+        vital: VitalId,
+        amount_restored: Vital
+    },
+
+    OnVitalDepleted => on_vital_depleted => VitalDepletedData {
+        combatant_id: CombatantId,
+        vital: VitalId
     },
 
     // Effect events (split structs)
@@ -40,13 +82,6 @@ define_events! {
         effect_id: EffectId,
         target_id: CombatantId,
         source_id: Option<CombatantId>,
-    },
-
-    // Heal
-    OnHeal => on_heal => HealData {
-        healer_id: CombatantId,
-        target_id: CombatantId,
-        value: Vital,
     },
 
     // Spell
@@ -66,4 +101,12 @@ define_events! {
         turn_number: Turn,
         combatant_id: CombatantId,
     },
+
+    OnRoundStart => on_round_start => RoundStartData {
+
+    },
+
+    OnRoundEnd => on_round_end => RoundEndData {
+
+    }
 }
