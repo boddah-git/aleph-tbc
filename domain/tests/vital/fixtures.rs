@@ -17,6 +17,5 @@ pub fn setup() -> (DefaultVitalDomain, Combatant) {
 pub fn combatant() -> Combatant {
     Combatant::new(
         COMBATANT_ID,
-        vec![],
     )
 }

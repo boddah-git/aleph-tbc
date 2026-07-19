@@ -33,14 +33,14 @@ pub fn domain() -> DefaultStatDomain {
 pub fn combatant() -> Combatant {
     Combatant::new(
         COMBATANT_ID,
-        vec![],
+        
     )
 }
 
 pub fn combatant_with_id(id: CombatantId) -> Combatant {
     Combatant::new(
         id,
-        vec![],
+        
     )
 }
 

@@ -15,15 +15,11 @@ pub struct Combatant {
     #[get_copy = "pub"]
     pub(crate) id: CombatantId,
 
-    // Core stats and abilities
-    // pub(crate) stats: CombatStats,
-    pub(crate) spells: Vec<SpellId>,
-
 }
 
 impl Combatant {
-    pub fn new(id: CombatantId, spells: Vec<SpellId>) -> Self {
-        Self { id, spells }
+    pub fn new(id: CombatantId) -> Self {
+        Self { id }
     }
 }
 
