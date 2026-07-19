@@ -1,20 +1,22 @@
-use domain::vital::default::DefaultVitalDomain;
+use domain::vital::default::{DefaultVitalDomain, vital::DefaultVital};
 use model::{
-    combatant::Combatant,
-    vitals::{VitalId, Vitals},
+    combatant::{Combatant, CombatantId}, vitals::Vitals,
 };
 
-pub fn domain(id: VitalId) -> DefaultVitalDomain {
-    DefaultVitalDomain::new(id, 100.0)
+pub const MAX_HP: u32 = 100;
+pub const COMBATANT_ID: CombatantId = 1;
+
+pub fn domain() -> DefaultVitalDomain {
+    DefaultVitalDomain::new([(COMBATANT_ID, DefaultVital::new(MAX_HP))])
 }
 
 pub fn setup() -> (DefaultVitalDomain, Combatant) {
-    (domain(0), combatant())
+    (domain(), combatant())
 }
 
 pub fn combatant() -> Combatant {
     Combatant::new(
-        1,
+        COMBATANT_ID,
         Vitals::new(&[100.0], 0, 1),
         vec![],
     )

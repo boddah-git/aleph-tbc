@@ -1,10 +1,11 @@
 use std::{error::Error, fmt::Display};
 
-use model::vitals::VitalId;
+use model::{combatant::CombatantId, vitals::VitalId};
 
 #[derive(Debug)]
 pub enum VitalError {
     VitalNotFound(VitalId),
+    CombatantNotFound(CombatantId),
     ExceededMaxCapacity,
 }
 
@@ -13,6 +14,7 @@ impl Display for VitalError {
         match self {
             VitalError::VitalNotFound(id) => write!(f, "Vital with ID {} not found", id),
             VitalError::ExceededMaxCapacity => write!(f, "Value exceeded the Vital's capacity"),
+            VitalError::CombatantNotFound(id) => write!(f, "Combatant with ID {} not found", id),
         }
     }
 }

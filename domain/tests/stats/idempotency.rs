@@ -243,3 +243,13 @@ fn duplicate_add_does_not_replace_existing_modifier() {
         DEFENSE => BASE_DEF,
     );
 }
+
+#[test]
+fn combatant_not_found_fails() {
+    let (mut domain, _combatant) = setup();
+
+    assert!(matches!(
+        domain.add_modifier(98, MOD_A, &[ATTACK], additive(100.0)),
+        Err(StatError::CombatantNotFound(98))
+    ));
+}

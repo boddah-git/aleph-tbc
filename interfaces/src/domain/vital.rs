@@ -1,8 +1,12 @@
-use model::{combatant::Combatant, vitals::Vital};
+use std::hash::Hash;
+
+use model::{combatant::CombatantId};
 
 use crate::error::vital_error::VitalResult;
 
 pub trait VitalDomain {
+    type Vital: Copy + Eq + Hash;
+
     /// Retrieves the current value of the managed vital from the given combatant.
     ///
     /// # Errors
@@ -11,7 +15,7 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn get(&self, combatant: &Combatant) -> VitalResult<Vital>;
+    fn get(&self, combatant: CombatantId) -> VitalResult<Self::Vital>;
 
     /// Sets the managed vital to an absolute value, verifying capacity restrictions.
     ///
@@ -23,7 +27,7 @@ pub trait VitalDomain {
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
     /// [`VitalError::ExceededMaxCapacity`]: crate::error::vital_error::VitalError::ExceededMaxCapacity
-    fn set(&self, combatant: &mut Combatant, value: Vital) -> VitalResult<()>;
+    fn set(&mut self, combatant: CombatantId, value: u32) -> VitalResult<()>;
 
     /// Consumes a specified amount from the managed vital.
     ///
@@ -36,7 +40,7 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn consume(&self, combatant: &mut Combatant, value: Vital) -> VitalResult<Vital>;
+    fn consume(&mut self, combatant: CombatantId, value: u32) -> VitalResult<u32>;
 
     /// Restores a specified amount to the managed vital.
     ///
@@ -48,7 +52,7 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn restore(&self, combatant: &mut Combatant, value: Vital) -> VitalResult<Vital>;
+    fn restore(&mut self, combatant: CombatantId, value: u32) -> VitalResult<u32>;
 
     /// Checks whether the managed vital has completely dropped to zero.
     ///
@@ -58,5 +62,5 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn is_depleted(&self, combatant: &Combatant) -> VitalResult<bool>;
+    fn is_depleted(&self, combatant: CombatantId) -> VitalResult<bool>;
 }

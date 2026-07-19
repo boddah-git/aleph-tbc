@@ -1,10 +1,11 @@
+use domain::vital::default::DefaultVitalDomain;
+use interfaces::domain::vital::VitalDomain;
 use model::combatant::Combatant;
-use model::vitals::{Vital, VitalId};
 
 pub fn assert_vital(
+    domain: &DefaultVitalDomain,
     combatant: &Combatant,
-    vital: VitalId,
-    expected: Vital,
+    expected: u32,
 ) {
-    assert_eq!(combatant.vitals().get(vital), expected);
+    assert_eq!(domain.get(combatant.id()).unwrap().get(), expected);
 }

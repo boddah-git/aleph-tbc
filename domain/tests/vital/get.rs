@@ -7,25 +7,44 @@ use crate::vital::fixtures::*;
 fn returns_current_value() {
     let (domain, combatant) = setup();
 
-    assert_eq!(domain.get(&combatant).unwrap(), 100.0);
+    assert_eq!(domain.get(combatant.id()).unwrap().get(), 100);
 }
 
 #[test]
 fn reflects_previous_mutations() {
-    let (domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
-    domain.consume(&mut combatant, 40.0).unwrap();
+    domain.consume(combatant.id(), 40).unwrap();
 
-    assert_eq!(domain.get(&combatant).unwrap(), 60.0);
+    assert_eq!(domain.get(combatant.id()).unwrap().get(), 60);
 }
 
 #[test]
-fn invalid_vital_returns_error() {
-    let combatant = combatant();
-    let domain = domain(1);
+fn invalid_combatant_returns_error() {
+    let mut domain = domain();
 
     assert!(matches!(
-        domain.get(&combatant),
-        Err(VitalError::VitalNotFound(1))
+        domain.get(98),
+        Err(VitalError::CombatantNotFound(98))
+    ));
+
+    assert!(matches!(
+        domain.consume(98, 10),
+        Err(VitalError::CombatantNotFound(98))
+    ));
+
+    assert!(matches!(
+        domain.restore(98, 10),
+        Err(VitalError::CombatantNotFound(98))
+    ));
+
+    assert!(matches!(
+        domain.set(98, 10),
+        Err(VitalError::CombatantNotFound(98))
+    ));
+
+    assert!(matches!(
+        domain.is_depleted(98),
+        Err(VitalError::CombatantNotFound(98))
     ));
 }
