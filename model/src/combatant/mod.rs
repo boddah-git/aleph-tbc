@@ -3,10 +3,6 @@ use serde::{Deserialize, Serialize};
 
 pub mod eq;
 
-use crate::
-    spell::SpellId
-;
-
 pub type CombatantId = u32;
 
 /// Core combat entity representing a fighter in battle
