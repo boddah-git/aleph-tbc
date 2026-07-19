@@ -1,7 +1,7 @@
 pub mod id;
-pub mod stats;
+pub mod storage;
 
-use std::collections::HashMap;
+use std::{collections::HashMap, hash::Hash};
 
 use interfaces::{
     domain::stat::{RemovalResult, StatDomain}, error::stat_error::{StatError::{self}, StatResult},
@@ -11,23 +11,31 @@ use model::{
 };
 use smallvec::SmallVec;
 
-use crate::stat::default::{id::StatId, stats::Stats};
+use crate::stat::default::{id::DefaultStatId, storage::{StatStorage, default::DefaultStatStorage}};
 
-type ModifierTracker = HashMap<(CombatantId, ModifierId), SmallVec<[StatId; 4]>>;
+type ModifierTracker<K> = HashMap<(CombatantId, ModifierId), SmallVec<[K; 4]>>;
 
-pub struct DefaultStatDomain {
-    tracker: ModifierTracker,
-    combatants: HashMap<CombatantId, Stats>
+pub struct DefaultStatDomain<K = DefaultStatId, S = DefaultStatStorage> 
+where 
+    S: StatStorage<K>,
+    K: Copy + Eq + Hash
+{
+    tracker: ModifierTracker<K>,
+    combatants: HashMap<CombatantId, S>
 }
 
-impl StatDomain for DefaultStatDomain {
-    type StatId = StatId;
+impl<K,S> StatDomain for DefaultStatDomain<K,S> 
+where
+    S: StatStorage<K>,
+    K: Copy + Eq + Hash
+{
+    type StatId = K;
 
     fn add_modifier(
         &mut self,
         combatant: CombatantId,
         id: ModifierId,
-        stat_types: &[StatId],
+        stat_types: &[K],
         modifier: Modifier,
     ) -> StatResult<()> {
         if self.tracker.contains_key(&(combatant, id)) {
@@ -148,10 +156,14 @@ impl StatDomain for DefaultStatDomain {
     }
 }
 
-impl DefaultStatDomain {
+impl<K,S> DefaultStatDomain<K,S>
+where 
+    S: StatStorage<K>,
+    K: Copy + Eq + Hash
+{
     pub fn new<I>(combatants: I) -> Self
     where
-        I: IntoIterator<Item = (CombatantId, Stats)>,
+        I: IntoIterator<Item = (CombatantId, S)>,
     {
         Self {
             tracker: HashMap::new(),
@@ -159,13 +171,13 @@ impl DefaultStatDomain {
         }
     }
 
-    fn get(&self, combatant: CombatantId) -> StatResult<&Stats> {
+    fn get(&self, combatant: CombatantId) -> StatResult<&S> {
         self.combatants
             .get(&combatant)
             .ok_or_else(|| StatError::CombatantNotFound(combatant))
     }
 
-    fn get_mut(&mut self, combatant: CombatantId) -> StatResult<&mut Stats> {
+    fn get_mut(&mut self, combatant: CombatantId) -> StatResult<&mut S> {
         self.combatants
             .get_mut(&combatant)
             .ok_or_else(|| StatError::CombatantNotFound(combatant))

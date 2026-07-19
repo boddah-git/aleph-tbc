@@ -1,13 +1,13 @@
-use domain::stat::default::{DefaultStatDomain, id::StatId};
+use domain::stat::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage};
 use interfaces::domain::stat::StatDomain;
 use model::
     combatant::CombatantId
 ;
 
 pub fn assert_stat(
-    domain: &DefaultStatDomain,
+    domain: &DefaultStatDomain<DefaultStatId, DefaultStatStorage>,
     combatant: CombatantId,
-    stat: StatId,
+    stat: DefaultStatId,
     expected: f64,
 ) {
     let value = domain.get_stat(combatant, stat).expect("Value not found");

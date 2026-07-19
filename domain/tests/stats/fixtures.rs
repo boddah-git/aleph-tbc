@@ -1,4 +1,4 @@
-use domain::stat::default::{DefaultStatDomain, id::StatId, stats::Stats};
+use domain::stat::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage};
 use model::{
     combatant::{Combatant, CombatantId}, enums::
         modifier_type::ModifierType
@@ -8,8 +8,8 @@ use model::{
 
 pub const COMBATANT_ID: CombatantId = 1;
 
-pub const ATTACK: StatId = StatId::Proficiency(0);
-pub const DEFENSE: StatId = StatId::Vs(0);
+pub const ATTACK: DefaultStatId = DefaultStatId::Proficiency(0);
+pub const DEFENSE: DefaultStatId = DefaultStatId::Vs(0);
 
 pub const BASE_ATK: f64 = 100.0;
 pub const BASE_DEF: f64 = 50.0;
@@ -17,15 +17,15 @@ pub const BASE_DEF: f64 = 50.0;
 pub const MOD_A: ModifierId = 1;
 pub const MOD_B: ModifierId = 2;
 
-pub fn domain() -> DefaultStatDomain {
+pub fn domain() -> DefaultStatDomain<DefaultStatId, DefaultStatStorage> {
     DefaultStatDomain::new([
         (
             1,
-            Stats::new(&[100], &[BASE_ATK], &[BASE_DEF])
+            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF])
         ),
         (
             2,
-            Stats::new(&[100], &[BASE_ATK], &[BASE_DEF])
+            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF])
         )
     ])
 }
@@ -82,6 +82,6 @@ pub fn multiplicative(value: f64) -> Modifier {
     .build()
 }
 
-pub fn setup() -> (DefaultStatDomain, Combatant) {
+pub fn setup() -> (DefaultStatDomain<DefaultStatId, DefaultStatStorage>, Combatant) {
     (domain(), combatant())
 }
