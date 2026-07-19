@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use interfaces::{domain::event::EventDomain, error::event_error::{EventError, EventResult}};
 use model::{combatant::CombatantId, events::{Event, EventType}};

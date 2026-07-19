@@ -5,7 +5,7 @@ pub mod eq;
 pub mod getters;
 
 use crate::{
-    effect::bank::EffectBank, spell::SpellId, vitals::Vitals
+    spell::SpellId, vitals::Vitals
 };
 
 pub type CombatantId = u32;
@@ -26,14 +26,11 @@ pub struct Combatant {
     // pub(crate) stats: CombatStats,
     pub(crate) spells: Vec<SpellId>,
 
-    // Effect system integration // TODO remove
-    #[get = "pub"]
-    pub(crate) effect_bank: EffectBank,
 }
 
 impl Combatant {
     pub fn new(id: CombatantId, vitals: Vitals, spells: Vec<SpellId>) -> Self {
-        Self { id, vitals, spells, effect_bank: EffectBank::new() }
+        Self { id, vitals, spells }
     }
 }
 
