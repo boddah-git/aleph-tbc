@@ -1,14 +1,14 @@
 use interfaces::{
-    domain::modifier::{ModifierDomain, RemovalResult},
-    error::modifier_error::ModifierError,
+    domain::stat::{StatDomain, RemovalResult},
+    error::stat_error::StatError,
 };
 
-use crate::modifier::fixtures::*;
+use crate::stats::fixtures::*;
 
 #[test]
 fn remove_existing_modifier_returns_removed() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -19,12 +19,12 @@ fn remove_existing_modifier_returns_removed() {
     );
 
     // Act
-    let result = domain.remove_modifier(&mut combatant, MOD_A);
+    let result = domain.remove_modifier(combatant.id(), MOD_A);
 
     // Assert
     assert!(matches!(result, Ok(RemovalResult::Removed)));
 
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -34,7 +34,7 @@ fn remove_existing_modifier_returns_removed() {
 #[test]
 fn remove_multi_stat_modifier_restores_all_stats() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -48,7 +48,7 @@ fn remove_multi_stat_modifier_restores_all_stats() {
     remove!(domain, combatant, MOD_A);
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -58,7 +58,7 @@ fn remove_multi_stat_modifier_restores_all_stats() {
 #[test]
 fn removing_one_modifier_preserves_other_modifiers() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -80,7 +80,7 @@ fn removing_one_modifier_preserves_other_modifiers() {
     remove!(domain, combatant, MOD_A);
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 20.0,
         DEFENSE => BASE_DEF,
@@ -90,7 +90,7 @@ fn removing_one_modifier_preserves_other_modifiers() {
 #[test]
 fn removing_multi_stat_modifier_preserves_unrelated_modifiers() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -112,7 +112,7 @@ fn removing_multi_stat_modifier_preserves_unrelated_modifiers() {
     remove!(domain, combatant, MOD_A);
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 5.0,
         DEFENSE => BASE_DEF,
@@ -122,18 +122,18 @@ fn removing_multi_stat_modifier_preserves_unrelated_modifiers() {
 #[test]
 fn removing_unknown_modifier_returns_not_found() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     // Act
-    let result = domain.remove_modifier(&mut combatant, MOD_A);
+    let result = domain.remove_modifier(combatant.id(), MOD_A);
 
     // Assert
     assert!(matches!(
         result,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -143,7 +143,7 @@ fn removing_unknown_modifier_returns_not_found() {
 #[test]
 fn removing_same_modifier_twice_returns_not_found() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -156,15 +156,15 @@ fn removing_same_modifier_twice_returns_not_found() {
     remove!(domain, combatant, MOD_A);
 
     // Act
-    let result = domain.remove_modifier(&mut combatant, MOD_A);
+    let result = domain.remove_modifier(combatant.id(), MOD_A);
 
     // Assert
     assert!(matches!(
         result,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -174,7 +174,7 @@ fn removing_same_modifier_twice_returns_not_found() {
 #[test]
 fn removed_identifier_can_be_added_again() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -196,7 +196,7 @@ fn removed_identifier_can_be_added_again() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF + 20.0,
@@ -206,7 +206,7 @@ fn removed_identifier_can_be_added_again() {
 #[test]
 fn removing_modifier_does_not_affect_unmodified_stats() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -220,7 +220,7 @@ fn removing_modifier_does_not_affect_unmodified_stats() {
     remove!(domain, combatant, MOD_A);
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,

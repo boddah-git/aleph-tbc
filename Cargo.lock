@@ -117,6 +117,7 @@ dependencies = [
  "interfaces",
  "model",
  "rand",
+ "smallvec",
 ]
 
 [[package]]

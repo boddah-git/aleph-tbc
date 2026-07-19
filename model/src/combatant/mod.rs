@@ -3,11 +3,9 @@ use serde::{Deserialize, Serialize};
 
 pub mod eq;
 pub mod getters;
-#[cfg(feature = "mutable")]
-pub mod setters;
 
 use crate::{
-    combat_stats::CombatStats, effect::bank::EffectBank, spell::SpellId, vitals::Vitals
+    effect::bank::EffectBank, spell::SpellId, vitals::Vitals
 };
 
 pub type CombatantId = u32;
@@ -25,7 +23,7 @@ pub struct Combatant {
     pub(crate) vitals: Vitals,
 
     // Core stats and abilities
-    pub(crate) stats: CombatStats,
+    // pub(crate) stats: CombatStats,
     pub(crate) spells: Vec<SpellId>,
 
     // Effect system integration // TODO remove
@@ -34,8 +32,8 @@ pub struct Combatant {
 }
 
 impl Combatant {
-    pub fn new(id: CombatantId, vitals: Vitals, stats: CombatStats, spells: Vec<SpellId>) -> Self {
-        Self { id, vitals, stats, spells, effect_bank: EffectBank::new() }
+    pub fn new(id: CombatantId, vitals: Vitals, spells: Vec<SpellId>) -> Self {
+        Self { id, vitals, spells, effect_bank: EffectBank::new() }
     }
 }
 

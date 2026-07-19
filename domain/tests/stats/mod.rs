@@ -2,10 +2,11 @@ mod assertions;
 mod fixtures;
 
 macro_rules! assert_stats {
-    ($combatant:expr, $( $stat:expr => $expected:expr ),+ $(,)?) => {
+    ($domain:expr, $combatant:expr, $( $stat:expr => $expected:expr ),+ $(,)?) => {
         $(
-            crate::modifier::assertions::assert_stat(
-                $combatant,
+            crate::stats::assertions::assert_stat(
+                $domain,
+                $combatant.id(),
                 $stat,
                 $expected,
             );
@@ -17,7 +18,7 @@ macro_rules! add {
     ($domain:expr, $combatant:expr, $id:expr, $stats:expr, $modifier:expr) => {
         $domain
             .add_modifier(
-                &mut $combatant,
+                $combatant.id(),
                 $id,
                 $stats,
                 $modifier,
@@ -30,7 +31,7 @@ macro_rules! remove {
     ($domain:expr, $combatant:expr, $id:expr) => {
         $domain
             .remove_modifier(
-                &mut $combatant,
+                $combatant.id(),
                 $id,
             )
             .unwrap();
@@ -41,7 +42,7 @@ macro_rules! add_stacks {
     ($domain:expr, $combatant:expr, $id:expr, $stacks:expr) => {
         $domain
             .add_stacks(
-                &mut $combatant,
+                $combatant.id(),
                 $id,
                 $stacks,
             )
@@ -53,7 +54,7 @@ macro_rules! remove_stacks {
     ($domain:expr, $combatant:expr, $id:expr, $stacks:expr) => {
         $domain
             .remove_stacks(
-                &mut $combatant,
+                $combatant.id(),
                 $id,
                 $stacks,
             )

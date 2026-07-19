@@ -1,14 +1,15 @@
 
 use interfaces::{domain::vital::VitalDomain, error::vital_error::{VitalError, VitalResult}};
-use model::{combatant::Combatant, enums::stat_type::StatType, vitals::{Vital, VitalId}};
+use model::{combatant::Combatant, vitals::{Vital, VitalId}};
 
 pub struct DefaultVitalDomain {
-    id: VitalId
+    id: VitalId,
+    max: Vital
 }
 
 impl DefaultVitalDomain {
-    pub fn new(id: VitalId) -> Self {
-        Self { id }
+    pub fn new(id: VitalId, max: Vital) -> Self {
+        Self { id, max }
     }
 
     #[inline(always)]
@@ -30,8 +31,7 @@ impl VitalDomain for DefaultVitalDomain {
     fn set(&self, combatant: &mut Combatant, value: Vital) -> VitalResult<()> {
         self.check_id(combatant)?;
 
-        let max = combatant.stat_value(StatType::VitalCapacity(self.id));
-        if max < value { return Err(VitalError::ExceededMaxCapacity); }
+        if self.max < value { return Err(VitalError::ExceededMaxCapacity); }
 
         combatant.vitals_mut().set(self.id, value);
         Ok(())
@@ -45,10 +45,9 @@ impl VitalDomain for DefaultVitalDomain {
 
     fn restore(&self, combatant: &mut Combatant, value: Vital) -> VitalResult<Vital> {
         self.check_id(combatant)?;
-        let max = combatant.stat_value(StatType::VitalCapacity(self.id));
         let current = combatant.vitals().get(self.id);
 
-        Ok(combatant.vitals_mut().add(self.id, value.min(max-current)))
+        Ok(combatant.vitals_mut().add(self.id, value.min(self.max-current)))
     }
 
     fn is_depleted(&self, combatant: &Combatant) -> VitalResult<bool> {

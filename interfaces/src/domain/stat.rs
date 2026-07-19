@@ -1,10 +1,10 @@
+use std::hash::Hash;
+
 use model::{
-    combatant::Combatant,
-    enums::stat_type::StatType,
-    stat::modifier::{Modifier, ModifierId},
+    combatant::CombatantId, stat::modifier::{Modifier, ModifierId},
 };
 
-use crate::error::modifier_error::ModifierResult;
+use crate::error::stat_error::StatResult;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RemovalResult {
@@ -12,7 +12,15 @@ pub enum RemovalResult {
     Removed,
 }
 
-pub trait ModifierDomain {
+pub trait StatDomain {
+    type StatId: Copy + Eq + Hash;
+
+    fn get_stat(
+        &self,
+        combatant: CombatantId,
+        stat: Self::StatId
+    ) -> StatResult<f64>;
+
     /// Applies a modifier to one or more stats of the given combatant.
     ///
     /// A modifier identifier represents a single logical modifier that may affect
@@ -31,11 +39,11 @@ pub trait ModifierDomain {
     /// [`ModifierError::ModifierAlreadyPresent`]: crate::error::modifier_error::ModifierError::ModifierAlreadyPresent
     fn add_modifier(
         &mut self,
-        combatant: &mut Combatant,
+        combatant: CombatantId,
         identifier: ModifierId,
-        stat_types: &[StatType],
+        stat_types: &[Self::StatId],
         modifier: Modifier,
-    ) -> ModifierResult<()>;
+    ) -> StatResult<()>;
 
     /// Adds stacks to an existing modifier.
     ///
@@ -55,10 +63,10 @@ pub trait ModifierDomain {
     /// [`ModifierError::MaxStacksReached`]: crate::error::modifier_error::ModifierError::MaxStacksReached
     fn add_stacks(
         &mut self,
-        combatant: &mut Combatant,
+        combatant: CombatantId,
         id: ModifierId,
         stacks: usize,
-    ) -> ModifierResult<usize>;
+    ) -> StatResult<usize>;
 
     /// Removes a modifier from the given combatant.
     ///
@@ -77,9 +85,9 @@ pub trait ModifierDomain {
     /// [`ModifierError::ModifierNotFound`]: crate::error::modifier_error::ModifierError::ModifierNotFound
     fn remove_modifier(
         &mut self,
-        combatant: &mut Combatant,
+        combatant: CombatantId,
         id: ModifierId,
-    ) -> ModifierResult<RemovalResult>;
+    ) -> StatResult<RemovalResult>;
 
     /// Removes stacks from an existing modifier.
     ///
@@ -99,8 +107,8 @@ pub trait ModifierDomain {
     /// [`ModifierError::ModifierNotFound`]: crate::error::modifier_error::ModifierError::ModifierNotFound
     fn remove_stacks(
         &mut self,
-        combatant: &mut Combatant,
+        combatant: CombatantId,
         id: ModifierId,
         stacks: usize,
-    ) -> ModifierResult<RemovalResult>;
+    ) -> StatResult<RemovalResult>;
 }

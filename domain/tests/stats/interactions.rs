@@ -1,13 +1,13 @@
-use interfaces::domain::modifier::ModifierDomain;
-use crate::modifier::{assertions::assert_stat, fixtures::*};
+use interfaces::domain::stat::StatDomain;
+use crate::stats::{assertions::assert_stat, fixtures::*};
 
 #[test]
 fn same_modifier_id_can_be_used_by_different_combatants() {
     // Arrange
     let mut domain = domain();
 
-    let mut alice = combatant_with_id(1);
-    let mut bob = combatant_with_id(2);
+    let alice = combatant_with_id(1);
+    let bob = combatant_with_id(2);
 
     // Act
     add!(
@@ -27,13 +27,13 @@ fn same_modifier_id_can_be_used_by_different_combatants() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &alice,
         ATTACK => BASE_ATK + 10.0,
         DEFENSE => BASE_DEF,
     );
 
-    assert_stats!(
+    assert_stats!(&domain,
         &bob,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF + 20.0,
@@ -45,8 +45,8 @@ fn removing_modifier_from_one_combatant_does_not_affect_another() {
     // Arrange
     let mut domain = domain();
 
-    let mut alice = combatant_with_id(1);
-    let mut bob = combatant_with_id(2);
+    let alice = combatant_with_id(1);
+    let bob = combatant_with_id(2);
 
     add!(
         domain,
@@ -72,13 +72,13 @@ fn removing_modifier_from_one_combatant_does_not_affect_another() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &alice,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
     );
 
-    assert_stats!(
+    assert_stats!(&domain,
         &bob,
         ATTACK => BASE_ATK + 25.0,
         DEFENSE => BASE_DEF,
@@ -88,7 +88,7 @@ fn removing_modifier_from_one_combatant_does_not_affect_another() {
 #[test]
 fn stacking_one_modifier_does_not_change_other_modifiers() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -115,7 +115,7 @@ fn stacking_one_modifier_does_not_change_other_modifiers() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 30.0 + 5.0,
         DEFENSE => BASE_DEF,
@@ -125,7 +125,7 @@ fn stacking_one_modifier_does_not_change_other_modifiers() {
 #[test]
 fn removing_stacks_from_one_modifier_preserves_other_modifier() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -152,7 +152,7 @@ fn removing_stacks_from_one_modifier_preserves_other_modifier() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 10.0 + 5.0,
         DEFENSE => BASE_DEF,
@@ -162,7 +162,7 @@ fn removing_stacks_from_one_modifier_preserves_other_modifier() {
 #[test]
 fn additive_and_multiplicative_modifiers_stack_together() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -190,7 +190,8 @@ fn additive_and_multiplicative_modifiers_stack_together() {
     //
     // Update this expectation if CombatStats defines a different ordering.
     assert_stat(
-        &combatant,
+        &domain,
+        combatant.id(),
         ATTACK,
         (BASE_ATK+20.0)*1.5,
     );
@@ -199,7 +200,7 @@ fn additive_and_multiplicative_modifiers_stack_together() {
 #[test]
 fn modifiers_on_different_stats_are_independent() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -219,7 +220,7 @@ fn modifiers_on_different_stats_are_independent() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 10.0,
         DEFENSE => BASE_DEF + 20.0,
@@ -229,7 +230,7 @@ fn modifiers_on_different_stats_are_independent() {
 #[test]
 fn removing_multi_stat_modifier_preserves_single_stat_modifier() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -255,7 +256,7 @@ fn removing_multi_stat_modifier_preserves_single_stat_modifier() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 5.0,
         DEFENSE => BASE_DEF,

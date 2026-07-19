@@ -1,14 +1,16 @@
-use model::{
-    combatant::Combatant,
-    enums::stat_type::StatType,
-};
+use domain::stat::default::{DefaultStatDomain, id::StatId};
+use interfaces::domain::stat::StatDomain;
+use model::
+    combatant::CombatantId
+;
 
 pub fn assert_stat(
-    combatant: &Combatant,
-    stat: StatType,
+    domain: &DefaultStatDomain,
+    combatant: CombatantId,
+    stat: StatId,
     expected: f64,
 ) {
-    let value = combatant.stat_value(stat);
+    let value = domain.get_stat(combatant, stat).expect("Value not found");
 
     assert!(
         (value - expected).abs() < f64::EPSILON,

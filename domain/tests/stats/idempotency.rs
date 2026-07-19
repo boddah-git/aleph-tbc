@@ -1,17 +1,17 @@
 use interfaces::{
-    domain::modifier::ModifierDomain,
-    error::modifier_error::ModifierError,
+    domain::stat::StatDomain,
+    error::stat_error::StatError,
 };
 
-use crate::modifier::fixtures::*;
+use crate::stats::fixtures::*;
 
 #[test]
 fn failed_add_can_be_retried_successfully() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     let _ = domain.add_modifier(
-        &mut combatant,
+        combatant.id(),
         MOD_A,
         &[],
         additive(10.0),
@@ -27,7 +27,7 @@ fn failed_add_can_be_retried_successfully() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 10.0,
         DEFENSE => BASE_DEF,
@@ -37,24 +37,24 @@ fn failed_add_can_be_retried_successfully() {
 #[test]
 fn failed_remove_is_repeatable() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     // Act
-    let first = domain.remove_modifier(&mut combatant, MOD_A);
-    let second = domain.remove_modifier(&mut combatant, MOD_A);
+    let first = domain.remove_modifier(combatant.id(), MOD_A);
+    let second = domain.remove_modifier(combatant.id(), MOD_A);
 
     // Assert
     assert!(matches!(
         first,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
     assert!(matches!(
         second,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -64,24 +64,24 @@ fn failed_remove_is_repeatable() {
 #[test]
 fn failed_add_stacks_is_repeatable() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     // Act
-    let first = domain.add_stacks(&mut combatant, MOD_A, 1);
-    let second = domain.add_stacks(&mut combatant, MOD_A, 1);
+    let first = domain.add_stacks(combatant.id(), MOD_A, 1);
+    let second = domain.add_stacks(combatant.id(), MOD_A, 1);
 
     // Assert
     assert!(matches!(
         first,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
     assert!(matches!(
         second,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -91,24 +91,24 @@ fn failed_add_stacks_is_repeatable() {
 #[test]
 fn failed_remove_stacks_is_repeatable() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     // Act
-    let first = domain.remove_stacks(&mut combatant, MOD_A, 1);
-    let second = domain.remove_stacks(&mut combatant, MOD_A, 1);
+    let first = domain.remove_stacks(combatant.id(), MOD_A, 1);
+    let second = domain.remove_stacks(combatant.id(), MOD_A, 1);
 
     // Assert
     assert!(matches!(
         first,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
     assert!(matches!(
         second,
-        Err(ModifierError::ModifierNotFound(MOD_A))
+        Err(StatError::ModifierNotFound(MOD_A))
     ));
 
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF,
@@ -118,7 +118,7 @@ fn failed_remove_stacks_is_repeatable() {
 #[test]
 fn add_remove_add_same_identifier_behaves_like_new_modifier() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -144,7 +144,7 @@ fn add_remove_add_same_identifier_behaves_like_new_modifier() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 25.0,
         DEFENSE => BASE_DEF,
@@ -154,7 +154,7 @@ fn add_remove_add_same_identifier_behaves_like_new_modifier() {
 #[test]
 fn add_remove_add_with_different_target_stats() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -180,7 +180,7 @@ fn add_remove_add_with_different_target_stats() {
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK,
         DEFENSE => BASE_DEF + 15.0,
@@ -190,7 +190,7 @@ fn add_remove_add_with_different_target_stats() {
 #[test]
 fn removing_last_stack_allows_identifier_to_be_reused_multiple_times() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     for _ in 0..3 {
         add!(
@@ -208,7 +208,7 @@ fn removing_last_stack_allows_identifier_to_be_reused_multiple_times() {
             2
         );
 
-        assert_stats!(
+        assert_stats!(&domain,
             &combatant,
             ATTACK => BASE_ATK,
             DEFENSE => BASE_DEF,
@@ -219,7 +219,7 @@ fn removing_last_stack_allows_identifier_to_be_reused_multiple_times() {
 #[test]
 fn duplicate_add_does_not_replace_existing_modifier() {
     // Arrange
-    let (mut domain, mut combatant) = setup();
+    let (mut domain, combatant) = setup();
 
     add!(
         domain,
@@ -230,14 +230,14 @@ fn duplicate_add_does_not_replace_existing_modifier() {
     );
 
     let _ = domain.add_modifier(
-        &mut combatant,
+        combatant.id(),
         MOD_A,
         &[ATTACK],
         additive(100.0),
     );
 
     // Assert
-    assert_stats!(
+    assert_stats!(&domain,
         &combatant,
         ATTACK => BASE_ATK + 10.0,
         DEFENSE => BASE_DEF,

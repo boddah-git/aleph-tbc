@@ -1,4 +1,3 @@
-pub mod damage;
 pub mod vital;
-pub mod modifier;
+pub mod stat;
 pub mod event;

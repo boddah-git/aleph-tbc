@@ -8,3 +8,4 @@ model = { path = "../model", features = ["mutable"]}
 interfaces = { path = "../interfaces" }
 
 rand = { workspace = true }
+smallvec = { workspace = true }
