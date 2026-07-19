@@ -2,11 +2,10 @@ use getset::{CopyGetters, Getters, MutGetters};
 use serde::{Deserialize, Serialize};
 
 pub mod eq;
-pub mod getters;
 
-use crate::{
-    spell::SpellId, vitals::Vitals
-};
+use crate::
+    spell::SpellId
+;
 
 pub type CombatantId = u32;
 
@@ -16,12 +15,6 @@ pub struct Combatant {
     #[get_copy = "pub"]
     pub(crate) id: CombatantId,
 
-    // Current combat state
-    #[get = "pub"]
-    #[cfg(feature = "mutable")]
-    #[get_mut = "pub"]
-    pub(crate) vitals: Vitals,
-
     // Core stats and abilities
     // pub(crate) stats: CombatStats,
     pub(crate) spells: Vec<SpellId>,
@@ -29,8 +22,8 @@ pub struct Combatant {
 }
 
 impl Combatant {
-    pub fn new(id: CombatantId, vitals: Vitals, spells: Vec<SpellId>) -> Self {
-        Self { id, vitals, spells }
+    pub fn new(id: CombatantId, spells: Vec<SpellId>) -> Self {
+        Self { id, spells }
     }
 }
 

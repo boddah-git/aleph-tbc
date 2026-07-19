@@ -2,7 +2,7 @@ use domain::stat::default::{DefaultStatDomain, id::StatId, stats::Stats};
 use model::{
     combatant::{Combatant, CombatantId}, enums::
         modifier_type::ModifierType
-    , stat::{modifier::{Modifier, ModifierId}}, vitals::Vitals,
+    , stat::{modifier::{Modifier, ModifierId}},
 };
 
 
@@ -21,11 +21,11 @@ pub fn domain() -> DefaultStatDomain {
     DefaultStatDomain::new([
         (
             1,
-            Stats::new(&[100.0], &[BASE_ATK], &[BASE_DEF])
+            Stats::new(&[100], &[BASE_ATK], &[BASE_DEF])
         ),
         (
             2,
-            Stats::new(&[100.0], &[BASE_ATK], &[BASE_DEF])
+            Stats::new(&[100], &[BASE_ATK], &[BASE_DEF])
         )
     ])
 }
@@ -33,7 +33,6 @@ pub fn domain() -> DefaultStatDomain {
 pub fn combatant() -> Combatant {
     Combatant::new(
         COMBATANT_ID,
-        Vitals::new(&[100.0], 0, 1),
         vec![],
     )
 }
@@ -41,7 +40,6 @@ pub fn combatant() -> Combatant {
 pub fn combatant_with_id(id: CombatantId) -> Combatant {
     Combatant::new(
         id,
-        Vitals::new(&[100.0], 0, 1),
         vec![],
     )
 }

@@ -63,3 +63,9 @@ impl ToStat for f64 {
         Stat::new(*self)
     }
 }
+
+impl ToStat for u32 {
+    fn to_stat(&self) -> Stat {
+        Stat::new(*self as f64)
+    }
+}

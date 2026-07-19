@@ -1,4 +1,4 @@
-use model::{stat::{Stat, ToStat}, vitals::{MAX_VITALS, Vital}};
+use model::{stat::{Stat, ToStat}, vitals::{MAX_VITALS, VitalValue}};
 use smallvec::SmallVec;
 
 use crate::stat::default::id::StatId;
@@ -13,7 +13,7 @@ pub struct Stats {
 }
 
 impl Stats {
-    pub fn new(vitals: &[Vital], proficiency: &[f64], vs: &[f64]) -> Self {
+    pub fn new(vitals: &[VitalValue], proficiency: &[f64], vs: &[f64]) -> Self {
         Stats {
             vital_capacities: vitals.iter().map(|x| x.to_stat()).collect(),
             proficiency: proficiency.iter().map(|x| x.to_stat()).collect(),

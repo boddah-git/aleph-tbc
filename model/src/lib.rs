@@ -7,4 +7,3 @@ pub mod spell;
 pub mod stat;
 pub mod turn;
 pub mod vitals;
-

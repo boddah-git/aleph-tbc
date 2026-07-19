@@ -1,5 +1,5 @@
 use crate::{
-    combatant::CombatantId, define_events, effect::EffectId, events::builder::EventListBuilder, spell::SpellId, turn::Turn, vitals::{Vital, VitalId},
+    combatant::CombatantId, define_events, effect::EffectId, events::builder::EventListBuilder, spell::SpellId, turn::Turn, vitals::{VitalId, VitalValue},
 };
 
 use strum::EnumDiscriminants;
@@ -29,13 +29,13 @@ define_events! {
     OnDamageDealt => on_damage_dealt => DamageDealtData {
         caster_id: CombatantId,
         target_id: CombatantId,
-        value: Vital,
+        value: VitalValue,
     },
 
     OnDamageReceived => on_damage_received => DamageReceivedData {
         caster_id: CombatantId,
         target_id: CombatantId,
-        value: Vital,
+        value: VitalValue,
     },
 
     OnKill => on_kill => KillData {
@@ -57,13 +57,13 @@ define_events! {
     OnVitalConsumed => on_vital_consumed => VitalConsumedData {
         combatant_id: CombatantId,
         vital: VitalId,
-        amount_consumed: Vital
+        amount_consumed: VitalValue
     },
 
     OnVitalRecovered => on_vital_recovered => VitalRecoveredData {
         combatant_id: CombatantId,
         vital: VitalId,
-        amount_restored: Vital
+        amount_restored: VitalValue
     },
 
     OnVitalDepleted => on_vital_depleted => VitalDepletedData {

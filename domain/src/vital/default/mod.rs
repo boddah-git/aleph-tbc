@@ -3,7 +3,7 @@ pub mod vital;
 use std::collections::HashMap;
 
 use interfaces::{domain::vital::VitalDomain, error::vital_error::{VitalError, VitalResult}};
-use model::combatant::CombatantId;
+use model::{combatant::CombatantId, vitals::VitalValue};
 
 use crate::vital::default::vital::DefaultVital;
 
@@ -18,7 +18,7 @@ impl VitalDomain for DefaultVitalDomain {
         self.get_vital(combatant).copied()
     }
     
-    fn set(&mut self, combatant: CombatantId, value: u32) -> VitalResult<()> {
+    fn set(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<()> {
         let vital = self.get_vital_mut(combatant)?;
         if value <= vital.max() {
             vital.set(value);
@@ -28,11 +28,11 @@ impl VitalDomain for DefaultVitalDomain {
         }
     }
     
-    fn consume(&mut self, combatant: CombatantId, value: u32) -> VitalResult<u32> {
+    fn consume(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue> {
         Ok(self.get_vital_mut(combatant)?.sub(value))
     }
     
-    fn restore(&mut self, combatant: CombatantId, value: u32) -> VitalResult<u32> {
+    fn restore(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue> {
         Ok(self.get_vital_mut(combatant)?.add(value))
     }
     
