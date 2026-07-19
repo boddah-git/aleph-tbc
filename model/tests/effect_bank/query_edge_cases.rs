@@ -9,7 +9,7 @@ use crate::effect_bank::{empty_bank, insert, make_instance};
 fn query_event_not_present_returns_empty() {
     let mut bank = empty_bank();
 
-    insert(&mut bank, make_instance(1, 100, None), [EventType::OnHeal]);
+    insert(&mut bank, make_instance(1, 100, None), [EventType::OnVitalRecovered]);
 
     let result: Vec<_> = bank
         .query(EffectQuery::new().event(&EventType::OnDamageDealt))
@@ -22,7 +22,7 @@ fn query_event_not_present_returns_empty() {
 fn source_none_is_handled_correctly() {
     let mut bank = empty_bank();
 
-    insert(&mut bank, make_instance(1, 100, None), [EventType::OnHeal]);
+    insert(&mut bank, make_instance(1, 100, None), [EventType::OnVitalRecovered]);
 
     let result: Vec<_> = bank.query(EffectQuery::new().source(&10)).collect();
 
@@ -41,7 +41,7 @@ fn query_results_always_match_filters() {
     insert(
         &mut bank,
         make_instance(2, 200, Some(20)),
-        [EventType::OnHeal],
+        [EventType::OnVitalRecovered],
     );
 
     let query = EffectQuery::new()

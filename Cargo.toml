@@ -3,7 +3,7 @@ members = [
     "interfaces",
     "model",
     "domain", 
-    "service", 
+    "infrastructure", 
     "bindings",
 ]
 

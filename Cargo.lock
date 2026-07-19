@@ -209,6 +209,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "infrastructure"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "interfaces",
+ "log",
+ "model",
+]
+
+[[package]]
 name = "interfaces"
 version = "0.1.0"
 dependencies = [
@@ -439,16 +449,6 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
-]
-
-[[package]]
-name = "service"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "interfaces",
- "log",
- "model",
 ]
 
 [[package]]

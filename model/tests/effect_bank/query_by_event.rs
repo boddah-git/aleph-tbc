@@ -13,7 +13,7 @@ fn query_by_event_returns_correct_instances() {
     let e2 = make_instance(2, 200, Some(20));
 
     insert(&mut bank, e1, [EventType::OnDamageDealt]);
-    insert(&mut bank, e2, [EventType::OnHeal]);
+    insert(&mut bank, e2, [EventType::OnVitalRecovered]);
 
     let result: Vec<_> = bank
         .query(EffectQuery::new().event(&EventType::OnDamageDealt))

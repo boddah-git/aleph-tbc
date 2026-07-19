@@ -5,7 +5,7 @@ use model::{
 
 use crate::error::effect_error::EffectResult;
 
-pub trait EffectApplication {
+pub trait EffectRegistry {
     fn add_effect(
         &self,
         target: &mut Combatant,
