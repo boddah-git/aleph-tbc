@@ -179,7 +179,6 @@ where
         }
     }
 
-    /// Applies `operation` to every stat in `stats`, backed by `storage`.
     fn apply_to_stats(storage: &mut S, kind: modifier::ModifierType, stats: &[K], operation: Operation) {
         for &stat in stats {
             storage.get_stat_mut(stat)
