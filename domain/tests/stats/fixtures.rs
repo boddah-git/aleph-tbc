@@ -21,11 +21,11 @@ pub fn domain() -> DefaultStatDomain<DefaultStatId, DefaultStatStorage> {
     DefaultStatDomain::new([
         (
             1,
-            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF])
+            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0)
         ),
         (
             2,
-            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF])
+            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0)
         )
     ])
 }

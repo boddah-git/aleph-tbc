@@ -5,4 +5,6 @@ pub enum DefaultStatId {
     VitalCapacity(VitalId),
     Proficiency(DamageTypeId),
     Vs(DamageTypeId),
+    CritRate,
+    CritMultiplier
 }
