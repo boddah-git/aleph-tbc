@@ -1,7 +1,7 @@
 pub mod id;
 pub mod storage;
 
-use std::{collections::HashMap, hash::Hash};
+use std::hash::Hash;
 
 use interfaces::{
     domain::stat::{RemovalResult, StatDomain}, error::stat_error::{StatError::{self}, StatResult},
@@ -9,11 +9,12 @@ use interfaces::{
 use model::{
     combatant::CombatantId, stat::modifier::{Modifier, ModifierId},
 };
+use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
 use crate::stat::default::{id::DefaultStatId, storage::{StatStorage, default::DefaultStatStorage}};
 
-type ModifierTracker<K> = HashMap<(CombatantId, ModifierId), SmallVec<[K; 4]>>;
+type ModifierTracker<K> = FxHashMap<(CombatantId, ModifierId), SmallVec<[K; 4]>>;
 
 pub struct DefaultStatDomain<K = DefaultStatId, S = DefaultStatStorage> 
 where 
@@ -21,7 +22,7 @@ where
     K: Copy + Eq + Hash
 {
     tracker: ModifierTracker<K>,
-    combatants: HashMap<CombatantId, S>
+    combatants: FxHashMap<CombatantId, S>
 }
 
 impl<K,S> StatDomain for DefaultStatDomain<K,S> 
@@ -166,7 +167,7 @@ where
         I: IntoIterator<Item = (CombatantId, S)>,
     {
         Self {
-            tracker: HashMap::new(),
+            tracker: FxHashMap::default(),
             combatants: combatants.into_iter().collect(),
         }
     }

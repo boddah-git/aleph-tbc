@@ -1,11 +1,6 @@
-use crate::{
-    enums::modifier_type::ModifierType,
-    stat::{
-        Stat,
-        modifier::{Modifier, ModifierId},
-        operation::Operation,
-    },
-};
+use crate::stat::{
+        Stat, modifier::{Modifier, ModifierId, ModifierType}, operation::Operation,
+    };
 
 impl Stat {
     fn delta_modifier(&mut self, modifier_type: &ModifierType, op: Operation) {

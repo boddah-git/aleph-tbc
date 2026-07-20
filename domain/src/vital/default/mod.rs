@@ -1,14 +1,13 @@
 pub mod vital;
 
-use std::collections::HashMap;
-
 use interfaces::{domain::vital::VitalDomain, error::vital_error::{VitalError, VitalResult}};
 use model::{combatant::CombatantId, vitals::VitalValue};
+use rustc_hash::FxHashMap;
 
 use crate::vital::default::vital::DefaultVital;
 
 pub struct DefaultVitalDomain {
-    combatants: HashMap<CombatantId, DefaultVital>
+    combatants: FxHashMap<CombatantId, DefaultVital>
 }
 
 impl VitalDomain for DefaultVitalDomain {

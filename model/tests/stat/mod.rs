@@ -1,4 +1,4 @@
-use model::{enums::modifier_type::ModifierType, stat::modifier::Modifier};
+use model::stat::modifier::{Modifier, ModifierType};
 
 pub(crate) fn buff_mod(value: f64) -> Modifier {
     Modifier::builder(ModifierType::Additive(value)).build()

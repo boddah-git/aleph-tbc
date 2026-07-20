@@ -1,4 +1,4 @@
-use model::{enums::modifier_type::ModifierType, stat::{Stat, modifier::Modifier}};
+use model::{stat::{Stat, modifier::{Modifier, ModifierType}}};
 
 use crate::stat::buff_mod;
 

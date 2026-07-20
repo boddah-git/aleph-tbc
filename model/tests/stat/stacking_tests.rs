@@ -1,6 +1,4 @@
-use model::{enums::modifier_type::ModifierType, stat::{Stat, modifier::Modifier}};
-
-
+use model::{stat::{Stat, modifier::{Modifier, ModifierType}}};
 
 #[test]
 fn add_stacks_increases_effect() {

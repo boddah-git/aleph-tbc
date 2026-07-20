@@ -1,10 +1,17 @@
 use crate::{
-    effect::EffectId, enums::modifier_type::ModifierType, stat::operation::Operation,
+    effect::EffectId, stat::operation::Operation,
 };
 use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
 
 pub type ModifierId = EffectId;
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum ModifierType {
+    Additive(f64),
+    Multiplicative(f64),
+    Nullify,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, Getters, CopyGetters, Copy)]
 #[get_copy = "pub"]

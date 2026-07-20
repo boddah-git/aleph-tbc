@@ -1,8 +1,6 @@
 use domain::stat::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage};
 use model::{
-    combatant::{Combatant, CombatantId}, enums::
-        modifier_type::ModifierType
-    , stat::{modifier::{Modifier, ModifierId}},
+    combatant::{Combatant, CombatantId}, stat::modifier::{Modifier, ModifierId, ModifierType},
 };
 
 
