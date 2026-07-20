@@ -9,7 +9,7 @@ use model::{combatant::CombatantId, stat::modifier::ModifierId};
 pub enum StatError {
     CombatantNotFound(CombatantId),
     ModifierNotFound(ModifierId),
-    MaxStacksReached { current: usize },
+    MaxStacksReached(usize),
     ModifierAlreadyPresent(ModifierId),
     NoStatsForModifier()
 }
@@ -18,7 +18,7 @@ impl Display for StatError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             StatError::ModifierNotFound(id) => write!(f, "Modifier with ID {} not found", id),
-            StatError::MaxStacksReached { current} => {
+            StatError::MaxStacksReached(current) => {
                 write!(f, "Maximum stacks reached: {}", current)
             }
             StatError::ModifierAlreadyPresent(id) => {

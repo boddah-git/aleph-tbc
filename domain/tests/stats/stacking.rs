@@ -122,9 +122,7 @@ fn exceeding_max_stacks_returns_error() {
     // Assert
     assert!(matches!(
         result,
-        Err(StatError::MaxStacksReached {
-            current: 3
-        })
+        Err(StatError::MaxStacksReached(3))
     ));
 
     assert_stats!(&domain,
