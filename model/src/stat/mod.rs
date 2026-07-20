@@ -1,7 +1,6 @@
-use crate::stat::modifier::{Modifier, ModifierId};
 use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
-use std::{cell::Cell, collections::HashMap};
+use std::cell::Cell;
 
 pub mod getters;
 pub mod modifier;
@@ -25,8 +24,6 @@ pub struct Stat {
     pub(crate) max_value: Option<f64>,
     pub(crate) cached_value: Cell<f64>,
     pub(crate) dirty: Cell<bool>,
-    #[get = "pub"]
-    pub(crate) modifiers: HashMap<ModifierId, Modifier>,
 }
 
 impl Stat {
@@ -38,7 +35,6 @@ impl Stat {
             nullified_count: 0,
             cached_value: Cell::new(base),
             dirty: Cell::new(false),
-            modifiers: HashMap::new(),
             min_value: Some(0.0),
             max_value: None,
         }

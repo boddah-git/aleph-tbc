@@ -1,4 +1,4 @@
-use model::{stat::{Stat, modifier::{Modifier, ModifierType}}};
+use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
 
 #[test]
 fn add_stacks_increases_effect() {
@@ -11,8 +11,8 @@ fn add_stacks_increases_effect() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let stackable = Modifier::builder(ModifierType::Additive(BONUS_PER_STACK))
-        .stacks(INITIAL_STACKS)
+    let stackable = ModifierDefinition::builder(ModifierType::Additive(BONUS_PER_STACK))
+        .stacks()
         .build();
     s.insert_modifier(1, stackable);
     assert_eq!(s.value(), BASE + BONUS_PER_STACK * INITIAL_STACKS as f64);
@@ -35,8 +35,8 @@ fn remove_stacks_decreases_effect() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let stackable = Modifier::builder(ModifierType::Additive(BONUS_PER_STACK))
-        .stacks(INITIAL_STACKS)
+    let stackable = ModifierDefinition::builder(ModifierType::Additive(BONUS_PER_STACK))
+        .stacks()
         .build();
     s.insert_modifier(1, stackable);
     assert_eq!(s.value(), BASE + BONUS_PER_STACK * INITIAL_STACKS as f64);
@@ -59,8 +59,8 @@ fn stacks_respect_max_stack_limit() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let capped = Modifier::builder(ModifierType::Additive(BONUS_PER_STACK))
-        .stacks(INITIAL_STACKS)
+    let capped = ModifierDefinition::builder(ModifierType::Additive(BONUS_PER_STACK))
+        .stacks()
         .max_stacks(MAX_STACKS)
         .build();
     s.insert_modifier(1, capped);

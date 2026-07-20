@@ -132,7 +132,14 @@ fn removing_stacks_from_one_modifier_preserves_other_modifier() {
         combatant,
         MOD_A,
         &[ATTACK],
-        additive_stacks(10.0, 3)
+        additive(10.0)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        2
     );
 
     add!(

@@ -1,5 +1,6 @@
 pub mod id;
 pub mod storage;
+pub mod entry;
 
 use std::hash::Hash;
 
@@ -7,14 +8,17 @@ use interfaces::{
     domain::stat::{RemovalResult, StatDomain}, error::stat_error::{StatError::{self}, StatResult},
 };
 use model::{
-    combatant::CombatantId, stat::modifier::{Modifier, ModifierId},
+    combatant::CombatantId, stat::{modifier::{self, ModifierDefinition, ModifierId}, operation::Operation},
 };
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
 
-use crate::stat::default::{id::DefaultStatId, storage::{StatStorage, default::DefaultStatStorage}};
+use crate::stat::default::{entry::ModifierEntry, id::DefaultStatId, storage::{StatStorage, default::DefaultStatStorage}};
 
-type ModifierTracker<K> = FxHashMap<(CombatantId, ModifierId), SmallVec<[K; 4]>>;
+type ModifierTracker<K> = FxHashMap<
+    CombatantId,
+    FxHashMap<ModifierId, ModifierEntry<K>>
+>;
 
 pub struct DefaultStatDomain<K = DefaultStatId, S = DefaultStatStorage> 
 where 
@@ -35,12 +39,12 @@ where
     fn add_modifier(
         &mut self,
         combatant: CombatantId,
-        id: ModifierId,
+        modifier: ModifierId,
         stat_types: &[K],
-        modifier: Modifier,
+        definition: ModifierDefinition,
     ) -> StatResult<()> {
-        if self.tracker.contains_key(&(combatant, id)) {
-            return Err(StatError::ModifierAlreadyPresent(id));
+        if self.contains_modifier(combatant, modifier) {
+            return Err(StatError::ModifierAlreadyPresent(modifier));
         }
 
         if stat_types.is_empty() {
@@ -48,16 +52,20 @@ where
         }
 
         let mut set = SmallVec::new();
+        let storage = self.get_storage_mut(combatant)?;
 
         for &stat_type in stat_types {
-            assert!(!set.contains(&stat_type));
-            let stat = self.get_mut(combatant)?.get_stat_mut(stat_type);
+            storage.get_stat_mut(stat_type)
+                .apply_operation(
+                    definition.modifier(),
+                    Operation::Add(1),
+                );
 
-            stat.insert_modifier(id, modifier);
             set.push(stat_type);
         }
 
-        self.tracker.insert((combatant, id), set);
+        self.tracker.entry(combatant).or_default()
+            .insert(modifier, ModifierEntry::new(definition, 1, set));
 
         Ok(())
     }
@@ -67,16 +75,32 @@ where
         combatant: CombatantId,
         modifier: ModifierId,
     ) -> StatResult<RemovalResult> {
-        let pair = (combatant, modifier);
-        
-        if let Some(set) = self.tracker.remove(&pair) {
-            for stat_type in set {
-                self.get_mut(combatant)?.get_stat_mut(stat_type).remove_modifier(&modifier);
-            }
-            Ok(RemovalResult::Removed)
-        } else {
-            Err(StatError::ModifierNotFound(modifier))
+        let entry = self
+            .tracker
+            .get_mut(&combatant)
+            .and_then(|mods| mods.remove(&modifier))
+            .ok_or(StatError::ModifierNotFound(modifier))?;
+
+        let storage = self.get_storage_mut(combatant)?;
+
+        for &stat in &entry.affected_stats {
+            storage
+                .get_stat_mut(stat)
+                .apply_operation(
+                    entry.definition.modifier(),
+                    Operation::Remove(entry.stacks),
+                );
         }
+
+        if self
+            .tracker
+            .get(&combatant)
+            .is_some_and(|mods| mods.is_empty())
+        {
+            self.tracker.remove(&combatant);
+        }
+
+        Ok(RemovalResult::Removed)
     }
     
     fn add_stacks(
@@ -85,67 +109,105 @@ where
         id: ModifierId,
         stacks: usize,
     ) -> StatResult<usize> {
-        let pair = (combatant, id);
-        
-        let stat_types = self.tracker.get(&pair)
-            .ok_or(StatError::ModifierNotFound(id))?
-            .clone();
-    
-        let stats = self.get_mut(combatant)?;
-        let mut new_stacks = None;
+        let (modifier, affected, diff, new_stacks) = {
+            let entry = self.get_modifier_entry_mut(combatant, id)?;
 
-        for stat_type in stat_types {
-            let stat = stats.get_stat_mut(stat_type);
-            let m = stat.get_modifier(id).expect("Tracker and StatModifiers do not match");
-            if Some(m.stacks()) == m.max_stacks() {
-                return Err(StatError::MaxStacksReached { current: m.stacks() });
+            if let Some(max) = entry.definition.max_stacks() {
+                if entry.stacks == max {
+                    return Err(StatError::MaxStacksReached {
+                        current: entry.stacks,
+                    });
+                }
             }
 
-            let local_stacks = stat.add_stacks(&id, stacks).expect("Tracker and StatModifiers do not match");
+            let old = entry.stacks;
 
-            match new_stacks {
-                Some(expected) => assert_eq!(expected, local_stacks),
-                None => new_stacks = Some(local_stacks),
+            let new = match entry.definition.max_stacks() {
+                Some(max) => max.min(old.saturating_add(stacks)),
+                None => old.saturating_add(stacks),
             };
+
+            let diff = new - old;
+
+            entry.stacks = new;
+
+            (
+                entry.definition.modifier(),
+                entry.affected_stats.clone(),
+                diff,
+                new,
+            )
+        };
+
+        if diff == 0 {
+            return Ok(new_stacks);
         }
 
-        Ok(new_stacks.expect("Tracker and StatModifiers do not match"))
-        
+        let storage = self.get_storage_mut(combatant)?;
+
+        for stat in affected {
+            storage
+                .get_stat_mut(stat)
+                .apply_operation(
+                    modifier,
+                    Operation::Add(diff),
+                );
+        }
+
+        Ok(new_stacks)
     }
     
     fn remove_stacks(
         &mut self,
         combatant: CombatantId,
         id: ModifierId,
-        stacks: usize
+        stacks: usize,
     ) -> StatResult<RemovalResult> {
-        let pair = (combatant, id);
+        let (modifier, affected, diff, new_stacks) = {
+            let entry = self.get_modifier_entry_mut(combatant, id)?;
 
-        let stat_types = self.tracker.get(&pair)
-            .ok_or(StatError::ModifierNotFound(id))?
-            .clone();
-    
-        let stats = self.get_mut(combatant)?;
+            let old = entry.stacks;
+            let new = old.saturating_sub(stacks);
+            let diff = old - new;
 
-        let mut new_stacks = None;
+            entry.stacks = new;
 
-        for stat_type in stat_types {
-            let local_stacks = stats.get_stat_mut(stat_type).remove_stacks(&id, stacks).expect("Tracker and StatModifiers do not match");
+            (
+                entry.definition.modifier(),
+                entry.affected_stats.clone(),
+                diff,
+                new,
+            )
+        };
 
-            match new_stacks {
-                Some(expected) => assert_eq!(expected, local_stacks),
-                None => new_stacks = Some(local_stacks)
-            };
+        let storage = self.get_storage_mut(combatant)?;
+
+        for stat in affected {
+            storage
+                .get_stat_mut(stat)
+                .apply_operation(modifier, Operation::Remove(diff));
         }
 
-        if new_stacks.is_some_and(|x| x == 0) {
-            self.tracker.remove(&pair);
+        if new_stacks == 0 {
+            let remove_combatant = {
+                let mods = self
+                    .tracker
+                    .get_mut(&combatant)
+                    .expect("combatant tracker missing");
+
+                mods.remove(&id);
+
+                mods.is_empty()
+            };
+
+            if remove_combatant {
+                self.tracker.remove(&combatant);
+            }
+
             Ok(RemovalResult::Removed)
         } else {
-            Ok(RemovalResult::StillPresent(new_stacks.expect("Tracker and StatModifiers do not match")))
+            Ok(RemovalResult::StillPresent(new_stacks))
         }
-
-        
     }
     
     fn get_stat(
@@ -153,7 +215,7 @@ where
         combatant: CombatantId,
         stat: Self::StatId
     ) -> StatResult<f64> {
-        Ok(self.get(combatant)?.get_value(stat))
+        Ok(self.get_storage(combatant)?.get_value(stat))
     }
 }
 
@@ -172,13 +234,26 @@ where
         }
     }
 
-    fn get(&self, combatant: CombatantId) -> StatResult<&S> {
+    fn contains_modifier(&self, combatant: CombatantId, modifier: ModifierId) -> bool {
+        self.tracker
+            .get(&combatant)
+            .is_some_and(|mods| mods.contains_key(&modifier))
+    }
+
+    fn get_modifier_entry_mut(&mut self, combatant: CombatantId, modifier: ModifierId) -> StatResult<&mut ModifierEntry<K>> {
+        self.tracker
+            .get_mut(&combatant)
+            .and_then(|mods| mods.get_mut(&modifier))
+            .ok_or(StatError::ModifierNotFound(modifier))
+    }
+
+    fn get_storage(&self, combatant: CombatantId) -> StatResult<&S> {
         self.combatants
             .get(&combatant)
             .ok_or_else(|| StatError::CombatantNotFound(combatant))
     }
 
-    fn get_mut(&mut self, combatant: CombatantId) -> StatResult<&mut S> {
+    fn get_storage_mut(&mut self, combatant: CombatantId) -> StatResult<&mut S> {
         self.combatants
             .get_mut(&combatant)
             .ok_or_else(|| StatError::CombatantNotFound(combatant))

@@ -1,4 +1,4 @@
-use crate::stat::{Stat, modifier::{Modifier, ModifierId}};
+use crate::stat::Stat;
 
 impl Stat {
     pub fn is_nullified(&self) -> bool {
@@ -10,10 +10,6 @@ impl Stat {
             self.min_value.unwrap_or(f64::NEG_INFINITY),
             self.max_value.unwrap_or(f64::INFINITY),
         )
-    }
-
-    pub fn get_modifier(&self, id: ModifierId) -> Option<&Modifier> {
-        self.modifiers.get(&id)
     }
 
     pub fn value(&self) -> f64 {

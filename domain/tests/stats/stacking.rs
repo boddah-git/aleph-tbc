@@ -97,7 +97,14 @@ fn exceeding_max_stacks_returns_error() {
         combatant,
         MOD_A,
         &[ATTACK],
-        additive_max(10.0, 2, 3)
+        additive_max(10.0, 3)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        1
     );
 
     // Act
@@ -137,7 +144,14 @@ fn remove_partial_stacks_returns_still_present() {
         combatant,
         MOD_A,
         &[ATTACK],
-        additive_stacks(10.0, 4)
+        additive(10.0)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        3
     );
 
     // Act
@@ -170,7 +184,14 @@ fn remove_partial_stacks_updates_every_targeted_stat() {
         combatant,
         MOD_A,
         &[ATTACK, DEFENSE],
-        additive_stacks(10.0, 5)
+        additive(10.0)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        4
     );
 
     // Act
@@ -199,7 +220,14 @@ fn removing_last_stack_returns_removed() {
         combatant,
         MOD_A,
         &[ATTACK],
-        additive_stacks(10.0, 2)
+        additive(10.0)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        1
     );
 
     // Act
@@ -232,7 +260,14 @@ fn removing_more_stacks_than_present_removes_modifier() {
         combatant,
         MOD_A,
         &[ATTACK],
-        additive_stacks(10.0, 2)
+        additive(10.0)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        1
     );
 
     // Act
@@ -290,7 +325,14 @@ fn modifier_identifier_can_be_reused_after_last_stack_is_removed() {
         combatant,
         MOD_A,
         &[ATTACK],
-        additive_stacks(10.0, 2)
+        additive(10.0)
+    );
+
+    add_stacks!(
+        domain,
+        combatant,
+        MOD_A,
+        1
     );
 
     remove_stacks!(

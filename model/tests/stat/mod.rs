@@ -1,15 +1,15 @@
-use model::stat::modifier::{Modifier, ModifierType};
+use model::stat::modifier::{ModifierDefinition, ModifierType};
 
-pub(crate) fn buff_mod(value: f64) -> Modifier {
-    Modifier::builder(ModifierType::Additive(value)).build()
+pub(crate) fn buff_mod(value: f64) -> ModifierDefinition {
+    ModifierDefinition::builder(ModifierType::Additive(value)).build()
 }
 
-pub(crate) fn mul_mod(value: f64) -> Modifier {
-    Modifier::builder(ModifierType::Multiplicative(value)).build()
+pub(crate) fn mul_mod(value: f64) -> ModifierDefinition {
+    ModifierDefinition::builder(ModifierType::Multiplicative(value)).build()
 }
 
-pub(crate) fn nullify_mod() -> Modifier {
-    Modifier::builder(ModifierType::Nullify).build()
+pub(crate) fn nullify_mod() -> ModifierDefinition {
+    ModifierDefinition::builder(ModifierType::Nullify).build()
 }
 
 mod addition_tests;

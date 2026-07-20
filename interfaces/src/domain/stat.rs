@@ -1,7 +1,7 @@
 use std::hash::Hash;
 
 use model::{
-    combatant::CombatantId, stat::modifier::{Modifier, ModifierId},
+    combatant::CombatantId, stat::modifier::{ModifierDefinition, ModifierId},
 };
 
 use crate::error::stat_error::StatResult;
@@ -42,7 +42,7 @@ pub trait StatDomain {
         combatant: CombatantId,
         identifier: ModifierId,
         stat_types: &[Self::StatId],
-        modifier: Modifier,
+        modifier: ModifierDefinition,
     ) -> StatResult<()>;
 
     /// Adds stacks to an existing modifier.

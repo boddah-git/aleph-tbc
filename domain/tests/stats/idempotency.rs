@@ -198,7 +198,14 @@ fn removing_last_stack_allows_identifier_to_be_reused_multiple_times() {
             combatant,
             MOD_A,
             &[ATTACK],
-            additive_stacks(10.0, 2)
+            additive(10.0)
+        );
+
+        add_stacks!(
+            domain,
+            combatant,
+            MOD_A,
+            1
         );
 
         remove_stacks!(

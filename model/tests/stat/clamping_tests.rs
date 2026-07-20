@@ -1,4 +1,4 @@
-use model::{stat::{Stat, modifier::{Modifier, ModifierType}}};
+use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
 use crate::stat::buff_mod;
 
 #[test]
@@ -13,7 +13,7 @@ fn value_never_goes_below_min() {
     // 2. Action
     s.insert_modifier(
         1,
-        Modifier::builder(ModifierType::Additive(PENALTY)).build(),
+        ModifierDefinition::builder(ModifierType::Additive(PENALTY)).build(),
     );
 
     // 3. Postconditions

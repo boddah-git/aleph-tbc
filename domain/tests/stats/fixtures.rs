@@ -1,6 +1,6 @@
 use domain::stat::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage};
 use model::{
-    combatant::{Combatant, CombatantId}, stat::modifier::{Modifier, ModifierId, ModifierType},
+    combatant::{Combatant, CombatantId}, stat::modifier::{ModifierDefinition, ModifierId, ModifierType},
 };
 
 
@@ -42,39 +42,26 @@ pub fn combatant_with_id(id: CombatantId) -> Combatant {
     )
 }
 
-pub fn additive(value: f64) -> Modifier {
-    Modifier::builder(
+pub fn additive(value: f64) -> ModifierDefinition {
+    ModifierDefinition::builder(
         ModifierType::Additive(value),
     )
-    .build()
-}
-
-pub fn additive_stacks(
-    value: f64,
-    stacks: usize,
-) -> Modifier {
-    Modifier::builder(
-        ModifierType::Additive(value),
-    )
-    .stacks(stacks)
     .build()
 }
 
 pub fn additive_max(
     value: f64,
-    stacks: usize,
     max: usize,
-) -> Modifier {
-    Modifier::builder(
+) -> ModifierDefinition {
+    ModifierDefinition::builder(
         ModifierType::Additive(value),
     )
-    .stacks(stacks)
     .max_stacks(max)
     .build()
 }
 
-pub fn multiplicative(value: f64) -> Modifier {
-    Modifier::builder(
+pub fn multiplicative(value: f64) -> ModifierDefinition {
+    ModifierDefinition::builder(
         ModifierType::Multiplicative(value),
     )
     .build()

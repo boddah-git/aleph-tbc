@@ -1,4 +1,4 @@
-use model::{stat::{Stat, modifier::{Modifier, ModifierType}}};
+use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
 use crate::stat::nullify_mod;
 
 
@@ -42,8 +42,8 @@ fn double_nullify_requires_double_removal() {
 
     // 1. Preconditions
     let mut s = Stat::new(BASE);
-    let stackable_nullify = Modifier::builder(ModifierType::Nullify)
-        .stacks(INITIAL_STACKS)
+    let stackable_nullify = ModifierDefinition::builder(ModifierType::Nullify)
+        .stacks()
         .build();
     s.insert_modifier(1, stackable_nullify);
     assert!(s.is_nullified());
