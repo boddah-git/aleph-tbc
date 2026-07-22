@@ -11,7 +11,7 @@ pub trait VitalDomain {
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside 
+    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
@@ -22,7 +22,7 @@ pub trait VitalDomain {
     /// # Errors
     ///
     /// - [`VitalError::VitalNotFound`] if the internal vital ID is invalid for the combatant.
-    /// - [`VitalError::ExceededMaxCapacity`] if the provided `value` exceeds the combatant's 
+    /// - [`VitalError::ExceededMaxCapacity`] if the provided `value` exceeds the combatant's
     ///   configured maximum limit for this specific vital capacity stat type.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
@@ -31,12 +31,12 @@ pub trait VitalDomain {
 
     /// Consumes a specified amount from the managed vital.
     ///
-    /// Deducts the value from the current balance using safe mathematical bounds wrapping 
+    /// Deducts the value from the current balance using safe mathematical bounds wrapping
     /// or reduction checking down to `0.0`.
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside 
+    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
@@ -48,7 +48,7 @@ pub trait VitalDomain {
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside 
+    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
@@ -58,7 +58,7 @@ pub trait VitalDomain {
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside 
+    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound

@@ -1,8 +1,10 @@
-use domain::stat::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage};
-use model::{
-    combatant::{Combatant, CombatantId}, stat::modifier::{ModifierDefinition, ModifierId, ModifierType},
+use domain::stat::default::{
+    DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage,
 };
-
+use model::{
+    combatant::{Combatant, CombatantId},
+    stat::modifier::{ModifierDefinition, ModifierId, ModifierType},
+};
 
 pub const COMBATANT_ID: CombatantId = 1;
 
@@ -19,54 +21,40 @@ pub fn domain() -> DefaultStatDomain<DefaultStatId, DefaultStatStorage> {
     DefaultStatDomain::new([
         (
             1,
-            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0)
+            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
         (
             2,
-            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0)
-        )
+            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
+        ),
     ])
 }
 
 pub fn combatant() -> Combatant {
-    Combatant::new(
-        COMBATANT_ID,
-        
-    )
+    Combatant::new(COMBATANT_ID)
 }
 
 pub fn combatant_with_id(id: CombatantId) -> Combatant {
-    Combatant::new(
-        id,
-        
-    )
+    Combatant::new(id)
 }
 
 pub fn additive(value: f64) -> ModifierDefinition {
-    ModifierDefinition::builder(
-        ModifierType::Additive(value),
-    )
-    .build()
+    ModifierDefinition::builder(ModifierType::Additive(value)).build()
 }
 
-pub fn additive_max(
-    value: f64,
-    max: usize,
-) -> ModifierDefinition {
-    ModifierDefinition::builder(
-        ModifierType::Additive(value),
-    )
-    .max_stacks(max)
-    .build()
+pub fn additive_max(value: f64, max: usize) -> ModifierDefinition {
+    ModifierDefinition::builder(ModifierType::Additive(value))
+        .max_stacks(max)
+        .build()
 }
 
 pub fn multiplicative(value: f64) -> ModifierDefinition {
-    ModifierDefinition::builder(
-        ModifierType::Multiplicative(value),
-    )
-    .build()
+    ModifierDefinition::builder(ModifierType::Multiplicative(value)).build()
 }
 
-pub fn setup() -> (DefaultStatDomain<DefaultStatId, DefaultStatStorage>, Combatant) {
+pub fn setup() -> (
+    DefaultStatDomain<DefaultStatId, DefaultStatStorage>,
+    Combatant,
+) {
     (domain(), combatant())
 }

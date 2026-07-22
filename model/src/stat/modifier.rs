@@ -1,6 +1,4 @@
-use crate::
-    effect::EffectId
-;
+use crate::effect::EffectId;
 use getset::{CopyGetters, Getters};
 use serde::{Deserialize, Serialize};
 

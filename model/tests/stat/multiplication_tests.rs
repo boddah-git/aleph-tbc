@@ -2,8 +2,6 @@ use model::stat::Stat;
 
 use crate::stat::{buff_mod, mul_mod};
 
-
-
 #[test]
 fn multiplicative_modifier_scales_value() {
     const BASE: f64 = 100.0;

@@ -1,4 +1,7 @@
-use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
+use model::stat::{
+    Stat,
+    modifier::{ModifierDefinition, ModifierType},
+};
 
 use crate::stat::buff_mod;
 
@@ -62,7 +65,10 @@ fn negative_additive_modifier_reduces_value() {
     let mut s = Stat::new(BASE);
 
     // 2. Action
-    s.insert_modifier(1, ModifierDefinition::builder(ModifierType::Additive(PENALTY)).build());
+    s.insert_modifier(
+        1,
+        ModifierDefinition::builder(ModifierType::Additive(PENALTY)).build(),
+    );
 
     // 3. Postconditions
     assert_eq!(s.value(), EXPECTED);

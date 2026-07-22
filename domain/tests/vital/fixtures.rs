@@ -1,7 +1,5 @@
 use domain::vital::default::{DefaultVitalDomain, vital::DefaultVital};
-use model::
-    combatant::{Combatant, CombatantId}
-;
+use model::combatant::{Combatant, CombatantId};
 
 pub const MAX_HP: u32 = 100;
 pub const COMBATANT_ID: CombatantId = 1;
@@ -15,7 +13,5 @@ pub fn setup() -> (DefaultVitalDomain, Combatant) {
 }
 
 pub fn combatant() -> Combatant {
-    Combatant::new(
-        COMBATANT_ID,
-    )
+    Combatant::new(COMBATANT_ID)
 }

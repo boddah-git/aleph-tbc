@@ -1,6 +1,4 @@
-use crate::stat::{
-        Stat, modifier::ModifierType, operation::Operation,
-    };
+use crate::stat::{Stat, modifier::ModifierType, operation::Operation};
 
 impl Stat {
     pub fn apply_operation(&mut self, modifier_type: ModifierType, op: Operation) {

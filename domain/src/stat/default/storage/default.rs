@@ -1,4 +1,7 @@
-use model::{stat::{Stat, ToStat}, vitals::{MAX_VITALS, VitalValue}};
+use model::{
+    stat::{Stat, ToStat},
+    vitals::{MAX_VITALS, VitalValue},
+};
 use smallvec::SmallVec;
 
 use crate::stat::default::{id::DefaultStatId, storage::StatStorage};
@@ -11,18 +14,28 @@ pub struct DefaultStatStorage {
     proficiency: DamageTypeArray, // Damage Dealt Multiplier
     vs: DamageTypeArray,          // Damage Received Divider
     crit_rate: Stat,
-    crit_mult: Stat
+    crit_mult: Stat,
 }
 
 impl DefaultStatStorage {
-    pub fn new(vitals: &[VitalValue], proficiency: &[f64], vs: &[f64], crit_rate: f64, crit_mult: f64) -> Self {
-        assert_eq!(proficiency.len(), vs.len(), "Proficiency and VS must have equal length");
+    pub fn new(
+        vitals: &[VitalValue],
+        proficiency: &[f64],
+        vs: &[f64],
+        crit_rate: f64,
+        crit_mult: f64,
+    ) -> Self {
+        assert_eq!(
+            proficiency.len(),
+            vs.len(),
+            "Proficiency and VS must have equal length"
+        );
         DefaultStatStorage {
             vital_capacities: vitals.iter().map(|x| x.to_stat()).collect(),
             proficiency: proficiency.iter().map(|x| x.to_stat()).collect(),
             vs: vs.iter().map(|x| x.to_stat()).collect(),
             crit_rate: crit_rate.to_stat(),
-            crit_mult: crit_mult.to_stat()
+            crit_mult: crit_mult.to_stat(),
         }
     }
 }
@@ -35,7 +48,8 @@ impl StatStorage<DefaultStatId> for DefaultStatStorage {
             DefaultStatId::Vs(damage_type) => &self.vs[damage_type as usize],
             DefaultStatId::CritRate => &self.crit_rate,
             DefaultStatId::CritMultiplier => &self.crit_mult,
-        }.value()
+        }
+        .value()
     }
 
     fn get_stat_mut(&mut self, key: DefaultStatId) -> &mut Stat {

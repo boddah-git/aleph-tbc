@@ -1,6 +1,4 @@
-use interfaces::
-    domain::vital::VitalDomain
-;
+use interfaces::domain::vital::VitalDomain;
 
 use crate::vital::fixtures::*;
 

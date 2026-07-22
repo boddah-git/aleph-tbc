@@ -1,8 +1,8 @@
-use domain::stat::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage};
+use domain::stat::default::{
+    DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage,
+};
 use interfaces::domain::stat::StatDomain;
-use model::
-    combatant::CombatantId
-;
+use model::combatant::CombatantId;
 
 pub fn assert_stat(
     domain: &DefaultStatDomain<DefaultStatId, DefaultStatStorage>,

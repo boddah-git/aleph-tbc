@@ -10,12 +10,8 @@ pub enum DamageError {
 impl fmt::Display for DamageError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            DamageError::DeadCasterError => {
-                write!(f, "Error: Caster must be alive")
-            }
-            DamageError::DeadTargetError => {
-                write!(f, "Error: Target must be alive")
-            }
+            DamageError::DeadCasterError => write!(f, "Error: Caster must be alive"),
+            DamageError::DeadTargetError => write!(f, "Error: Target must be alive"),
             DamageError::ReviveAliveCombatantError => {
                 write!(f, "Error: Cannot revive an already alive combatant")
             }

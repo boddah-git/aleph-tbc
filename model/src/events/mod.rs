@@ -1,5 +1,11 @@
 use crate::{
-    combatant::CombatantId, define_events, effect::EffectId, events::builder::EventListBuilder, spell::SpellId, turn::Turn, vitals::{VitalId, VitalValue},
+    combatant::CombatantId,
+    define_events,
+    effect::EffectId,
+    events::builder::EventListBuilder,
+    spell::SpellId,
+    turn::Turn,
+    vitals::{VitalId, VitalValue},
 };
 
 use strum::EnumDiscriminants;

@@ -6,5 +6,5 @@ pub enum DefaultStatId {
     Proficiency(DamageTypeId),
     Vs(DamageTypeId),
     CritRate,
-    CritMultiplier
+    CritMultiplier,
 }

@@ -1,6 +1,5 @@
 use model::stat::Stat;
 
-
 #[test]
 fn new_stat_has_correct_base() {
     const BASE: f64 = 100.0;

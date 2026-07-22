@@ -1,4 +1,7 @@
-use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
+use model::stat::{
+    Stat,
+    modifier::{ModifierDefinition, ModifierType},
+};
 
 #[test]
 fn add_stacks_increases_effect() {

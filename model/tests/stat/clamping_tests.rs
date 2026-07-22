@@ -1,5 +1,8 @@
-use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
 use crate::stat::buff_mod;
+use model::stat::{
+    Stat,
+    modifier::{ModifierDefinition, ModifierType},
+};
 
 #[test]
 fn value_never_goes_below_min() {

@@ -1,11 +1,6 @@
-use interfaces::
-    domain::vital::VitalDomain
-;
+use interfaces::domain::vital::VitalDomain;
 
-use crate::vital::{
-    assertions::*,
-    fixtures::*,
-};
+use crate::vital::{assertions::*, fixtures::*};
 
 #[test]
 fn consumes_partial_amount() {

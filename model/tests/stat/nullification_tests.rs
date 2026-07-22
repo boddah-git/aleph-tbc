@@ -1,6 +1,8 @@
-use model::{stat::{Stat, modifier::{ModifierDefinition, ModifierType}}};
 use crate::stat::nullify_mod;
-
+use model::stat::{
+    Stat,
+    modifier::{ModifierDefinition, ModifierType},
+};
 
 #[test]
 fn nullify_sets_value_to_zero() {

@@ -3,9 +3,7 @@ use std::{
     fmt::{Display, Formatter},
 };
 
-use model::
-    effect::{EffectId, instance::EffectInstanceId}
-;
+use model::effect::{EffectId, instance::EffectInstanceId};
 
 #[derive(Debug)]
 pub enum EffectError {
@@ -18,7 +16,7 @@ impl Display for EffectError {
         match self {
             EffectError::EffectNotFound(id) => write!(f, "Effect with ID {} not found", id),
             EffectError::InstanceNotFound(id) => {
-                write!(f, "Effect Instance with ID {} not found", id)
+                return write!(f, "Effect Instance with ID {} not found", id);
             }
         }
     }

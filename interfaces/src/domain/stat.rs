@@ -1,7 +1,8 @@
 use std::hash::Hash;
 
 use model::{
-    combatant::CombatantId, stat::modifier::{ModifierDefinition, ModifierId},
+    combatant::CombatantId,
+    stat::modifier::{ModifierDefinition, ModifierId},
 };
 
 use crate::error::stat_error::StatResult;
@@ -15,11 +16,7 @@ pub enum RemovalResult {
 pub trait StatDomain {
     type StatId: Copy + Eq + Hash;
 
-    fn get_stat(
-        &self,
-        combatant: CombatantId,
-        stat: Self::StatId
-    ) -> StatResult<f64>;
+    fn get_stat(&self, combatant: CombatantId, stat: Self::StatId) -> StatResult<f64>;
 
     /// Applies a modifier to one or more stats of the given combatant.
     ///

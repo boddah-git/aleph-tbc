@@ -1,10 +1,7 @@
 use interfaces::domain::vital::VitalDomain;
 use interfaces::error::vital_error::VitalError;
 
-use crate::vital::{
-    assertions::*,
-    fixtures::*,
-};
+use crate::vital::{assertions::*, fixtures::*};
 
 #[test]
 fn sets_lower_value() {
