@@ -10,3 +10,4 @@ interfaces = { path = "../interfaces" }
 rand = { workspace = true }
 smallvec = { workspace = true }
 rustc-hash = { workspace = true }
+getset = { workspace = true }

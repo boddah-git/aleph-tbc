@@ -1,24 +1,55 @@
+use std::hash::Hash;
+
 use model::{
-    combatant::{Combatant, CombatantId},
-    effect::{EffectId, instance::EffectInstanceId},
+    combatant::CombatantId,
+    effect::{Caster, EffectId},
+    events::EventType,
 };
 
 use crate::error::effect_error::EffectResult;
 
-pub trait EffectRegistry {
+pub trait EffectDomain {
+    type EffectInstance: Eq + Hash;
+
     fn add_effect(
+        &mut self,
+        target: CombatantId,
+        caster: Option<Caster>,
+        effect: EffectId,
+    ) -> EffectResult<()>;
+
+    fn remove_effect(
+        &mut self,
+        target: CombatantId,
+        id: EffectId,
+        caster: Option<Caster>,
+    ) -> EffectResult<()>;
+
+    fn add_stacks(
+        &mut self,
+        target: CombatantId,
+        caster: Option<Caster>,
+        effect: EffectId,
+        stacks: usize,
+    ) -> EffectResult<usize>;
+    fn remove_stacks(
+        &mut self,
+        target: CombatantId,
+        caster: Option<Caster>,
+        effect: EffectId,
+        stacks: usize,
+    ) -> EffectResult<usize>;
+
+    fn tick(&mut self, target: Option<CombatantId>) -> EffectResult<()>;
+
+    fn get_instance(
         &self,
-        target: &mut Combatant,
-        caster: Option<CombatantId>,
-        effect: &EffectId,
-    ) -> EffectResult<EffectInstanceId>;
+        target: CombatantId,
+        effect: EffectId,
+        caster: Option<Caster>,
+    ) -> EffectResult<&Self::EffectInstance>;
 
-    fn remove_effect(&self, combatant: &mut Combatant, id: &EffectId) -> EffectResult<()>;
-
-    fn remove_instance(&self, combatant: &mut Combatant, id: &EffectInstanceId)
-    -> EffectResult<()>;
-
-    fn has_effect(&self, combatant: &Combatant, id: &EffectId) -> EffectResult<bool>;
-
-    fn get_effect_stacks(&self, combatant: &Combatant, id: &EffectId) -> EffectResult<u8>;
+    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstance>;
+    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::EffectInstance>;
+    fn listeners(&self, event: EventType) -> impl Iterator<Item = &Self::EffectInstance>;
 }
