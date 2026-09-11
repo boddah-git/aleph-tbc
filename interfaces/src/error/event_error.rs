@@ -5,6 +5,7 @@ use std::fmt::Display;
 pub enum EventError {
     EventRecordingAlreadyStarted,
     EventRecordingNotStarted,
+    EventLimitExceeded,
 }
 
 impl Display for EventError {
@@ -14,6 +15,7 @@ impl Display for EventError {
                 return write!(f, "Event recording has already started");
             }
             EventError::EventRecordingNotStarted => write!(f, "Event recording has not started"),
+            EventError::EventLimitExceeded => write!(f, "Event limit exceeded"),
         }
     }
 }
