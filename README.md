@@ -26,7 +26,7 @@ An ***event*** is something that happens in the battle, it is up to the programm
 An ***effect*** is an action or set of instructions triggered by an **event**.
 > **Example**: An enemy deals damage, the effect `Counter` is triggered by `OnDamageRecieved`, the effect deals damage to the enemy
 
-In order to avoid infinite loops, events can only be triggered once per combatant per spell.
+For each event chain, a given event type may be processed at most once per Combatant.
 
 Let's use a step-by-step example:
 
