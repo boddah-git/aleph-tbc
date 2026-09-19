@@ -1,0 +1,13 @@
+[package]
+name = "stat"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+core.path = "../core"
+vital.path = "../vital"
+effect.path = "../effect"
+
+rustc-hash.workspace = true
+getset.workspace = true
+smallvec.workspace = true

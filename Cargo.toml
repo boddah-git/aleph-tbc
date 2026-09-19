@@ -1,10 +1,6 @@
 [workspace]
 members = [
-    "interfaces",
-    "model",
-    "domain", 
-    "infrastructure", 
-    "bindings",
+    "bindings", "effect", "vital", "stat", "event", "core",
 ]
 
 [workspace.dependencies]

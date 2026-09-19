@@ -1,0 +1,9 @@
+[package]
+name = "vital"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+core = { path = "../core" }
+
+rustc-hash.workspace = true
