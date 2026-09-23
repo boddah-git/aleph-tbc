@@ -1,4 +1,4 @@
-use core::ids::{CombatantId, EffectId};
+use core::ids::EffectId;
 use std::hash::Hash;
 
 use event::model::EventType;
@@ -19,13 +19,6 @@ pub enum RecastPolicy {
 pub enum EffectIdentity {
     Global,
     PerCaster,
-}
-
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
-pub enum Caster {
-    Combatant(CombatantId),
-    Item,
-    Terrain,
 }
 
 #[derive(Debug, Getters, CopyGetters, Clone, PartialEq, Eq)]

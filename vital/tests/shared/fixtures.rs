@@ -1,12 +1,16 @@
 use core::ids::CombatantId;
+use slotmap::KeyData;
 
 use vital::domain::default::{DefaultVitalDomain, vital::DefaultVital};
 
 pub const MAX_HP: u32 = 100;
-pub const COMBATANT_ID: CombatantId = 1;
+
+fn combatant_id() -> CombatantId {
+    KeyData::from_ffi(1).into()
+}
 
 pub fn domain() -> DefaultVitalDomain {
-    DefaultVitalDomain::new([(COMBATANT_ID, DefaultVital::new(MAX_HP))])
+    DefaultVitalDomain::new([(combatant_id(), DefaultVital::new(MAX_HP))])
 }
 
 pub fn setup() -> (DefaultVitalDomain, CombatantId) {
@@ -14,5 +18,5 @@ pub fn setup() -> (DefaultVitalDomain, CombatantId) {
 }
 
 pub fn combatant() -> CombatantId {
-    COMBATANT_ID
+    combatant_id()
 }

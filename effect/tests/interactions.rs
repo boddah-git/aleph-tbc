@@ -12,11 +12,11 @@ fn effects_on_returns_all_effects_for_a_target_only() {
     let registry = registry([effect_a, effect_b, effect_c]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
-    domain.add_effect(TARGET, None, EFFECT_B).unwrap();
-    domain.add_effect(OTHER_TARGET, None, EFFECT_C).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_B).unwrap();
+    domain.add_effect(other_target(), None, EFFECT_C).unwrap();
 
-    let ids: Vec<_> = domain.effects_on(TARGET).map(|i| i.effect()).collect();
+    let ids: Vec<_> = domain.effects_on(target()).map(|i| i.effect()).collect();
 
     assert_eq!(ids.len(), 2);
     assert!(ids.contains(&EFFECT_A));
@@ -28,7 +28,7 @@ fn effects_on_an_untracked_target_yields_an_empty_iterator() {
     let registry = registry([]);
     let domain = domain(&registry);
 
-    assert_eq!(domain.effects_on(TARGET).count(), 0);
+    assert_eq!(domain.effects_on(target()).count(), 0);
 }
 
 #[test]
@@ -38,13 +38,20 @@ fn effects_from_returns_only_effects_cast_by_that_caster() {
     let registry = registry([effect_a, effect_b]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, Some(CASTER_1), EFFECT_A).unwrap();
-    domain.add_effect(TARGET, Some(CASTER_2), EFFECT_A).unwrap();
     domain
-        .add_effect(OTHER_TARGET, Some(CASTER_1), EFFECT_B)
+        .add_effect(target(), Some(caster_1()), EFFECT_A)
+        .unwrap();
+    domain
+        .add_effect(target(), Some(caster_2()), EFFECT_A)
+        .unwrap();
+    domain
+        .add_effect(other_target(), Some(caster_1()), EFFECT_B)
         .unwrap();
 
-    let ids: Vec<_> = domain.effects_from(CASTER_1).map(|i| i.effect()).collect();
+    let ids: Vec<_> = domain
+        .effects_from(caster_1())
+        .map(|i| i.effect())
+        .collect();
 
     assert_eq!(ids.len(), 2);
     assert!(ids.contains(&EFFECT_A));
@@ -57,9 +64,11 @@ fn effects_from_an_unrelated_caster_yields_an_empty_iterator() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, Some(CASTER_1), EFFECT_A).unwrap();
+    domain
+        .add_effect(target(), Some(caster_1()), EFFECT_A)
+        .unwrap();
 
-    assert_eq!(domain.effects_from(CASTER_2).count(), 0);
+    assert_eq!(domain.effects_from(caster_2()).count(), 0);
 }
 
 #[test]
@@ -73,8 +82,8 @@ fn listeners_returns_only_effects_registered_for_that_event() {
     let registry = registry([effect_a, effect_b]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
-    domain.add_effect(TARGET, None, EFFECT_B).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_B).unwrap();
 
     let ids: Vec<_> = domain
         .listeners(EventType::OnTurnStart)
@@ -94,7 +103,7 @@ fn an_effect_can_listen_to_multiple_events() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
 
     assert_eq!(domain.listeners(EventType::OnTurnStart).count(), 1);
     assert_eq!(domain.listeners(EventType::OnTurnEnd).count(), 1);
@@ -114,7 +123,7 @@ fn effect_with_no_events_never_shows_up_in_any_listeners_query() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
 
     assert_eq!(domain.listeners(EventType::OnTurnStart).count(), 0);
     assert_eq!(domain.listeners(EventType::OnDeath).count(), 0);
@@ -126,11 +135,13 @@ fn global_effect_added_with_a_caster_is_still_visible_via_effects_on() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, Some(CASTER_1), EFFECT_A).unwrap();
+    domain
+        .add_effect(target(), Some(caster_1()), EFFECT_A)
+        .unwrap();
 
     // Intended: identity is Global, so this should behave exactly like adding
     // with `None` — visible via effects_on regardless of the caster passed in.
-    assert_eq!(domain.effects_on(TARGET).count(), 1);
+    assert_eq!(domain.effects_on(target()).count(), 1);
 }
 
 #[test]
@@ -139,9 +150,11 @@ fn global_effect_instance_reports_no_caster_regardless_of_how_it_was_added() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, Some(CASTER_1), EFFECT_A).unwrap();
+    domain
+        .add_effect(target(), Some(caster_1()), EFFECT_A)
+        .unwrap();
 
-    let instance = domain.get_instance(TARGET, EFFECT_A, None).unwrap();
+    let instance = domain.get_instance(target(), EFFECT_A, None).unwrap();
 
     // Intended: a Global effect's identity doesn't depend on caster, so its
     // own caster() should be normalized to None, matching its storage key.

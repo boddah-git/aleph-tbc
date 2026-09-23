@@ -21,7 +21,7 @@ impl Display for EffectError {
                     "Effect could not be added since it it's identity is defined by it's caster, but a caster wasn't defined"
                 )
             }
-            EffectError::CombatantNotFound(id) => write!(f, "Combatant with ID {} not found", id),
+            EffectError::CombatantNotFound(id) => write!(f, "Combatant with ID {:?} not found", id),
         }
     }
 }

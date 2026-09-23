@@ -6,6 +6,7 @@ use core::ids::CombatantId;
 use std::hash::Hash;
 
 use rustc_hash::FxHashMap;
+use slotmap::SecondaryMap;
 use smallvec::SmallVec;
 
 use crate::{
@@ -22,7 +23,11 @@ use crate::{
     },
 };
 
-type ModifierTracker<K> = FxHashMap<CombatantId, FxHashMap<ModifierId, ModifierEntry<K>>>;
+// Inner map keyed by ModifierId typically has very few entries per
+// combatant, so FxHashMap there is fine. The expensive one — keyed by
+// CombatantId — is now a slotmap SecondaryMap: direct-indexed, O(1), no
+// hashing, and safe against stale/reused ids.
+type ModifierTracker<K> = SecondaryMap<CombatantId, FxHashMap<ModifierId, ModifierEntry<K>>>;
 
 pub struct DefaultStatDomain<K = DefaultStatId, S = DefaultStatStorage>
 where
@@ -30,7 +35,7 @@ where
     K: Copy + Eq + Hash,
 {
     tracker: ModifierTracker<K>,
-    combatants: FxHashMap<CombatantId, S>,
+    combatants: SecondaryMap<CombatantId, S>,
 }
 
 impl<K, S> StatDomain for DefaultStatDomain<K, S>
@@ -64,9 +69,7 @@ where
         let storage = self.get_storage_mut(combatant)?;
         Self::apply_to_stats(storage, kind, &affected_stats, Operation::Add(1));
 
-        self.tracker
-            .entry(combatant)
-            .or_default()
+        self.tracker_entry(combatant)
             .insert(modifier, ModifierEntry::new(definition, 1, affected_stats));
 
         Ok(())
@@ -79,7 +82,7 @@ where
     ) -> StatResult<RemovalResult> {
         let entry = self
             .tracker
-            .get_mut(&combatant)
+            .get_mut(combatant)
             .and_then(|mods| mods.remove(&modifier))
             .ok_or(StatError::ModifierNotFound(modifier))?;
 
@@ -187,9 +190,13 @@ where
     where
         I: IntoIterator<Item = (CombatantId, S)>,
     {
+        let mut store = SecondaryMap::new();
+        for (id, s) in combatants {
+            store.insert(id, s);
+        }
         Self {
-            tracker: FxHashMap::default(),
-            combatants: combatants.into_iter().collect(),
+            tracker: SecondaryMap::new(),
+            combatants: store,
         }
     }
 
@@ -201,8 +208,20 @@ where
 
     fn contains_modifier(&self, combatant: CombatantId, modifier: ModifierId) -> bool {
         self.tracker
-            .get(&combatant)
+            .get(combatant)
             .is_some_and(|mods| mods.contains_key(&modifier))
+    }
+
+    fn tracker_entry(
+        &mut self,
+        combatant: CombatantId,
+    ) -> &mut FxHashMap<ModifierId, ModifierEntry<K>> {
+        if !self.tracker.contains_key(combatant) {
+            self.tracker.insert(combatant, FxHashMap::default());
+        }
+        self.tracker
+            .get_mut(combatant)
+            .expect("just inserted above")
     }
 
     fn get_modifier_entry_mut(
@@ -211,7 +230,7 @@ where
         modifier: ModifierId,
     ) -> StatResult<&mut ModifierEntry<K>> {
         self.tracker
-            .get_mut(&combatant)
+            .get_mut(combatant)
             .and_then(|mods| mods.get_mut(&modifier))
             .ok_or(StatError::ModifierNotFound(modifier))
     }
@@ -219,35 +238,35 @@ where
     fn prune_if_empty(&mut self, combatant: CombatantId) {
         if self
             .tracker
-            .get(&combatant)
+            .get(combatant)
             .is_some_and(|mods| mods.is_empty())
         {
-            self.tracker.remove(&combatant);
+            self.tracker.remove(combatant);
         }
     }
 
     fn remove_tracked_modifier(&mut self, combatant: CombatantId, modifier: ModifierId) {
         let mods = self
             .tracker
-            .get_mut(&combatant)
+            .get_mut(combatant)
             .expect("combatant tracker missing");
 
         mods.remove(&modifier);
 
         if mods.is_empty() {
-            self.tracker.remove(&combatant);
+            self.tracker.remove(combatant);
         }
     }
 
     fn get_storage(&self, combatant: CombatantId) -> StatResult<&S> {
         self.combatants
-            .get(&combatant)
+            .get(combatant)
             .ok_or_else(|| StatError::CombatantNotFound(combatant))
     }
 
     fn get_storage_mut(&mut self, combatant: CombatantId) -> StatResult<&mut S> {
         self.combatants
-            .get_mut(&combatant)
+            .get_mut(combatant)
             .ok_or_else(|| StatError::CombatantNotFound(combatant))
     }
 }

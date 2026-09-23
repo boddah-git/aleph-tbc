@@ -1,9 +1,7 @@
-use core::ids::{CombatantId, EffectId};
+use core::ids::{Caster, CombatantId, EffectId};
 use std::hash::Hash;
 
 use getset::{CopyGetters, Getters, MutGetters};
-
-use crate::model::Caster;
 
 #[derive(Getters, CopyGetters, MutGetters, PartialEq, Eq)]
 pub struct DefaultEffectInstance {

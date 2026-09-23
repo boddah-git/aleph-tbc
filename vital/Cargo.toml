@@ -7,3 +7,4 @@ edition = "2024"
 core = { path = "../core" }
 
 rustc-hash.workspace = true
+slotmap.workspace = true

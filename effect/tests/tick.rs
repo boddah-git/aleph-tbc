@@ -11,11 +11,11 @@ fn tick_advances_duration_by_one() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
 
-    domain.tick(Some(TARGET)).unwrap();
+    domain.tick(Some(target())).unwrap();
 
-    assert_duration(&domain, TARGET, EFFECT_A, None, 1);
+    assert_duration(&domain, target(), EFFECT_A, None, 1);
 }
 
 #[test]
@@ -25,13 +25,13 @@ fn tick_advances_every_effect_on_a_target_together() {
     let registry = registry([effect_a, effect_b]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
-    domain.add_effect(TARGET, None, EFFECT_B).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_B).unwrap();
 
-    domain.tick(Some(TARGET)).unwrap();
+    domain.tick(Some(target())).unwrap();
 
-    assert_duration(&domain, TARGET, EFFECT_A, None, 1);
-    assert_duration(&domain, TARGET, EFFECT_B, None, 1);
+    assert_duration(&domain, target(), EFFECT_A, None, 1);
+    assert_duration(&domain, target(), EFFECT_B, None, 1);
 }
 
 #[test]
@@ -39,9 +39,9 @@ fn tick_on_an_untracked_combatant_errors() {
     let registry = registry([]);
     let mut domain = domain(&registry);
 
-    let result = domain.tick(Some(TARGET));
+    let result = domain.tick(Some(target()));
 
-    assert_combatant_not_found(result, TARGET);
+    assert_combatant_not_found(result, target());
 }
 
 #[test]
@@ -58,13 +58,13 @@ fn tick_none_advances_every_tracked_combatant() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
-    domain.add_effect(OTHER_TARGET, None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
+    domain.add_effect(other_target(), None, EFFECT_A).unwrap();
 
     domain.tick(None).unwrap();
 
-    assert_duration(&domain, TARGET, EFFECT_A, None, 1);
-    assert_duration(&domain, OTHER_TARGET, EFFECT_A, None, 1);
+    assert_duration(&domain, target(), EFFECT_A, None, 1);
+    assert_duration(&domain, other_target(), EFFECT_A, None, 1);
 }
 
 #[test]
@@ -73,11 +73,11 @@ fn repeated_ticks_accumulate_duration() {
     let registry = registry([effect]);
     let mut domain = domain(&registry);
 
-    domain.add_effect(TARGET, None, EFFECT_A).unwrap();
+    domain.add_effect(target(), None, EFFECT_A).unwrap();
 
     for _ in 0..5 {
-        domain.tick(Some(TARGET)).unwrap();
+        domain.tick(Some(target())).unwrap();
     }
 
-    assert_duration(&domain, TARGET, EFFECT_A, None, 5);
+    assert_duration(&domain, target(), EFFECT_A, None, 5);
 }

@@ -1,22 +1,33 @@
 // --- Identifiers -------------------------------------------------------
 
-use core::ids::{CombatantId, EffectId};
+use core::ids::{Caster, CombatantId, EffectId};
 
 use effect::{
     domain::{effect::default::DefaultEffectDomain, registry::DefaultEffectRegistry},
-    model::{Caster, Effect, EffectIdentity, RecastPolicy},
+    model::{Effect, EffectIdentity, RecastPolicy},
 };
 use event::model::EventType;
+use slotmap::KeyData;
 
 pub const EFFECT_A: EffectId = 1;
 pub const EFFECT_B: EffectId = 2;
 pub const EFFECT_C: EffectId = 3;
 
-pub const TARGET: CombatantId = 100;
-pub const OTHER_TARGET: CombatantId = 200;
+pub fn target() -> CombatantId {
+    KeyData::from_ffi(100).into()
+}
 
-pub const CASTER_1: Caster = Caster::Combatant(1);
-pub const CASTER_2: Caster = Caster::Combatant(2);
+pub fn other_target() -> CombatantId {
+    KeyData::from_ffi(200).into()
+}
+
+pub fn caster_1() -> Caster {
+    Caster::Combatant(KeyData::from_ffi(1).into())
+}
+
+pub fn caster_2() -> Caster {
+    Caster::Combatant(KeyData::from_ffi(2).into())
+}
 
 // --- Domain --------------------------------------------------------------
 pub fn registry<I>(effects: I) -> DefaultEffectRegistry

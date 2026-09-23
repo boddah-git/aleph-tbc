@@ -1,8 +1,9 @@
-use core::ids::{CombatantId, EffectId};
+use core::ids::{Caster, CombatantId, EffectId};
 use std::{cmp, hash::Hash};
 
 use event::model::EventType;
 use rustc_hash::{FxHashMap, FxHashSet};
+use slotmap::SecondaryMap;
 
 use crate::{
     domain::effect::default::instance::DefaultEffectInstance,
@@ -11,19 +12,20 @@ use crate::{
         effect::{EffectDomain, EffectResult},
         registry::EffectRegistry,
     },
-    model::{Caster, Effect, EffectIdentity, RecastPolicy},
+    model::{Effect, EffectIdentity, RecastPolicy},
 };
 
 pub mod instance;
 
 pub struct DefaultEffectDomain<'a, R: EffectRegistry> {
-    instances: FxHashMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), DefaultEffectInstance>>,
+    instances:
+        SecondaryMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), DefaultEffectInstance>>,
 
     registry: &'a R,
 
     by_effect: FxHashMap<EffectId, FxHashSet<CombatantId>>,
 
-    by_target: FxHashMap<CombatantId, FxHashSet<(EffectId, Option<Caster>)>>,
+    by_target: SecondaryMap<CombatantId, FxHashSet<(EffectId, Option<Caster>)>>,
 
     by_caster: FxHashMap<Caster, FxHashSet<(CombatantId, EffectId)>>,
 
@@ -50,7 +52,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
         let key = self.canonical_key(effect, caster)?;
         let canonical_caster = key.1;
 
-        let effects = self.instances.entry(target).or_default();
+        let effects = Self::secondary_entry(&mut self.instances, target);
 
         match effects.get_mut(&key) {
             Some(instance) => {
@@ -59,7 +61,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             None => {
                 self.by_effect.entry(effect).or_default().insert(target);
 
-                self.by_target.entry(target).or_default().insert(key);
+                Self::secondary_entry(&mut self.by_target, target).insert(key);
 
                 if let Some(caster) = canonical_caster {
                     self.by_caster
@@ -104,7 +106,6 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             None => self
                 .instances
                 .keys()
-                .copied()
                 .collect::<Vec<_>>()
                 .into_iter()
                 .try_for_each(|combatant| self.tick_combatant(combatant)),
@@ -113,12 +114,12 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
 
     fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstance> {
         self.by_target
-            .get(&target)
+            .get(target)
             .into_iter()
             .flat_map(|keys| keys.iter())
             .filter_map(move |key| {
                 self.instances
-                    .get(&target)
+                    .get(target)
                     .and_then(|instances| instances.get(key))
             })
     }
@@ -130,7 +131,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             .flat_map(|keys| keys.iter())
             .filter_map(move |(target, effect)| {
                 self.instances
-                    .get(target)
+                    .get(*target)
                     .and_then(|instances| instances.get(&(*effect, Some(caster))))
             })
     }
@@ -142,7 +143,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             .flat_map(|keys| keys.iter())
             .filter_map(move |(target, effect, caster)| {
                 self.instances
-                    .get(target)
+                    .get(*target)
                     .and_then(|instances| instances.get(&(*effect, *caster)))
             })
     }
@@ -156,7 +157,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
         let key = self.canonical_key(effect, caster)?;
 
         self.instances
-            .get(&target)
+            .get(target)
             .ok_or(EffectError::CombatantNotFound(target))?
             .get(&key)
             .ok_or(EffectError::EffectNotFound(effect))
@@ -178,7 +179,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
 
         let instance = self
             .instances
-            .get_mut(&target)
+            .get_mut(target)
             .ok_or(EffectError::CombatantNotFound(target))?
             .get_mut(&key)
             .ok_or(EffectError::EffectNotFound(effect))?;
@@ -202,7 +203,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
     ) -> EffectResult<usize> {
         let map = self
             .instances
-            .get_mut(&target)
+            .get_mut(target)
             .ok_or(EffectError::CombatantNotFound(target))?;
 
         let instance = map
@@ -222,13 +223,27 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
 impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
     pub fn new(effects: &'a R) -> Self {
         Self {
-            instances: FxHashMap::default(),
+            instances: SecondaryMap::new(),
             registry: effects,
             by_effect: FxHashMap::default(),
-            by_target: FxHashMap::default(),
+            by_target: SecondaryMap::new(),
             by_caster: FxHashMap::default(),
             by_listeners: FxHashMap::default(),
         }
+    }
+
+    /// Gets the entry for `key`, inserting `V::default()` if absent — the
+    /// `SecondaryMap` equivalent of `HashMap::entry(..).or_default()`.
+    /// Takes an explicit `&mut SecondaryMap<..>` (rather than `&mut self`)
+    /// so callers can still borrow other fields of `self` afterwards.
+    fn secondary_entry<V: Default>(
+        map: &mut SecondaryMap<CombatantId, V>,
+        key: CombatantId,
+    ) -> &mut V {
+        if !map.contains_key(key) {
+            map.insert(key, V::default());
+        }
+        map.get_mut(key).expect("just inserted above")
     }
 
     fn remove_instance(
@@ -238,7 +253,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
     ) -> EffectResult<DefaultEffectInstance> {
         let effects = self
             .instances
-            .get_mut(&target)
+            .get_mut(target)
             .ok_or(EffectError::CombatantNotFound(target))?;
 
         let instance = effects
@@ -246,7 +261,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
             .ok_or(EffectError::EffectNotFound(key.0))?;
 
         if effects.is_empty() {
-            self.instances.remove(&target);
+            self.instances.remove(target);
         }
 
         Ok(instance)
@@ -274,6 +289,30 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         }
     }
 
+    /// Same as `remove_from_index_if`, but for the one index (`by_target`)
+    /// that's keyed directly by `CombatantId` and so lives in a
+    /// `SecondaryMap` instead of an `FxHashMap`.
+    fn remove_from_secondary_index_if<V>(
+        map: &mut SecondaryMap<CombatantId, FxHashSet<V>>,
+        key: CombatantId,
+        value: &V,
+        should_remove: impl FnOnce() -> bool,
+    ) where
+        V: Eq + Hash,
+    {
+        if !should_remove() {
+            return;
+        }
+
+        if let Some(set) = map.get_mut(key) {
+            set.remove(value);
+
+            if set.is_empty() {
+                map.remove(key);
+            }
+        }
+    }
+
     fn remove_indexes(&mut self, instance: &DefaultEffectInstance) {
         let target = instance.target();
         let effect = instance.effect();
@@ -282,19 +321,22 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         // Is there still an instance with this exact identity?
         let has_same_instance = self
             .instances
-            .get(&target)
+            .get(target)
             .is_some_and(|effects| effects.contains_key(&(effect, caster)));
 
         // Is there still any instance of this effect on the target?
         let has_same_effect = self
             .instances
-            .get(&target)
+            .get(target)
             .is_some_and(|effects| effects.keys().any(|(effect_id, _)| *effect_id == effect));
 
         // Remove from by_target only if this exact instance disappeared.
-        Self::remove_from_index_if(&mut self.by_target, &target, &(effect, caster), || {
-            !has_same_instance
-        });
+        Self::remove_from_secondary_index_if(
+            &mut self.by_target,
+            target,
+            &(effect, caster),
+            || !has_same_instance,
+        );
 
         // Remove from by_effect only if the target no longer has the effect.
         Self::remove_from_index_if(&mut self.by_effect, &effect, &target, || !has_same_effect);
@@ -322,7 +364,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
     fn tick_combatant(&mut self, combatant: CombatantId) -> EffectResult<()> {
         let instances = self
             .instances
-            .get_mut(&combatant)
+            .get_mut(combatant)
             .ok_or(EffectError::CombatantNotFound(combatant))?;
 
         for instance in instances.values_mut() {

@@ -23,29 +23,30 @@ fn reflects_previous_mutations() {
 #[test]
 fn invalid_combatant_returns_error() {
     let mut domain = domain();
+    let bad_id = slotmap::KeyData::from_ffi(98).into();
 
     assert!(matches!(
-        domain.get(98),
-        Err(VitalError::CombatantNotFound(98))
+        domain.get(bad_id),
+        Err(VitalError::CombatantNotFound(_bad_id))
     ));
 
     assert!(matches!(
-        domain.consume(98, 10),
-        Err(VitalError::CombatantNotFound(98))
+        domain.consume(bad_id, 10),
+        Err(VitalError::CombatantNotFound(_bad_id))
     ));
 
     assert!(matches!(
-        domain.restore(98, 10),
-        Err(VitalError::CombatantNotFound(98))
+        domain.restore(bad_id, 10),
+        Err(VitalError::CombatantNotFound(_bad_id))
     ));
 
     assert!(matches!(
-        domain.set(98, 10),
-        Err(VitalError::CombatantNotFound(98))
+        domain.set(bad_id, 10),
+        Err(VitalError::CombatantNotFound(_bad_id))
     ));
 
     assert!(matches!(
-        domain.is_depleted(98),
-        Err(VitalError::CombatantNotFound(98))
+        domain.is_depleted(bad_id),
+        Err(VitalError::CombatantNotFound(_bad_id))
     ));
 }

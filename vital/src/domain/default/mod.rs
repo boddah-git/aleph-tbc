@@ -2,7 +2,7 @@ pub mod vital;
 
 use core::ids::CombatantId;
 
-use rustc_hash::FxHashMap;
+use slotmap::SecondaryMap;
 
 use crate::{
     domain::default::vital::DefaultVital,
@@ -12,7 +12,7 @@ use crate::{
 };
 
 pub struct DefaultVitalDomain {
-    combatants: FxHashMap<CombatantId, DefaultVital>,
+    combatants: SecondaryMap<CombatantId, DefaultVital>,
 }
 
 impl VitalDomain for DefaultVitalDomain {
@@ -50,20 +50,22 @@ impl DefaultVitalDomain {
     where
         I: IntoIterator<Item = (CombatantId, DefaultVital)>,
     {
-        Self {
-            combatants: combatants.into_iter().collect(),
+        let mut store = SecondaryMap::new();
+        for (id, v) in combatants {
+            store.insert(id, v);
         }
+        Self { combatants: store }
     }
 
     fn get_vital(&self, combatant: CombatantId) -> VitalResult<&DefaultVital> {
         self.combatants
-            .get(&combatant)
+            .get(combatant)
             .ok_or_else(|| VitalError::CombatantNotFound(combatant))
     }
 
     fn get_vital_mut(&mut self, combatant: CombatantId) -> VitalResult<&mut DefaultVital> {
         self.combatants
-            .get_mut(&combatant)
+            .get_mut(combatant)
             .ok_or_else(|| VitalError::CombatantNotFound(combatant))
     }
 }

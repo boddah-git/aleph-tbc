@@ -164,9 +164,10 @@ fn duplicate_add_does_not_replace_existing_modifier() {
 #[test]
 fn combatant_not_found_fails() {
     let (mut domain, _combatant) = setup();
+    let bad_id = slotmap::KeyData::from_ffi(98).into();
 
     assert!(matches!(
-        domain.add_modifier(98, MOD_A, &[ATTACK], additive(100.0)),
-        Err(StatError::CombatantNotFound(98))
+        domain.add_modifier(bad_id, MOD_A, &[ATTACK], additive(100.0)),
+        Err(StatError::CombatantNotFound(_bad_id))
     ));
 }

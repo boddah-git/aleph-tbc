@@ -26,7 +26,7 @@ impl Display for StatError {
                 return write!(f, "Modifier {} is already present", id);
             }
             StatError::NoStatsForModifier() => write!(f, "There are no StatTypes for modification"),
-            StatError::CombatantNotFound(id) => write!(f, "Combatant with ID {} not found", id),
+            StatError::CombatantNotFound(id) => write!(f, "Combatant with ID {:?} not found", id),
         }
     }
 }

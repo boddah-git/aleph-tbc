@@ -1,11 +1,10 @@
 use core::ids::CombatantId;
 
+use slotmap::KeyData;
 use stat::{
     domain::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage},
     model::modifier::{ModifierDefinition, ModifierId, ModifierType},
 };
-
-pub const COMBATANT_ID: CombatantId = 1;
 
 pub const ATTACK: DefaultStatId = DefaultStatId::Proficiency(0);
 pub const DEFENSE: DefaultStatId = DefaultStatId::Vs(0);
@@ -16,21 +15,29 @@ pub const BASE_DEF: f64 = 50.0;
 pub const MOD_A: ModifierId = 1;
 pub const MOD_B: ModifierId = 2;
 
+fn combatant_id() -> CombatantId {
+    KeyData::from_ffi(1).into()
+}
+
+fn other_combatant_id() -> CombatantId {
+    KeyData::from_ffi(2).into()
+}
+
 pub fn domain() -> DefaultStatDomain<DefaultStatId, DefaultStatStorage> {
     DefaultStatDomain::new([
         (
-            1,
+            combatant_id(),
             DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
         (
-            2,
+            other_combatant_id(),
             DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
     ])
 }
 
 pub fn combatant() -> CombatantId {
-    COMBATANT_ID
+    combatant_id()
 }
 
 pub fn additive(value: f64) -> ModifierDefinition {

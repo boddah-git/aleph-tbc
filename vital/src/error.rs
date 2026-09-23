@@ -15,7 +15,7 @@ impl Display for VitalError {
         match self {
             VitalError::VitalNotFound(id) => write!(f, "Vital with ID {} not found", id),
             VitalError::ExceededMaxCapacity => write!(f, "Value exceeded the Vital's capacity"),
-            VitalError::CombatantNotFound(id) => write!(f, "Combatant with ID {} not found", id),
+            VitalError::CombatantNotFound(id) => write!(f, "Combatant with ID {:?} not found", id),
         }
     }
 }

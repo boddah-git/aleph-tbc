@@ -1,10 +1,9 @@
-use core::ids::{CombatantId, EffectId};
+use core::ids::{Caster, CombatantId, EffectId};
 
 use effect::{
     domain::{effect::default::DefaultEffectDomain, registry::DefaultEffectRegistry},
     error::effect::EffectError,
     interface::effect::EffectDomain,
-    model::Caster,
 };
 
 pub fn assert_exists(
@@ -67,7 +66,7 @@ pub fn assert_combatant_not_found<T: std::fmt::Debug>(
 ) {
     match result {
         Err(EffectError::CombatantNotFound(id)) => assert_eq!(id, expected),
-        other => panic!("expected Err(CombatantNotFound({expected})), got {other:?}"),
+        other => panic!("expected Err(CombatantNotFound({expected:?})), got {other:?}"),
     }
 }
 

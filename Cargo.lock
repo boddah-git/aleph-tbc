@@ -12,6 +12,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "arena"
+version = "0.1.0"
+dependencies = [
+ "effect",
+ "spell",
+]
+
+[[package]]
 name = "bindings"
 version = "0.1.0"
 dependencies = [
@@ -23,6 +31,7 @@ name = "core"
 version = "0.1.0"
 dependencies = [
  "getset",
+ "slotmap",
 ]
 
 [[package]]
@@ -68,6 +77,7 @@ dependencies = [
  "event",
  "getset",
  "rustc-hash",
+ "slotmap",
  "smallvec",
 ]
 
@@ -221,12 +231,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "slotmap"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bdd58c3c93c3d278ca835519292445cb4b0d4dc59ccfdf7ceadaab3f8aeb4038"
+dependencies = [
+ "version_check",
+]
+
+[[package]]
 name = "smallvec"
 version = "1.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ed6a63f02c8539c91a8685a86f4099661ba3da017932f6ebbea6de3f0fa7c90"
 dependencies = [
  "serde",
+]
+
+[[package]]
+name = "spell"
+version = "0.1.0"
+dependencies = [
+ "core",
 ]
 
 [[package]]
@@ -237,6 +263,7 @@ dependencies = [
  "effect",
  "getset",
  "rustc-hash",
+ "slotmap",
  "smallvec",
  "vital",
 ]
@@ -308,9 +335,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
 
 [[package]]
+name = "version_check"
+version = "0.9.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
 name = "vital"
 version = "0.1.0"
 dependencies = [
  "core",
  "rustc-hash",
+ "slotmap",
 ]

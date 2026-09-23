@@ -1,9 +1,9 @@
-use core::ids::{CombatantId, EffectId};
+use core::ids::{Caster, CombatantId, EffectId};
 use std::hash::Hash;
 
 use event::model::EventType;
 
-use crate::{error::effect::EffectError, model::Caster};
+use crate::error::effect::EffectError;
 
 pub type EffectResult<T> = Result<T, EffectError>;
 

@@ -8,8 +8,8 @@ fn same_modifier_id_can_be_used_by_different_combatants() {
     // Arrange
     let mut domain = domain();
 
-    let alice = 1;
-    let bob = 2;
+    let alice = slotmap::KeyData::from_ffi(1).into();
+    let bob = slotmap::KeyData::from_ffi(2).into();
 
     // Act
     add!(domain, alice, MOD_A, &[ATTACK], additive(10.0));
@@ -35,8 +35,8 @@ fn removing_modifier_from_one_combatant_does_not_affect_another() {
     // Arrange
     let mut domain = domain();
 
-    let alice = 1;
-    let bob = 2;
+    let alice = slotmap::KeyData::from_ffi(1).into();
+    let bob = slotmap::KeyData::from_ffi(2).into();
 
     add!(domain, alice, MOD_A, &[ATTACK], additive(10.0));
 
