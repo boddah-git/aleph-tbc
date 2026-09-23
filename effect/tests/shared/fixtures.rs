@@ -1,32 +1,37 @@
-// --- Identifiers -------------------------------------------------------
+#![allow(dead_code)]
 
-use core::ids::{Caster, CombatantId, EffectId};
+use core::{
+    ids::{Caster, CombatantId, EffectId},
+    testing::TestCombatants,
+};
 
 use effect::{
     domain::{effect::default::DefaultEffectDomain, registry::DefaultEffectRegistry},
     model::{Effect, EffectIdentity, RecastPolicy},
 };
 use event::model::EventType;
-use slotmap::KeyData;
 
 pub const EFFECT_A: EffectId = 1;
 pub const EFFECT_B: EffectId = 2;
 pub const EFFECT_C: EffectId = 3;
 
-pub fn target() -> CombatantId {
-    KeyData::from_ffi(100).into()
-}
+// --- Setup -----------------------------------------------------------------
 
-pub fn other_target() -> CombatantId {
-    KeyData::from_ffi(200).into()
-}
+/// Spawns two real target combatants and two real casters for tests to use.
+/// Returns `(target_1, target_2, caster_1, caster_2)`.
+///
+/// Domain construction is intentionally not folded in here:
+/// `DefaultEffectDomain<'a, R>` borrows its registry, and each test
+/// registers its own effect set, so there's no single `(domain, registry)`
+/// pair to hand back from one function without a self-referential struct.
+/// Build those yourself with `registry()`/`domain()` below.
+pub fn setup() -> (CombatantId, CombatantId, Caster, Caster) {
+    let mut combatants = TestCombatants::new();
+    let [target_1, target_2] = combatants.spawn_n();
+    let caster_1 = Caster::Combatant(combatants.spawn());
+    let caster_2 = Caster::Combatant(combatants.spawn());
 
-pub fn caster_1() -> Caster {
-    Caster::Combatant(KeyData::from_ffi(1).into())
-}
-
-pub fn caster_2() -> Caster {
-    Caster::Combatant(KeyData::from_ffi(2).into())
+    (target_1, target_2, caster_1, caster_2)
 }
 
 // --- Domain --------------------------------------------------------------

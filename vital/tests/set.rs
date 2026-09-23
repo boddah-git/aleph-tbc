@@ -1,5 +1,4 @@
 mod shared;
-use crate::shared::assertions::assert_vital;
 use crate::shared::fixtures::setup;
 
 use vital::error::VitalError;
@@ -11,7 +10,7 @@ fn sets_lower_value() {
 
     domain.set(combatant, 75).unwrap();
 
-    assert_vital(&domain, combatant, 75);
+    assert!(domain.get(combatant).unwrap().get() == 75);
 }
 
 #[test]
@@ -20,7 +19,7 @@ fn sets_zero() {
 
     domain.set(combatant, 0).unwrap();
 
-    assert_vital(&domain, combatant, 0);
+    assert!(domain.get(combatant).unwrap().get() == 0);
 }
 
 #[test]
@@ -29,7 +28,7 @@ fn sets_exact_capacity() {
 
     domain.set(combatant, 100).unwrap();
 
-    assert_vital(&domain, combatant, 100);
+    assert!(domain.get(combatant).unwrap().get() == 100);
 }
 
 #[test]
@@ -39,7 +38,7 @@ fn overwrites_previous_value() {
     domain.set(combatant, 20).unwrap();
     domain.set(combatant, 80).unwrap();
 
-    assert_vital(&domain, combatant, 80);
+    assert!(domain.get(combatant).unwrap().get() == 80);
 }
 
 #[test]
@@ -49,7 +48,7 @@ fn setting_same_value_is_idempotent() {
     domain.set(combatant, 100).unwrap();
     domain.set(combatant, 100).unwrap();
 
-    assert_vital(&domain, combatant, 100);
+    assert!(domain.get(combatant).unwrap().get() == 100);
 }
 
 #[test]

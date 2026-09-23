@@ -1,7 +1,6 @@
 mod shared;
 use vital::interface::VitalDomain;
 
-use crate::shared::assertions::assert_vital;
 use crate::shared::fixtures::setup;
 
 #[test]
@@ -10,8 +9,8 @@ fn consumes_partial_amount() {
 
     let remaining = domain.consume(combatant, 25).unwrap();
 
-    assert_eq!(remaining, 75);
-    assert_vital(&domain, combatant, 75);
+    assert!(remaining == 75);
+    assert!(domain.get(combatant).unwrap().get() == 75);
 }
 
 #[test]
@@ -20,8 +19,8 @@ fn consumes_entire_vital() {
 
     let remaining = domain.consume(combatant, 100).unwrap();
 
-    assert_eq!(remaining, 0);
-    assert_vital(&domain, combatant, 0);
+    assert!(remaining == 0);
+    assert!(domain.get(combatant).unwrap().get() == 0);
 }
 
 #[test]
@@ -30,8 +29,8 @@ fn consuming_more_than_available_saturates() {
 
     let remaining = domain.consume(combatant, 500).unwrap();
 
-    assert_eq!(remaining, 0);
-    assert_vital(&domain, combatant, 0);
+    assert!(remaining == 0);
+    assert!(domain.get(combatant).unwrap().get() == 0);
 }
 
 #[test]
@@ -40,8 +39,8 @@ fn consuming_zero_is_noop() {
 
     let remaining = domain.consume(combatant, 0).unwrap();
 
-    assert_eq!(remaining, 100);
-    assert_vital(&domain, combatant, 100);
+    assert!(remaining == 100);
+    assert!(domain.get(combatant).unwrap().get() == 100);
 }
 
 #[test]
@@ -51,6 +50,6 @@ fn repeated_consumes_accumulate() {
     domain.consume(combatant, 10).unwrap();
     let remaining = domain.consume(combatant, 15).unwrap();
 
-    assert_eq!(remaining, 75);
-    assert_vital(&domain, combatant, 75);
+    assert!(remaining == 75);
+    assert!(domain.get(combatant).unwrap().get() == 75);
 }

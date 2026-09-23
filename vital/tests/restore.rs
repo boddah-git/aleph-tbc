@@ -1,7 +1,6 @@
 mod shared;
 use vital::interface::VitalDomain;
 
-use crate::shared::assertions::assert_vital;
 use crate::shared::fixtures::setup;
 
 #[test]
@@ -12,8 +11,8 @@ fn restores_partial_amount() {
 
     let restored = domain.restore(combatant, 20).unwrap();
 
-    assert_eq!(restored, 70);
-    assert_vital(&domain, combatant, 70);
+    assert!(restored == 70);
+    assert!(domain.get(combatant).unwrap().get() == 70);
 }
 
 #[test]
@@ -24,8 +23,8 @@ fn restores_from_zero() {
 
     let restored = domain.restore(combatant, 30).unwrap();
 
-    assert_eq!(restored, 30);
-    assert_vital(&domain, combatant, 30);
+    assert!(restored == 30);
+    assert!(domain.get(combatant).unwrap().get() == 30);
 }
 
 #[test]
@@ -36,8 +35,8 @@ fn restoring_to_exact_capacity() {
 
     let restored = domain.restore(combatant, 20).unwrap();
 
-    assert_eq!(restored, 100);
-    assert_vital(&domain, combatant, 100);
+    assert!(restored == 100);
+    assert!(domain.get(combatant).unwrap().get() == 100);
 }
 
 #[test]
@@ -48,8 +47,8 @@ fn restoring_past_capacity_clamps() {
 
     let restored = domain.restore(combatant, 200).unwrap();
 
-    assert_eq!(100, restored);
-    assert_vital(&domain, combatant, 100);
+    assert!(restored == 100);
+    assert!(domain.get(combatant).unwrap().get() == 100);
 }
 
 #[test]
@@ -58,8 +57,8 @@ fn restoring_zero_is_noop() {
 
     let restored = domain.restore(combatant, 0).unwrap();
 
-    assert_eq!(restored, 100);
-    assert_vital(&domain, combatant, 100);
+    assert!(restored == 100);
+    assert!(domain.get(combatant).unwrap().get() == 100);
 }
 
 #[test]
@@ -71,6 +70,6 @@ fn repeated_restores_stop_at_capacity() {
     domain.restore(combatant, 10).unwrap();
     let restored = domain.restore(combatant, 50).unwrap();
 
-    assert_eq!(restored, 80);
-    assert_vital(&domain, combatant, 80);
+    assert!(restored == 80);
+    assert!(domain.get(combatant).unwrap().get() == 80);
 }

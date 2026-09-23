@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 getset.workspace = true
 slotmap.workspace = true
+
+[features]
+testing = []

@@ -1,6 +1,7 @@
-use core::ids::CombatantId;
+#![allow(dead_code)]
 
-use slotmap::KeyData;
+use core::{ids::CombatantId, testing::TestCombatants};
+
 use stat::{
     domain::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage},
     model::modifier::{ModifierDefinition, ModifierId, ModifierType},
@@ -15,29 +16,29 @@ pub const BASE_DEF: f64 = 50.0;
 pub const MOD_A: ModifierId = 1;
 pub const MOD_B: ModifierId = 2;
 
-fn combatant_id() -> CombatantId {
-    KeyData::from_ffi(1).into()
-}
+/// Spawns two real combatants and builds a domain with both registered,
+/// each with the same baseline stat storage. Returns `(domain, combatant,
+/// other_combatant)`.
+pub fn setup() -> (
+    DefaultStatDomain<DefaultStatId, DefaultStatStorage>,
+    CombatantId,
+    CombatantId,
+) {
+    let mut combatants = TestCombatants::new();
+    let [combatant, other_combatant] = combatants.spawn_n();
 
-fn other_combatant_id() -> CombatantId {
-    KeyData::from_ffi(2).into()
-}
-
-pub fn domain() -> DefaultStatDomain<DefaultStatId, DefaultStatStorage> {
-    DefaultStatDomain::new([
+    let domain = DefaultStatDomain::new([
         (
-            combatant_id(),
+            combatant,
             DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
         (
-            other_combatant_id(),
+            other_combatant,
             DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
-    ])
-}
+    ]);
 
-pub fn combatant() -> CombatantId {
-    combatant_id()
+    (domain, combatant, other_combatant)
 }
 
 pub fn additive(value: f64) -> ModifierDefinition {
@@ -52,13 +53,6 @@ pub fn additive_max(value: f64, max: usize) -> ModifierDefinition {
 
 pub fn multiplicative(value: f64) -> ModifierDefinition {
     ModifierDefinition::builder(ModifierType::Multiplicative(value)).build()
-}
-
-pub fn setup() -> (
-    DefaultStatDomain<DefaultStatId, DefaultStatStorage>,
-    CombatantId,
-) {
-    (domain(), combatant())
 }
 
 #[macro_export]
