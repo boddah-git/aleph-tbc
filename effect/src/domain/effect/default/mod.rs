@@ -1,12 +1,11 @@
 use core::ids::{Caster, CombatantId, EffectId};
-use std::{cmp, hash::Hash};
+use std::{any::TypeId, cmp, hash::Hash};
 
-use event::model::EventType;
 use rustc_hash::{FxHashMap, FxHashSet};
 use slotmap::SecondaryMap;
 
 use crate::{
-    domain::effect::default::instance::DefaultEffectInstance,
+    domain::effect::default::instance::EffectInstance,
     error::effect::EffectError,
     interface::{
         effect::{EffectDomain, EffectResult},
@@ -18,8 +17,7 @@ use crate::{
 pub mod instance;
 
 pub struct DefaultEffectDomain<'a, R: EffectRegistry> {
-    instances:
-        SecondaryMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), DefaultEffectInstance>>,
+    instances: SecondaryMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), EffectInstance>>,
 
     registry: &'a R,
 
@@ -29,11 +27,11 @@ pub struct DefaultEffectDomain<'a, R: EffectRegistry> {
 
     by_caster: FxHashMap<Caster, FxHashSet<(CombatantId, EffectId)>>,
 
-    by_listeners: FxHashMap<EventType, FxHashSet<(CombatantId, EffectId, Option<Caster>)>>,
+    by_listeners: FxHashMap<TypeId, FxHashSet<(CombatantId, EffectId, Option<Caster>)>>,
 }
 
 impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
-    type EffectInstance = DefaultEffectInstance;
+    type EffectInstanceType = EffectInstance;
     fn add_effect(
         &mut self,
         target: CombatantId,
@@ -78,10 +76,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
                     ));
                 }
 
-                effects.insert(
-                    key,
-                    DefaultEffectInstance::new(effect, target, canonical_caster),
-                );
+                effects.insert(key, EffectInstance::new(effect, target, canonical_caster));
             }
         }
 
@@ -112,7 +107,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
         }
     }
 
-    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstance> {
+    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstanceType> {
         self.by_target
             .get(target)
             .into_iter()
@@ -124,7 +119,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             })
     }
 
-    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::EffectInstance> {
+    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::EffectInstanceType> {
         self.by_caster
             .get(&caster)
             .into_iter()
@@ -136,7 +131,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             })
     }
 
-    fn listeners(&self, event: EventType) -> impl Iterator<Item = &Self::EffectInstance> {
+    fn listeners(&self, event: TypeId) -> impl Iterator<Item = &Self::EffectInstanceType> {
         self.by_listeners
             .get(&event)
             .into_iter()
@@ -153,7 +148,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
         target: CombatantId,
         effect: EffectId,
         caster: Option<Caster>,
-    ) -> EffectResult<&DefaultEffectInstance> {
+    ) -> EffectResult<&EffectInstance> {
         let key = self.canonical_key(effect, caster)?;
 
         self.instances
@@ -250,7 +245,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         &mut self,
         target: CombatantId,
         key: (EffectId, Option<Caster>),
-    ) -> EffectResult<DefaultEffectInstance> {
+    ) -> EffectResult<EffectInstance> {
         let effects = self
             .instances
             .get_mut(target)
@@ -313,7 +308,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         }
     }
 
-    fn remove_indexes(&mut self, instance: &DefaultEffectInstance) {
+    fn remove_indexes(&mut self, instance: &EffectInstance) {
         let target = instance.target();
         let effect = instance.effect();
         let caster = instance.caster();
@@ -390,7 +385,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         })
     }
 
-    fn recast_instance(instance: &mut DefaultEffectInstance, effect: &Effect) -> EffectResult<()> {
+    fn recast_instance(instance: &mut EffectInstance, effect: &Effect) -> EffectResult<()> {
         match effect.recast_policy() {
             RecastPolicy::RefreshDuration => {
                 instance.set_duration(0);

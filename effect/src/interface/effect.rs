@@ -1,14 +1,12 @@
 use core::ids::{Caster, CombatantId, EffectId};
-use std::hash::Hash;
-
-use event::model::EventType;
+use std::{any::TypeId, hash::Hash};
 
 use crate::error::effect::EffectError;
 
 pub type EffectResult<T> = Result<T, EffectError>;
 
 pub trait EffectDomain {
-    type EffectInstance: Eq + Hash;
+    type EffectInstanceType: Eq + Hash;
 
     fn add_effect(
         &mut self,
@@ -46,9 +44,9 @@ pub trait EffectDomain {
         target: CombatantId,
         effect: EffectId,
         caster: Option<Caster>,
-    ) -> EffectResult<&Self::EffectInstance>;
+    ) -> EffectResult<&Self::EffectInstanceType>;
 
-    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstance>;
-    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::EffectInstance>;
-    fn listeners(&self, event: EventType) -> impl Iterator<Item = &Self::EffectInstance>;
+    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstanceType>;
+    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::EffectInstanceType>;
+    fn listeners(&self, event: TypeId) -> impl Iterator<Item = &Self::EffectInstanceType>;
 }

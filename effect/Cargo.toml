@@ -5,7 +5,6 @@ edition = "2024"
 
 [dependencies]
 core = { path = "../core", features=["testing"] }
-event.path = "../event"
 
 getset.workspace = true
 smallvec.workspace = true

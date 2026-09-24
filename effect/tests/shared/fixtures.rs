@@ -4,12 +4,12 @@ use core::{
     ids::{Caster, CombatantId, EffectId},
     testing::TestCombatants,
 };
+use std::any::TypeId;
 
 use effect::{
     domain::{effect::default::DefaultEffectDomain, registry::DefaultEffectRegistry},
     model::{Effect, EffectIdentity, RecastPolicy},
 };
-use event::model::EventType;
 
 pub const EFFECT_A: EffectId = 1;
 pub const EFFECT_B: EffectId = 2;
@@ -57,7 +57,7 @@ pub fn domain(registry: &DefaultEffectRegistry) -> DefaultEffectDomain<'_, Defau
 pub fn global_effect(id: EffectId) -> Effect {
     Effect::new(
         id,
-        Vec::<EventType>::new(),
+        Vec::<TypeId>::new(),
         RecastPolicy::Ignore,
         EffectIdentity::Global,
         None,
@@ -68,7 +68,7 @@ pub fn global_effect(id: EffectId) -> Effect {
 pub fn per_caster_effect(id: EffectId) -> Effect {
     Effect::new(
         id,
-        Vec::<EventType>::new(),
+        Vec::<TypeId>::new(),
         RecastPolicy::Ignore,
         EffectIdentity::PerCaster,
         None,
@@ -79,7 +79,7 @@ pub fn per_caster_effect(id: EffectId) -> Effect {
 pub fn refresh_duration_effect(id: EffectId, identity: EffectIdentity) -> Effect {
     Effect::new(
         id,
-        Vec::<EventType>::new(),
+        Vec::<TypeId>::new(),
         RecastPolicy::RefreshDuration,
         identity,
         None,
@@ -94,7 +94,7 @@ pub fn stacking_effect(
 ) -> Effect {
     Effect::new(
         id,
-        Vec::<EventType>::new(),
+        Vec::<TypeId>::new(),
         RecastPolicy::AddStack,
         identity,
         max_stacks,
@@ -109,7 +109,7 @@ pub fn refresh_and_stack_effect(
 ) -> Effect {
     Effect::new(
         id,
-        Vec::<EventType>::new(),
+        Vec::<TypeId>::new(),
         RecastPolicy::RefreshAndStack,
         identity,
         max_stacks,
@@ -117,10 +117,6 @@ pub fn refresh_and_stack_effect(
 }
 
 /// `Ignore` recast policy with an explicit set of listened events.
-pub fn effect_with_events(
-    id: EffectId,
-    identity: EffectIdentity,
-    events: Vec<EventType>,
-) -> Effect {
+pub fn effect_with_events(id: EffectId, identity: EffectIdentity, events: Vec<TypeId>) -> Effect {
     Effect::new(id, events, RecastPolicy::Ignore, identity, None)
 }

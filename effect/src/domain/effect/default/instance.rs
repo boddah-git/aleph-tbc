@@ -4,7 +4,7 @@ use std::hash::Hash;
 use getset::{CopyGetters, Getters, MutGetters};
 
 #[derive(Getters, CopyGetters, MutGetters, PartialEq, Eq)]
-pub struct DefaultEffectInstance {
+pub struct EffectInstance {
     #[get_copy = "pub"]
     effect: EffectId,
     #[get_copy = "pub"]
@@ -19,7 +19,7 @@ pub struct DefaultEffectInstance {
     duration: usize,
 }
 
-impl DefaultEffectInstance {
+impl EffectInstance {
     pub fn new(effect: EffectId, target: CombatantId, caster: Option<Caster>) -> Self {
         Self {
             effect,
@@ -48,7 +48,7 @@ impl DefaultEffectInstance {
     }
 }
 
-impl Hash for DefaultEffectInstance {
+impl Hash for EffectInstance {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         self.effect.hash(state);
         self.target.hash(state);

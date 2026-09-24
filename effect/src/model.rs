@@ -1,7 +1,6 @@
 use core::ids::EffectId;
-use std::hash::Hash;
+use std::{any::TypeId, hash::Hash};
 
-use event::model::EventType;
 use getset::{CopyGetters, Getters};
 use smallvec::SmallVec;
 
@@ -26,7 +25,7 @@ pub struct Effect {
     #[get_copy = "pub"]
     effect_id: EffectId,
     #[get = "pub"]
-    events: SmallVec<[EventType; MAX_EVENTS]>,
+    events: SmallVec<[TypeId; MAX_EVENTS]>,
 
     #[get_copy = "pub"]
     recast_policy: RecastPolicy,
@@ -45,7 +44,7 @@ impl Effect {
         max_stacks: Option<usize>,
     ) -> Self
     where
-        I: IntoIterator<Item = EventType>,
+        I: IntoIterator<Item = TypeId>,
     {
         Self {
             effect_id,

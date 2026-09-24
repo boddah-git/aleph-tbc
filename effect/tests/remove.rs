@@ -1,11 +1,25 @@
 mod shared;
 
+use core::ids::{Caster, CombatantId, EffectId, Target};
+use std::any::TypeId;
+
 use effect::error::effect::EffectError;
 use effect::interface::effect::EffectDomain;
 use effect::model::EffectIdentity;
-use event::model::EventType;
 
 use crate::shared::fixtures::*;
+
+pub struct OnEffectAdded {
+    pub effect_id: EffectId,
+    pub source_id: Option<Caster>,
+    pub target_id: Target,
+}
+
+pub struct OnEffectRemoved {
+    pub effect_id: EffectId,
+    pub source_id: Option<Caster>,
+    pub target_id: CombatantId,
+}
 
 #[test]
 fn removing_an_existing_effect_makes_it_unreachable() {
@@ -104,7 +118,7 @@ fn removed_effect_no_longer_appears_in_listeners() {
     let effect = effect_with_events(
         EFFECT_A,
         EffectIdentity::Global,
-        vec![EventType::OnTurnStart],
+        vec![TypeId::of::<OnEffectAdded>()],
     );
     let registry = registry([effect]);
     let mut domain = domain(&registry);
@@ -112,7 +126,7 @@ fn removed_effect_no_longer_appears_in_listeners() {
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.remove_effect(target_1, EFFECT_A, None).unwrap();
 
-    assert_eq!(domain.listeners(EventType::OnTurnStart).count(), 0);
+    assert_eq!(domain.listeners(TypeId::of::<OnEffectAdded>()).count(), 0);
 }
 
 #[test]
