@@ -85,6 +85,7 @@ name = "event"
 version = "0.1.0"
 dependencies = [
  "core",
+ "getset",
  "rustc-hash",
  "strum",
  "vital",

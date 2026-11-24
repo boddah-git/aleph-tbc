@@ -9,3 +9,4 @@ vital.path = "../vital"
 
 strum.workspace = true
 rustc-hash.workspace = true
+getset.workspace = true
