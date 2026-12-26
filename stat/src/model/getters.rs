@@ -12,20 +12,15 @@ impl Stat {
         )
     }
 
+    /// The current value: `(base + sum) * product`, or zero if nullified,
+    /// clamped to the stat's bounds.
     pub fn value(&self) -> f64 {
-        if !self.dirty.get() {
-            return self.cached_value.get();
-        }
-
         let raw = if self.is_nullified() {
             0.0
         } else {
             (self.base + self.sum) * self.product
         };
 
-        self.cached_value.set(self.clamp(raw));
-        self.dirty.set(false);
-
-        self.cached_value.get()
+        self.clamp(raw)
     }
 }

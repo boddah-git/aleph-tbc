@@ -14,11 +14,9 @@ impl Stat {
             }
             ModifierType::Multiplicative(val) => self.product *= val.powf(f64::from(op)),
         }
-        self.dirty.set(true);
     }
 
     pub fn set_base(&mut self, value: f64) {
         self.base = value;
-        self.dirty.set(true);
     }
 }

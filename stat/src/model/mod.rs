@@ -1,5 +1,4 @@
 use getset::{CopyGetters, Getters};
-use std::cell::Cell;
 
 pub mod getters;
 pub mod modifier;
@@ -20,8 +19,6 @@ pub struct Stat {
     pub(crate) min_value: Option<f64>,
     #[get_copy = "pub"]
     pub(crate) max_value: Option<f64>,
-    pub(crate) cached_value: Cell<f64>,
-    pub(crate) dirty: Cell<bool>,
 }
 
 impl Stat {
@@ -31,8 +28,6 @@ impl Stat {
             sum: 0.0,
             product: 1.0,
             nullified_count: 0,
-            cached_value: Cell::new(base),
-            dirty: Cell::new(false),
             min_value: Some(0.0),
             max_value: None,
         }
@@ -43,7 +38,6 @@ impl Stat {
         let mut stat = Self::new(base);
         stat.min_value = min;
         stat.max_value = max;
-        stat.dirty.set(true);
         stat
     }
 }
