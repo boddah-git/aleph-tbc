@@ -1,4 +1,4 @@
-use core::ids::{Caster, CombatantId, EffectId, Target};
+use aleph_core::ids::{Caster, CombatantId, EffectId, Target};
 
 pub struct EffectAdded {
     pub effect_id: EffectId,

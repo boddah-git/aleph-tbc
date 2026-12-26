@@ -1,64 +1,45 @@
-use core::ids::CombatantId;
+use aleph_core::ids::CombatantId;
 
-use crate::{error::VitalError, model::VitalType};
+use crate::{error::VitalError, model::VitalValue};
 
 pub type VitalResult<T> = Result<T, VitalError>;
 
+/// One vital (health, mana, ...) for every combatant that has it.
+/// Use one domain per vital.
 pub trait VitalDomain {
-    /// Retrieves the current value of the managed vital from the given combatant.
+    /// Current value.
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
-    /// the bounds of the combatant's current vitals allocation size.
-    ///
-    /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn get(&self, combatant: CombatantId) -> VitalResult<VitalType>;
+    /// `CombatantNotFound` if the combatant doesn't have this vital.
+    fn get(&self, combatant: CombatantId) -> VitalResult<VitalValue>;
 
-    /// Sets the managed vital to an absolute value, verifying capacity restrictions.
+    /// Sets an absolute value.
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID is invalid for the combatant.
-    /// - [`VitalError::ExceededMaxCapacity`] if the provided `value` exceeds the combatant's
-    ///   configured maximum limit for this specific vital capacity stat type.
-    ///
-    /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    /// [`VitalError::ExceededMaxCapacity`]: crate::error::vital_error::VitalError::ExceededMaxCapacity
-    fn set(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<()>;
+    /// `CombatantNotFound`, `InvalidValue` if `value` is negative or not
+    /// finite, or `ExceededMaxCapacity` if it is above the maximum.
+    fn set(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<()>;
 
-    /// Consumes a specified amount from the managed vital.
-    ///
-    /// Deducts the value from the current balance using safe mathematical bounds wrapping
-    /// or reduction checking down to `0.0`.
+    /// Subtracts `value`, stopping at zero, and returns what is left.
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
-    /// the bounds of the combatant's current vitals allocation size.
-    ///
-    /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn consume(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType>;
+    /// `CombatantNotFound`, or `InvalidValue` if `value` is negative or not finite.
+    fn consume(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue>;
 
-    /// Restores a specified amount to the managed vital.
-    ///
-    /// Increments the value up to its capacity threshold.
+    /// Adds `value`, stopping at the maximum, and returns the new value.
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
-    /// the bounds of the combatant's current vitals allocation size.
-    ///
-    /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn restore(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType>;
+    /// `CombatantNotFound`, or `InvalidValue` if `value` is negative or not finite.
+    fn restore(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue>;
 
-    /// Checks whether the managed vital has completely dropped to zero.
+    /// Whether the vital is at zero.
     ///
     /// # Errors
     ///
-    /// - [`VitalError::VitalNotFound`] if the internal vital ID falls outside
-    /// the bounds of the combatant's current vitals allocation size.
-    ///
-    /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
+    /// `CombatantNotFound` if the combatant doesn't have this vital.
     fn is_depleted(&self, combatant: CombatantId) -> VitalResult<bool>;
 }

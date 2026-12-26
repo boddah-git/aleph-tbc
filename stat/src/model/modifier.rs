@@ -1,4 +1,4 @@
-use core::ids::EffectId;
+use aleph_core::ids::EffectId;
 
 use getset::{CopyGetters, Getters};
 
@@ -55,6 +55,6 @@ impl ModifierDefinition {
     }
 
     pub fn is_stackable(&self) -> bool {
-        self.max_stacks.map_or(true, |max| max > 1)
+        self.max_stacks.is_none_or(|max| max > 1)
     }
 }

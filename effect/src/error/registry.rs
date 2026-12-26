@@ -1,24 +1,10 @@
-use core::ids::EffectId;
-use std::{
-    error::Error,
-    fmt::{Display, Formatter},
-};
+use aleph_core::ids::EffectId;
+use thiserror::Error;
 
-#[derive(Debug)]
+#[derive(Debug, Error)]
 pub enum EffectRegistryError {
+    #[error("Effect with ID {0} not found")]
     EffectNotFound(EffectId),
+    #[error("Effect with ID {0} was already registered")]
     EffectAlreadyRegistered(EffectId),
 }
-
-impl Display for EffectRegistryError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        match self {
-            EffectRegistryError::EffectNotFound(id) => write!(f, "Effect with ID {} not found", id),
-            EffectRegistryError::EffectAlreadyRegistered(id) => {
-                write!(f, "Effect with ID {} was already registered", id)
-            }
-        }
-    }
-}
-
-impl Error for EffectRegistryError {}

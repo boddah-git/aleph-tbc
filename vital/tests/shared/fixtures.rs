@@ -1,4 +1,4 @@
-use core::{ids::CombatantId, testing::TestCombatants};
+use aleph_core::{ids::CombatantId, testing::TestCombatants};
 
 use vital::domain::capped::{CappedVitalDomain, vital::CappedVital};
 

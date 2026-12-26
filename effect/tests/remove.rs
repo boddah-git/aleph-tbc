@@ -1,6 +1,6 @@
 mod shared;
 
-use core::ids::{Caster, CombatantId, EffectId, Target};
+use aleph_core::ids::{Caster, CombatantId, EffectId, Target};
 use std::any::TypeId;
 
 use effect::error::effect::EffectError;
@@ -26,7 +26,7 @@ fn removing_an_existing_effect_makes_it_unreachable() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
 
@@ -41,7 +41,7 @@ fn removing_nonexistent_effect_on_a_known_target_errors() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
 
@@ -54,7 +54,7 @@ fn removing_nonexistent_effect_on_a_known_target_errors() {
 fn removing_from_a_target_that_never_had_effects_errors() {
     let (target_1, _, _, _) = setup();
     let registry = registry([]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     let result = domain.remove_effect(target_1, EFFECT_A, None);
 
@@ -66,7 +66,7 @@ fn removing_one_caster_instance_leaves_the_sibling_caster_instance_intact() {
     let (target_1, _, caster_1, caster_2) = setup();
     let effect = per_caster_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)
@@ -99,7 +99,7 @@ fn removing_last_instance_of_an_effect_frees_the_target_entirely() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.remove_effect(target_1, EFFECT_A, None).unwrap();
@@ -121,7 +121,7 @@ fn removed_effect_no_longer_appears_in_listeners() {
         vec![TypeId::of::<OnEffectAdded>()],
     );
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.remove_effect(target_1, EFFECT_A, None).unwrap();
@@ -134,7 +134,7 @@ fn removed_per_caster_effect_no_longer_appears_in_effects_from() {
     let (target_1, _, caster_1, _) = setup();
     let effect = per_caster_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)
@@ -154,7 +154,7 @@ fn removing_one_effect_does_not_evict_a_sibling_effect_from_by_effect_index() {
     let (target_1, target_2, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_effect(target_2, None, EFFECT_A).unwrap();
@@ -170,7 +170,7 @@ fn global_effect_can_be_removed_with_the_caster_it_was_added_with() {
     let (target_1, _, caster_1, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)
@@ -187,7 +187,7 @@ fn removing_from_an_untracked_target_reports_combatant_not_found() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     let result = domain.remove_effect(target_1, EFFECT_A, None);
 

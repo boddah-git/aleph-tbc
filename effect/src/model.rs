@@ -1,4 +1,4 @@
-use core::ids::EffectId;
+use aleph_core::ids::EffectId;
 use std::{any::TypeId, hash::Hash};
 
 use getset::{CopyGetters, Getters};

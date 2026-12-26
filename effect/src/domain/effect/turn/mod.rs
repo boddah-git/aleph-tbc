@@ -1,11 +1,11 @@
-use core::ids::{Caster, CombatantId, EffectId};
+use aleph_core::ids::{Caster, CombatantId, EffectId};
 use std::{any::TypeId, cmp, hash::Hash};
 
 use rustc_hash::{FxHashMap, FxHashSet};
 use slotmap::SecondaryMap;
 
 use crate::{
-    domain::{effect::default::instance::EffectInstance, registry::DefaultEffectRegistry},
+    domain::{effect::turn::instance::TurnEffectInstance, registry::InMemoryEffectRegistry},
     error::effect::EffectError,
     interface::{
         effect::{EffectDomain, EffectResult},
@@ -16,10 +16,12 @@ use crate::{
 
 pub mod instance;
 
-pub struct DefaultEffectDomain<'a, R: EffectRegistry = DefaultEffectRegistry> {
-    instances: SecondaryMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), EffectInstance>>,
+/// Turn-based [`EffectDomain`]: each tick counts as one elapsed turn.
+/// A real-time version would be a separate implementation of the trait.
+pub struct TurnEffectDomain<R: EffectRegistry = InMemoryEffectRegistry> {
+    instances: SecondaryMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), TurnEffectInstance>>,
 
-    registry: &'a R,
+    registry: R,
 
     by_effect: FxHashMap<EffectId, FxHashSet<CombatantId>>,
 
@@ -30,8 +32,8 @@ pub struct DefaultEffectDomain<'a, R: EffectRegistry = DefaultEffectRegistry> {
     by_listeners: FxHashMap<TypeId, FxHashSet<(CombatantId, EffectId, Option<Caster>)>>,
 }
 
-impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
-    type EffectInstanceType = EffectInstance;
+impl<R: EffectRegistry> EffectDomain for TurnEffectDomain<R> {
+    type Instance = TurnEffectInstance;
     fn add_effect(
         &mut self,
         target: CombatantId,
@@ -44,22 +46,29 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             .map_err(|_| EffectError::EffectNotFound(effect))?;
 
         if registered.identity() == EffectIdentity::PerCaster && caster.is_none() {
-            return Err(EffectError::IncorrectAddition());
+            return Err(EffectError::MissingCaster);
         }
 
         let key = self.canonical_key(effect, caster)?;
         let canonical_caster = key.1;
 
-        let effects = Self::secondary_entry(&mut self.instances, target);
+        // `None` means `target` is stale: its slot now belongs to a newer combatant.
+        let effects = self
+            .instances
+            .entry(target)
+            .ok_or(EffectError::CombatantNotFound(target))?
+            .or_default();
 
         match effects.get_mut(&key) {
             Some(instance) => {
-                Self::recast_instance(instance, registered)?;
+                Self::recast_instance(instance, registered);
             }
             None => {
                 self.by_effect.entry(effect).or_default().insert(target);
 
-                Self::secondary_entry(&mut self.by_target, target).insert(key);
+                if let Some(entry) = self.by_target.entry(target) {
+                    entry.or_default().insert(key);
+                }
 
                 if let Some(caster) = canonical_caster {
                     self.by_caster
@@ -76,7 +85,10 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
                     ));
                 }
 
-                effects.insert(key, EffectInstance::new(effect, target, canonical_caster));
+                effects.insert(
+                    key,
+                    TurnEffectInstance::new(effect, target, canonical_caster),
+                );
             }
         }
 
@@ -97,17 +109,23 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
 
     fn tick(&mut self, target: Option<CombatantId>) -> EffectResult<()> {
         match target {
-            Some(combatant) => self.tick_combatant(combatant),
+            Some(combatant) => self
+                .instances
+                .get_mut(combatant)
+                .ok_or(EffectError::CombatantNotFound(combatant))?
+                .values_mut()
+                .for_each(TurnEffectInstance::tick),
             None => self
                 .instances
-                .keys()
-                .collect::<Vec<_>>()
-                .into_iter()
-                .try_for_each(|combatant| self.tick_combatant(combatant)),
+                .values_mut()
+                .flat_map(|instances| instances.values_mut())
+                .for_each(TurnEffectInstance::tick),
         }
+
+        Ok(())
     }
 
-    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::EffectInstanceType> {
+    fn effects_on(&self, target: CombatantId) -> impl Iterator<Item = &Self::Instance> {
         self.by_target
             .get(target)
             .into_iter()
@@ -119,7 +137,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             })
     }
 
-    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::EffectInstanceType> {
+    fn effects_from(&self, caster: Caster) -> impl Iterator<Item = &Self::Instance> {
         self.by_caster
             .get(&caster)
             .into_iter()
@@ -131,7 +149,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
             })
     }
 
-    fn listeners(&self, event: TypeId) -> impl Iterator<Item = &Self::EffectInstanceType> {
+    fn listeners(&self, event: TypeId) -> impl Iterator<Item = &Self::Instance> {
         self.by_listeners
             .get(&event)
             .into_iter()
@@ -148,7 +166,7 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
         target: CombatantId,
         effect: EffectId,
         caster: Option<Caster>,
-    ) -> EffectResult<&EffectInstance> {
+    ) -> EffectResult<&TurnEffectInstance> {
         let key = self.canonical_key(effect, caster)?;
 
         self.instances
@@ -196,13 +214,17 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
         effect: EffectId,
         stacks: usize,
     ) -> EffectResult<usize> {
-        let map = self
+        if !self.instances.contains_key(target) {
+            return Err(EffectError::CombatantNotFound(target));
+        }
+
+        let key = self.canonical_key(effect, caster)?;
+
+        let instance = self
             .instances
             .get_mut(target)
-            .ok_or(EffectError::CombatantNotFound(target))?;
-
-        let instance = map
-            .get_mut(&(effect, caster))
+            .ok_or(EffectError::CombatantNotFound(target))?
+            .get_mut(&key)
             .ok_or(EffectError::EffectNotFound(effect))?;
 
         let remaining_stacks = instance.remove_stacks(stacks);
@@ -215,11 +237,11 @@ impl<'a, R: EffectRegistry> EffectDomain for DefaultEffectDomain<'a, R> {
     }
 }
 
-impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
-    pub fn new(effects: &'a R) -> Self {
+impl<R: EffectRegistry> TurnEffectDomain<R> {
+    pub fn new(registry: R) -> Self {
         Self {
             instances: SecondaryMap::new(),
-            registry: effects,
+            registry,
             by_effect: FxHashMap::default(),
             by_target: SecondaryMap::new(),
             by_caster: FxHashMap::default(),
@@ -227,25 +249,11 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         }
     }
 
-    /// Gets the entry for `key`, inserting `V::default()` if absent — the
-    /// `SecondaryMap` equivalent of `HashMap::entry(..).or_default()`.
-    /// Takes an explicit `&mut SecondaryMap<..>` (rather than `&mut self`)
-    /// so callers can still borrow other fields of `self` afterwards.
-    fn secondary_entry<V: Default>(
-        map: &mut SecondaryMap<CombatantId, V>,
-        key: CombatantId,
-    ) -> &mut V {
-        if !map.contains_key(key) {
-            map.insert(key, V::default());
-        }
-        map.get_mut(key).expect("just inserted above")
-    }
-
     fn remove_instance(
         &mut self,
         target: CombatantId,
         key: (EffectId, Option<Caster>),
-    ) -> EffectResult<EffectInstance> {
+    ) -> EffectResult<TurnEffectInstance> {
         let effects = self
             .instances
             .get_mut(target)
@@ -308,7 +316,7 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         }
     }
 
-    fn remove_indexes(&mut self, instance: &EffectInstance) {
+    fn remove_indexes(&mut self, instance: &TurnEffectInstance) {
         let target = instance.target();
         let effect = instance.effect();
         let caster = instance.caster();
@@ -356,19 +364,6 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         }
     }
 
-    fn tick_combatant(&mut self, combatant: CombatantId) -> EffectResult<()> {
-        let instances = self
-            .instances
-            .get_mut(combatant)
-            .ok_or(EffectError::CombatantNotFound(combatant))?;
-
-        for instance in instances.values_mut() {
-            instance.tick();
-        }
-
-        Ok(())
-    }
-
     fn canonical_key(
         &self,
         effect: EffectId,
@@ -385,35 +380,22 @@ impl<'a, R: EffectRegistry> DefaultEffectDomain<'a, R> {
         })
     }
 
-    fn recast_instance(instance: &mut EffectInstance, effect: &Effect) -> EffectResult<()> {
-        match effect.recast_policy() {
-            RecastPolicy::RefreshDuration => {
-                instance.set_duration(0);
-            }
+    fn recast_instance(instance: &mut TurnEffectInstance, effect: &Effect) {
+        let policy = effect.recast_policy();
 
-            RecastPolicy::AddStack => {
-                let stacks = match effect.max_stacks() {
-                    Some(max) => cmp::min(instance.stacks() + 1, max),
-                    None => instance.stacks() + 1,
-                };
-
-                instance.set_stacks(stacks);
-            }
-
-            RecastPolicy::RefreshAndStack => {
-                instance.set_duration(0);
-
-                let stacks = match effect.max_stacks() {
-                    Some(max) => cmp::min(instance.stacks() + 1, max),
-                    None => instance.stacks() + 1,
-                };
-
-                instance.set_stacks(stacks);
-            }
-
-            RecastPolicy::Ignore => {}
+        if matches!(
+            policy,
+            RecastPolicy::RefreshDuration | RecastPolicy::RefreshAndStack
+        ) {
+            instance.reset_elapsed_turns();
         }
 
-        Ok(())
+        if matches!(
+            policy,
+            RecastPolicy::AddStack | RecastPolicy::RefreshAndStack
+        ) {
+            let stacks = instance.stacks().saturating_add(1);
+            instance.set_stacks(effect.max_stacks().map_or(stacks, |max| stacks.min(max)));
+        }
     }
 }

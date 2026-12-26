@@ -1,14 +1,14 @@
 #![allow(dead_code)]
 
-use core::{ids::CombatantId, testing::TestCombatants};
+use aleph_core::{ids::CombatantId, testing::TestCombatants};
 
 use stat::{
-    domain::default::{DefaultStatDomain, id::DefaultStatId, storage::default::DefaultStatStorage},
+    domain::modifier::{ModifierStatDomain, id::RpgStatId, storage::rpg::RpgStatStorage},
     model::modifier::{ModifierDefinition, ModifierId, ModifierType},
 };
 
-pub const ATTACK: DefaultStatId = DefaultStatId::Proficiency(0);
-pub const DEFENSE: DefaultStatId = DefaultStatId::Vs(0);
+pub const ATTACK: RpgStatId = RpgStatId::Proficiency(0);
+pub const DEFENSE: RpgStatId = RpgStatId::Vs(0);
 
 pub const BASE_ATK: f64 = 100.0;
 pub const BASE_DEF: f64 = 50.0;
@@ -20,21 +20,21 @@ pub const MOD_B: ModifierId = 2;
 /// each with the same baseline stat storage. Returns `(domain, combatant,
 /// other_combatant)`.
 pub fn setup() -> (
-    DefaultStatDomain<DefaultStatId, DefaultStatStorage>,
+    ModifierStatDomain<RpgStatId, RpgStatStorage>,
     CombatantId,
     CombatantId,
 ) {
     let mut combatants = TestCombatants::new();
     let [combatant, other_combatant] = combatants.spawn_n();
 
-    let domain = DefaultStatDomain::new([
+    let domain = ModifierStatDomain::new([
         (
             combatant,
-            DefaultStatStorage::new(&[100.0], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
+            RpgStatStorage::new(&[100.0], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
         (
             other_combatant,
-            DefaultStatStorage::new(&[100.0], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
+            RpgStatStorage::new(&[100.0], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
     ]);
 

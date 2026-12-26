@@ -4,9 +4,14 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-core = { path = "../core", features=["testing"] }
+thiserror.workspace = true
+aleph-core.path = "../core"
 
 getset.workspace = true
 smallvec.workspace = true
 rustc-hash.workspace = true
 slotmap.workspace = true
+
+[dev-dependencies]
+slotmap.workspace = true
+aleph-core = { path = "../core", features = ["testing"] }

@@ -1,6 +1,7 @@
-use core::ids::EffectId;
+use aleph_core::ids::EffectId;
 
 use rustc_hash::FxHashMap;
+use std::collections::hash_map::Entry;
 
 use crate::{
     error::registry::EffectRegistryError,
@@ -8,11 +9,13 @@ use crate::{
     model::Effect,
 };
 
-pub struct DefaultEffectRegistry {
+/// An [`EffectRegistry`] backed by a hash map.
+#[derive(Debug, Default)]
+pub struct InMemoryEffectRegistry {
     registry: FxHashMap<EffectId, Effect>,
 }
 
-impl DefaultEffectRegistry {
+impl InMemoryEffectRegistry {
     pub fn new<I>(effects: I) -> Self
     where
         I: IntoIterator<Item = Effect>,
@@ -26,15 +29,13 @@ impl DefaultEffectRegistry {
     }
 }
 
-impl EffectRegistry for DefaultEffectRegistry {
+impl EffectRegistry for InMemoryEffectRegistry {
     fn register(&mut self, effect: Effect) -> EffectRegistryResult<()> {
         let id = effect.effect_id();
 
         match self.registry.entry(id) {
-            std::collections::hash_map::Entry::Occupied(_) => {
-                Err(EffectRegistryError::EffectAlreadyRegistered(id))
-            }
-            std::collections::hash_map::Entry::Vacant(entry) => {
+            Entry::Occupied(_) => Err(EffectRegistryError::EffectAlreadyRegistered(id)),
+            Entry::Vacant(entry) => {
                 entry.insert(effect);
                 Ok(())
             }

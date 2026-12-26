@@ -53,3 +53,16 @@ Let's use a step-by-step example:
 ```
 
 Also, since turns are never mentioned in the business logic, this system technically works for non-turned-based combat systems
+
+## Crates
+
+| Crate | Contents |
+|---|---|
+| `aleph-core` | Ids and damage data |
+| `arena` | Owner of combatants and domains (work in progress) |
+| `effect` | Effect definitions and instances |
+| `event` | Event queue and readable history |
+| `spell` | Spell context |
+| `stat` | Stats and modifiers |
+| `vital` | Health, mana and other capped values |
+| `bindings` | FFI (placeholder) |

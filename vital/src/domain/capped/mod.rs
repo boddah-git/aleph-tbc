@@ -1,6 +1,6 @@
 pub mod vital;
 
-use core::ids::CombatantId;
+use aleph_core::ids::CombatantId;
 
 use slotmap::SecondaryMap;
 
@@ -8,19 +8,21 @@ use crate::{
     domain::capped::vital::CappedVital,
     error::VitalError,
     interface::{VitalDomain, VitalResult},
-    model::VitalType,
+    model::VitalValue,
 };
 
+/// A [`VitalDomain`] whose values stay between zero and a fixed maximum.
 pub struct CappedVitalDomain {
     combatants: SecondaryMap<CombatantId, CappedVital>,
 }
 
 impl VitalDomain for CappedVitalDomain {
-    fn get(&self, combatant: CombatantId) -> VitalResult<VitalType> {
+    fn get(&self, combatant: CombatantId) -> VitalResult<VitalValue> {
         Ok(self.get_vital(combatant)?.get())
     }
 
-    fn set(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<()> {
+    fn set(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<()> {
+        Self::validate(value)?;
         let vital = self.get_vital_mut(combatant)?;
         if value <= vital.max() {
             vital.set(value);
@@ -30,11 +32,13 @@ impl VitalDomain for CappedVitalDomain {
         }
     }
 
-    fn consume(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType> {
+    fn consume(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue> {
+        Self::validate(value)?;
         Ok(self.get_vital_mut(combatant)?.sub(value))
     }
 
-    fn restore(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType> {
+    fn restore(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue> {
+        Self::validate(value)?;
         Ok(self.get_vital_mut(combatant)?.add(value))
     }
 
@@ -48,22 +52,28 @@ impl CappedVitalDomain {
     where
         I: IntoIterator<Item = (CombatantId, CappedVital)>,
     {
-        let mut store = SecondaryMap::new();
-        for (id, v) in combatants {
-            store.insert(id, v);
+        Self {
+            combatants: combatants.into_iter().collect(),
         }
-        Self { combatants: store }
+    }
+
+    fn validate(value: VitalValue) -> VitalResult<()> {
+        if value.is_finite() && value >= 0.0 {
+            Ok(())
+        } else {
+            Err(VitalError::InvalidValue)
+        }
     }
 
     fn get_vital(&self, combatant: CombatantId) -> VitalResult<&CappedVital> {
         self.combatants
             .get(combatant)
-            .ok_or_else(|| VitalError::CombatantNotFound(combatant))
+            .ok_or(VitalError::CombatantNotFound(combatant))
     }
 
     fn get_vital_mut(&mut self, combatant: CombatantId) -> VitalResult<&mut CappedVital> {
         self.combatants
             .get_mut(combatant)
-            .ok_or_else(|| VitalError::CombatantNotFound(combatant))
+            .ok_or(VitalError::CombatantNotFound(combatant))
     }
 }

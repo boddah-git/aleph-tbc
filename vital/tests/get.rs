@@ -1,5 +1,5 @@
 mod shared;
-use core::testing::fake_combatant_id;
+use aleph_core::testing::fake_combatant_id;
 use vital::{error::VitalError, interface::VitalDomain};
 
 use crate::shared::fixtures::setup;

@@ -1,1 +1,1 @@
-pub type VitalType = f64;
+pub type VitalValue = f64;

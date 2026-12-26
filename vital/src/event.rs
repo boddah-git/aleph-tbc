@@ -1,19 +1,19 @@
-use core::ids::{CombatantId, VitalId};
+use aleph_core::ids::{CombatantId, VitalId};
 
-use crate::model::VitalType;
+use crate::model::VitalValue;
 
 pub struct VitalConsumed {
     pub vital_id: VitalId,
     pub combatant_id: CombatantId,
-    pub old_value: VitalType,
-    pub new_value: VitalType,
+    pub old_value: VitalValue,
+    pub new_value: VitalValue,
 }
 
 pub struct VitalRestored {
     pub vital_id: VitalId,
     pub combatant_id: CombatantId,
-    pub old_value: VitalType,
-    pub new_value: VitalType,
+    pub old_value: VitalValue,
+    pub new_value: VitalValue,
 }
 
 pub struct VitalDepleted {

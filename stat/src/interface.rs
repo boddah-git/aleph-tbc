@@ -1,4 +1,4 @@
-use core::ids::CombatantId;
+use aleph_core::ids::CombatantId;
 use std::hash::Hash;
 
 use crate::{
@@ -8,12 +8,14 @@ use crate::{
 
 pub type StatResult<T> = Result<T, StatError>;
 
+/// What is left of a modifier after a removal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RemovalResult {
     StillPresent(usize),
     Removed,
 }
 
+/// Stats and the modifiers applied to them.
 pub trait StatDomain {
     type StatId: Copy + Eq + Hash;
 
@@ -22,8 +24,10 @@ pub trait StatDomain {
     /// # Errors
     ///
     /// - [`StatError::CombatantNotFound`] if the combatant is not present
+    /// - [`StatError::StatNotFound`] if it doesn't have that stat
     ///
-    /// [`StatError::CombatantNotFound`]: crate::error::stat_error::StatError::CombatantNotFound
+    /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
+    /// [`StatError::StatNotFound`]: crate::error::StatError::StatNotFound
     fn get_stat(&self, combatant: CombatantId, stat: Self::StatId) -> StatResult<f64>;
 
     /// Applies a modifier to one or more stats of the given combatant.
@@ -41,9 +45,15 @@ pub trait StatDomain {
     /// - [`StatError::ModifierAlreadyPresent`] if the combatant already has
     ///   a modifier with the provided identifier.
     /// - [`StatError::CombatantNotFound`] if the combatant is not present
+    /// - [`StatError::NoStatsForModifier`] if `stat_types` is empty
+    /// - [`StatError::StatNotFound`] if any of the stats doesn't exist
+    /// - [`StatError::InvalidValue`] if the modifier's value isn't finite
     ///
-    /// [`StatError::ModifierAlreadyPresent`]: crate::error::stat_error::StatError::ModifierAlreadyPresent
-    /// [`StatError::CombatantNotFound`]: crate::error::stat_error::StatError::CombatantNotFound
+    /// [`StatError::NoStatsForModifier`]: crate::error::StatError::NoStatsForModifier
+    /// [`StatError::StatNotFound`]: crate::error::StatError::StatNotFound
+    /// [`StatError::InvalidValue`]: crate::error::StatError::InvalidValue
+    /// [`StatError::ModifierAlreadyPresent`]: crate::error::StatError::ModifierAlreadyPresent
+    /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
     fn add_modifier(
         &mut self,
         combatant: CombatantId,
@@ -63,13 +73,13 @@ pub trait StatDomain {
     ///
     /// - [`StatError::ModifierNotFound`] if the combatant does not have a
     ///   modifier with the provided identifier.
-    /// - [`StatError::MaxStacksReached`] if adding the requested number of
-    ///   stacks would exceed the modifier's configured stack limit.
+    /// - [`StatError::MaxStacksReached`] if the modifier is already at its
+    ///   limit. Otherwise, extra stacks above the limit are discarded.
     /// - [`StatError::CombatantNotFound`] if the combatant is not present
     ///
-    /// [`StatError::ModifierNotFound`]: crate::error::stat_error::StatError::ModifierNotFound
-    /// [`StatError::MaxStacksReached`]: crate::error::stat_error::StatError::MaxStacksReached
-    /// [`StatError::CombatantNotFound`]: crate::error::stat_error::StatError::CombatantNotFound
+    /// [`StatError::ModifierNotFound`]: crate::error::StatError::ModifierNotFound
+    /// [`StatError::MaxStacksReached`]: crate::error::StatError::MaxStacksReached
+    /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
     fn add_stacks(
         &mut self,
         combatant: CombatantId,
@@ -92,8 +102,8 @@ pub trait StatDomain {
     ///   modifier with the provided identifier.
     /// - [`StatError::CombatantNotFound`] if the combatant is not present
     ///
-    /// [`StatError::ModifierNotFound`]: crate::error::stat_error::StatError::ModifierNotFound
-    /// [`StatError::CombatantNotFound`]: crate::error::stat_error::StatError::CombatantNotFound
+    /// [`StatError::ModifierNotFound`]: crate::error::StatError::ModifierNotFound
+    /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
     fn remove_modifier(
         &mut self,
         combatant: CombatantId,
@@ -116,8 +126,8 @@ pub trait StatDomain {
     ///   modifier with the provided identifier.
     /// - [`StatError::CombatantNotFound`] if the combatant is not present
     ///
-    /// [`StatError::ModifierNotFound`]: crate::error::stat_error::StatError::ModifierNotFound
-    /// [`StatError::CombatantNotFound`]: crate::error::stat_error::StatError::CombatantNotFound
+    /// [`StatError::ModifierNotFound`]: crate::error::StatError::ModifierNotFound
+    /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
     fn remove_stacks(
         &mut self,
         combatant: CombatantId,

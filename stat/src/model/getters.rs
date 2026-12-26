@@ -17,9 +17,11 @@ impl Stat {
             return self.cached_value.get();
         }
 
-        let raw = (!self.is_nullified())
-            .then(|| (self.base + self.sum) * self.product)
-            .unwrap_or(0.0);
+        let raw = if self.is_nullified() {
+            0.0
+        } else {
+            (self.base + self.sum) * self.product
+        };
 
         self.cached_value.set(self.clamp(raw));
         self.dirty.set(false);

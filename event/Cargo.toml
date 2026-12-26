@@ -4,9 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-game-core = { path = "../core", package = "core" }
-vital.path = "../vital"
+thiserror.workspace = true
+aleph-core.path = "../core"
 
-strum.workspace = true
 rustc-hash.workspace = true
 getset.workspace = true

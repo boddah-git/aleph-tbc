@@ -117,7 +117,7 @@ fn empty_stat_list_returns_no_stats_for_modifier() {
     let result = domain.add_modifier(combatant, MOD_A, &[], additive(10.0));
 
     // Assert
-    assert_eq!(result, Err(StatError::NoStatsForModifier()));
+    assert_eq!(result, Err(StatError::NoStatsForModifier));
 
     let attack = domain.get_stat(combatant, ATTACK).unwrap();
     let defense = domain.get_stat(combatant, DEFENSE).unwrap();

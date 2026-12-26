@@ -1,4 +1,4 @@
-use core::ids::CombatantId;
+use aleph_core::ids::CombatantId;
 use std::hash::Hash;
 
 use crate::model::modifier::{ModifierDefinition, ModifierId};

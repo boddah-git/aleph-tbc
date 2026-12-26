@@ -2,7 +2,7 @@ pub mod entry;
 pub mod id;
 pub mod storage;
 
-use core::ids::CombatantId;
+use aleph_core::ids::CombatantId;
 use std::hash::Hash;
 
 use rustc_hash::FxHashMap;
@@ -10,10 +10,10 @@ use slotmap::SecondaryMap;
 use smallvec::SmallVec;
 
 use crate::{
-    domain::default::{
+    domain::modifier::{
         entry::ModifierEntry,
-        id::DefaultStatId,
-        storage::{StatStorage, default::DefaultStatStorage},
+        id::RpgStatId,
+        storage::{StatStorage, rpg::RpgStatStorage},
     },
     error::StatError,
     interface::{RemovalResult, StatDomain, StatResult},
@@ -29,7 +29,8 @@ use crate::{
 // hashing, and safe against stale/reused ids.
 type ModifierTracker<K> = SecondaryMap<CombatantId, FxHashMap<ModifierId, ModifierEntry<K>>>;
 
-pub struct DefaultStatDomain<K = DefaultStatId, S = DefaultStatStorage>
+/// A [`StatDomain`] that applies stackable modifiers to stored stats.
+pub struct ModifierStatDomain<K = RpgStatId, S = RpgStatStorage>
 where
     S: StatStorage<K>,
     K: Copy + Eq + Hash,
@@ -38,7 +39,7 @@ where
     combatants: SecondaryMap<CombatantId, S>,
 }
 
-impl<K, S> StatDomain for DefaultStatDomain<K, S>
+impl<K, S> StatDomain for ModifierStatDomain<K, S>
 where
     S: StatStorage<K>,
     K: Copy + Eq + Hash,
@@ -57,16 +58,26 @@ where
         }
 
         if stat_types.is_empty() {
-            return Err(StatError::NoStatsForModifier());
+            return Err(StatError::NoStatsForModifier);
         }
 
-        let mut affected_stats = SmallVec::new();
-        for &stat_type in stat_types {
-            affected_stats.push(stat_type);
-        }
+        let affected_stats = SmallVec::from_slice(stat_types);
 
         let kind = definition.modifier();
+        if let ModifierType::Additive(value) | ModifierType::Multiplicative(value) = kind
+            && !value.is_finite()
+        {
+            return Err(StatError::InvalidValue);
+        }
+
         let storage = self.get_storage_mut(combatant)?;
+        // Check every stat first, so that a failure leaves nothing half applied.
+        if stat_types
+            .iter()
+            .any(|&stat| storage.get_value(stat).is_none())
+        {
+            return Err(StatError::StatNotFound);
+        }
         Self::apply_to_stats(storage, kind, &affected_stats, Operation::Add(1));
 
         self.tracker_entry(combatant)
@@ -80,6 +91,8 @@ where
         combatant: CombatantId,
         modifier: ModifierId,
     ) -> StatResult<RemovalResult> {
+        self.get_storage(combatant)?;
+
         let entry = self
             .tracker
             .get_mut(combatant)
@@ -106,13 +119,15 @@ where
         id: ModifierId,
         stacks: usize,
     ) -> StatResult<usize> {
+        self.get_storage(combatant)?;
+
         let (kind, affected, diff, new_stacks) = {
             let entry = self.get_modifier_entry_mut(combatant, id)?;
 
-            if let Some(max) = entry.definition.max_stacks() {
-                if entry.stacks == max {
-                    return Err(StatError::MaxStacksReached(entry.stacks));
-                }
+            if let Some(max) = entry.definition.max_stacks()
+                && entry.stacks == max
+            {
+                return Err(StatError::MaxStacksReached(entry.stacks));
             }
 
             let old = entry.stacks;
@@ -148,6 +163,8 @@ where
         id: ModifierId,
         stacks: usize,
     ) -> StatResult<RemovalResult> {
+        self.get_storage(combatant)?;
+
         let (kind, affected, diff, new_stacks) = {
             let entry = self.get_modifier_entry_mut(combatant, id)?;
 
@@ -177,11 +194,13 @@ where
     }
 
     fn get_stat(&self, combatant: CombatantId, stat: Self::StatId) -> StatResult<f64> {
-        Ok(self.get_storage(combatant)?.get_value(stat))
+        self.get_storage(combatant)?
+            .get_value(stat)
+            .ok_or(StatError::StatNotFound)
     }
 }
 
-impl<K, S> DefaultStatDomain<K, S>
+impl<K, S> ModifierStatDomain<K, S>
 where
     S: StatStorage<K>,
     K: Copy + Eq + Hash,
@@ -190,19 +209,17 @@ where
     where
         I: IntoIterator<Item = (CombatantId, S)>,
     {
-        let mut store = SecondaryMap::new();
-        for (id, s) in combatants {
-            store.insert(id, s);
-        }
         Self {
             tracker: SecondaryMap::new(),
-            combatants: store,
+            combatants: combatants.into_iter().collect(),
         }
     }
 
     fn apply_to_stats(storage: &mut S, kind: ModifierType, stats: &[K], operation: Operation) {
         for &stat in stats {
-            storage.get_stat_mut(stat).apply_operation(kind, operation);
+            if let Some(stat) = storage.get_stat_mut(stat) {
+                stat.apply_operation(kind, operation);
+            }
         }
     }
 
@@ -216,12 +233,10 @@ where
         &mut self,
         combatant: CombatantId,
     ) -> &mut FxHashMap<ModifierId, ModifierEntry<K>> {
-        if !self.tracker.contains_key(combatant) {
-            self.tracker.insert(combatant, FxHashMap::default());
-        }
         self.tracker
-            .get_mut(combatant)
-            .expect("just inserted above")
+            .entry(combatant)
+            .expect("the caller already resolved this id to a live storage")
+            .or_default()
     }
 
     fn get_modifier_entry_mut(
@@ -261,12 +276,12 @@ where
     fn get_storage(&self, combatant: CombatantId) -> StatResult<&S> {
         self.combatants
             .get(combatant)
-            .ok_or_else(|| StatError::CombatantNotFound(combatant))
+            .ok_or(StatError::CombatantNotFound(combatant))
     }
 
     fn get_storage_mut(&mut self, combatant: CombatantId) -> StatResult<&mut S> {
         self.combatants
             .get_mut(combatant)
-            .ok_or_else(|| StatError::CombatantNotFound(combatant))
+            .ok_or(StatError::CombatantNotFound(combatant))
     }
 }

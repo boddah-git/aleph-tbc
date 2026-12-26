@@ -1,6 +1,6 @@
 mod shared;
 
-use core::ids::{Caster, CombatantId, EffectId, Target};
+use aleph_core::ids::{Caster, CombatantId, EffectId, Target};
 use std::any::TypeId;
 
 use effect::{interface::effect::EffectDomain, model::EffectIdentity};
@@ -26,7 +26,7 @@ fn effects_on_returns_all_effects_for_a_target_only() {
     let effect_b = global_effect(EFFECT_B);
     let effect_c = global_effect(EFFECT_C);
     let registry = registry([effect_a, effect_b, effect_c]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_effect(target_1, None, EFFECT_B).unwrap();
@@ -43,7 +43,7 @@ fn effects_on_returns_all_effects_for_a_target_only() {
 fn effects_on_an_untracked_target_yields_an_empty_iterator() {
     let (target_1, _, _, _) = setup();
     let registry = registry([]);
-    let domain = domain(&registry);
+    let domain = domain(registry);
 
     assert_eq!(domain.effects_on(target_1).count(), 0);
 }
@@ -54,7 +54,7 @@ fn effects_from_returns_only_effects_cast_by_that_caster() {
     let effect_a = per_caster_effect(EFFECT_A);
     let effect_b = per_caster_effect(EFFECT_B);
     let registry = registry([effect_a, effect_b]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)
@@ -78,7 +78,7 @@ fn effects_from_an_unrelated_caster_yields_an_empty_iterator() {
     let (target_1, _, caster_1, caster_2) = setup();
     let effect = per_caster_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)
@@ -101,7 +101,7 @@ fn listeners_returns_only_effects_registered_for_that_event() {
         vec![TypeId::of::<OnEffectRemoved>()],
     );
     let registry = registry([effect_a, effect_b]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_effect(target_1, None, EFFECT_B).unwrap();
@@ -126,7 +126,7 @@ fn an_effect_can_listen_to_multiple_events() {
         ],
     );
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
 
@@ -137,7 +137,7 @@ fn an_effect_can_listen_to_multiple_events() {
 #[test]
 fn listeners_for_an_event_nobody_registered_is_empty() {
     let registry = registry([]);
-    let domain = domain(&registry);
+    let domain = domain(registry);
 
     assert_eq!(domain.listeners(TypeId::of::<OnEffectAdded>()).count(), 0);
 }
@@ -147,7 +147,7 @@ fn effect_with_no_events_never_shows_up_in_any_listeners_query() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
 
@@ -160,7 +160,7 @@ fn global_effect_added_with_a_caster_is_still_visible_via_effects_on() {
     let (target_1, _, caster_1, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)
@@ -174,7 +174,7 @@ fn global_effect_instance_reports_no_caster_regardless_of_how_it_was_added() {
     let (target_1, _, caster_1, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain
         .add_effect(target_1, Some(caster_1), EFFECT_A)

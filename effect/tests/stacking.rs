@@ -11,7 +11,7 @@ fn add_stacks_increases_stack_count() {
     let (target_1, _, _, _) = setup();
     let effect = stacking_effect(EFFECT_A, EffectIdentity::Global, None);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_stacks(target_1, None, EFFECT_A, 3).unwrap();
@@ -25,7 +25,7 @@ fn add_stacks_is_capped_at_max_stacks() {
     let (target_1, _, _, _) = setup();
     let effect = stacking_effect(EFFECT_A, EffectIdentity::Global, Some(3));
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_stacks(target_1, None, EFFECT_A, 10).unwrap();
@@ -39,7 +39,7 @@ fn add_stacks_by_zero_is_a_noop() {
     let (target_1, _, _, _) = setup();
     let effect = stacking_effect(EFFECT_A, EffectIdentity::Global, None);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_stacks(target_1, None, EFFECT_A, 0).unwrap();
@@ -53,7 +53,7 @@ fn add_stacks_on_missing_effect_errors() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
 
@@ -67,7 +67,7 @@ fn add_stacks_on_untracked_combatant_errors() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     let result = domain.add_stacks(target_1, None, EFFECT_A, 1);
 
@@ -82,7 +82,7 @@ fn partial_remove_stacks_reduces_stacks_but_keeps_the_effect_alive() {
     let (target_1, _, _, _) = setup();
     let effect = stacking_effect(EFFECT_A, EffectIdentity::Global, None);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_stacks(target_1, None, EFFECT_A, 4).unwrap(); // 5 stacks total
@@ -99,7 +99,7 @@ fn remove_stacks_return_value_reflects_remaining_stacks_not_the_input() {
     let (target_1, _, _, _) = setup();
     let effect = stacking_effect(EFFECT_A, EffectIdentity::Global, None);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_stacks(target_1, None, EFFECT_A, 9).unwrap(); // 10 stacks total
@@ -116,7 +116,7 @@ fn removing_the_last_stack_removes_the_effect() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap(); // 1 stack
 
@@ -131,7 +131,7 @@ fn removing_more_stacks_than_present_saturates_to_zero_and_removes_the_effect() 
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap(); // 1 stack
 
@@ -146,7 +146,7 @@ fn removing_zero_stacks_is_a_true_noop() {
     let (target_1, _, _, _) = setup();
     let effect = stacking_effect(EFFECT_A, EffectIdentity::Global, None);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
     domain.add_stacks(target_1, None, EFFECT_A, 4).unwrap(); // 5 stacks
@@ -163,7 +163,7 @@ fn remove_stacks_on_missing_effect_errors() {
     let (target_1, _, _, _) = setup();
     let effect = global_effect(EFFECT_A);
     let registry = registry([effect]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     domain.add_effect(target_1, None, EFFECT_A).unwrap();
 
@@ -176,7 +176,7 @@ fn remove_stacks_on_missing_effect_errors() {
 fn remove_stacks_on_untracked_combatant_errors() {
     let (target_1, _, _, _) = setup();
     let registry = registry([]);
-    let mut domain = domain(&registry);
+    let mut domain = domain(registry);
 
     let result = domain.remove_stacks(target_1, None, EFFECT_A, 1);
 

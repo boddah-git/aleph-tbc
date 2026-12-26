@@ -15,11 +15,15 @@ pub const DEFAULT_HISTORY_CAPACITY: NonZeroUsize = match NonZeroUsize::new(4096)
     None => panic!("default history capacity must be non-zero"),
 };
 
+/// How many generations of child events a root event may spawn by default.
+pub const DEFAULT_MAX_DEPTH: u32 = 64;
+
 #[derive(Debug)]
 pub struct EventDomain {
     pending: VecDeque<EventRecord>,
     history: Arc<HistoryLog>,
     next_id: EventId,
+    max_depth: u32,
 }
 
 impl Default for EventDomain {
@@ -38,7 +42,14 @@ impl EventDomain {
             pending: VecDeque::new(),
             history: Arc::new(HistoryLog::new(capacity)),
             next_id: 0,
+            max_depth: DEFAULT_MAX_DEPTH,
         }
+    }
+
+    /// Sets the deepest child event that [`EventBus::emit_child`] accepts.
+    pub fn with_max_depth(mut self, max_depth: u32) -> Self {
+        self.max_depth = max_depth;
+        self
     }
 
     pub fn pending_len(&self) -> usize {
@@ -101,6 +112,9 @@ impl EventBus for EventDomain {
     fn emit_child<T: Any + Send + Sync>(&mut self, event: T) -> EventResult<EventId> {
         let parent = self.pending.front().ok_or(EventError::NoEventInFlight)?;
         let (cause, root, depth) = (parent.id(), parent.root(), parent.depth().saturating_add(1));
+        if depth > self.max_depth {
+            return Err(EventError::EventLimitExceeded);
+        }
         let id = self.allocate_id();
         self.pending
             .push_back(EventRecord::new(id, Some(cause), root, depth, event));

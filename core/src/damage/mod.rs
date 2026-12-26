@@ -1,7 +1,6 @@
 use getset::CopyGetters;
 
 const DEFAULT_VARIANCE: f64 = 0.0;
-pub const MAX_DAMAGE_TYPES: u8 = u8::MAX;
 
 pub mod crit;
 pub mod data;

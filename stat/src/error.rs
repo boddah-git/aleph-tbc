@@ -1,34 +1,22 @@
-use core::ids::CombatantId;
-use std::{
-    error::Error,
-    fmt::{Display, Formatter},
-};
+use aleph_core::ids::CombatantId;
+use thiserror::Error;
 
 use crate::model::modifier::ModifierId;
 
-#[derive(Debug, Clone, PartialEq, Eq, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum StatError {
+    #[error("Combatant with ID {0:?} not found")]
     CombatantNotFound(CombatantId),
+    #[error("Modifier with ID {0} not found")]
     ModifierNotFound(ModifierId),
+    #[error("Maximum stacks reached: {0}")]
     MaxStacksReached(usize),
+    #[error("Modifier {0} is already present")]
     ModifierAlreadyPresent(ModifierId),
-    NoStatsForModifier(),
+    #[error("No stats were given for the modifier")]
+    NoStatsForModifier,
+    #[error("Stat not found in the combatant's storage")]
+    StatNotFound,
+    #[error("Modifier value must be finite")]
+    InvalidValue,
 }
-
-impl Display for StatError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        match self {
-            StatError::ModifierNotFound(id) => write!(f, "Modifier with ID {} not found", id),
-            StatError::MaxStacksReached(current) => {
-                return write!(f, "Maximum stacks reached: {}", current);
-            }
-            StatError::ModifierAlreadyPresent(id) => {
-                return write!(f, "Modifier {} is already present", id);
-            }
-            StatError::NoStatsForModifier() => write!(f, "There are no StatTypes for modification"),
-            StatError::CombatantNotFound(id) => write!(f, "Combatant with ID {:?} not found", id),
-        }
-    }
-}
-
-impl Error for StatError {}

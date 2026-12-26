@@ -1,13 +1,13 @@
 #![allow(dead_code)]
 
-use core::{
+use aleph_core::{
     ids::{Caster, CombatantId, EffectId},
     testing::TestCombatants,
 };
 use std::any::TypeId;
 
 use effect::{
-    domain::{effect::default::DefaultEffectDomain, registry::DefaultEffectRegistry},
+    domain::{effect::turn::TurnEffectDomain, registry::InMemoryEffectRegistry},
     model::{Effect, EffectIdentity, RecastPolicy},
 };
 
@@ -20,11 +20,8 @@ pub const EFFECT_C: EffectId = 3;
 /// Spawns two real target combatants and two real casters for tests to use.
 /// Returns `(target_1, target_2, caster_1, caster_2)`.
 ///
-/// Domain construction is intentionally not folded in here:
-/// `DefaultEffectDomain<'a, R>` borrows its registry, and each test
-/// registers its own effect set, so there's no single `(domain, registry)`
-/// pair to hand back from one function without a self-referential struct.
-/// Build those yourself with `registry()`/`domain()` below.
+/// Each test registers its own effects, so build the domain with `registry()`
+/// and `domain()` below.
 pub fn setup() -> (CombatantId, CombatantId, Caster, Caster) {
     let mut combatants = TestCombatants::new();
     let [target_1, target_2] = combatants.spawn_n();
@@ -35,15 +32,15 @@ pub fn setup() -> (CombatantId, CombatantId, Caster, Caster) {
 }
 
 // --- Domain --------------------------------------------------------------
-pub fn registry<I>(effects: I) -> DefaultEffectRegistry
+pub fn registry<I>(effects: I) -> InMemoryEffectRegistry
 where
     I: IntoIterator<Item = Effect>,
 {
-    DefaultEffectRegistry::new(effects)
+    InMemoryEffectRegistry::new(effects)
 }
 
-pub fn domain(registry: &DefaultEffectRegistry) -> DefaultEffectDomain<'_, DefaultEffectRegistry> {
-    DefaultEffectDomain::new(registry)
+pub fn domain(registry: InMemoryEffectRegistry) -> TurnEffectDomain {
+    TurnEffectDomain::new(registry)
 }
 
 // --- Effect builders -------------------------------------------------------
