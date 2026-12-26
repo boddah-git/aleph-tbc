@@ -5,7 +5,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 use slotmap::SecondaryMap;
 
 use crate::{
-    domain::effect::default::instance::EffectInstance,
+    domain::{effect::default::instance::EffectInstance, registry::DefaultEffectRegistry},
     error::effect::EffectError,
     interface::{
         effect::{EffectDomain, EffectResult},
@@ -16,7 +16,7 @@ use crate::{
 
 pub mod instance;
 
-pub struct DefaultEffectDomain<'a, R: EffectRegistry> {
+pub struct DefaultEffectDomain<'a, R: EffectRegistry = DefaultEffectRegistry> {
     instances: SecondaryMap<CombatantId, FxHashMap<(EffectId, Option<Caster>), EffectInstance>>,
 
     registry: &'a R,

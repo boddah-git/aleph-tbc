@@ -5,7 +5,7 @@ use core::ids::CombatantId;
 use slotmap::SecondaryMap;
 
 use crate::{
-    domain::default::vital::CappedVital,
+    domain::capped::vital::CappedVital,
     error::VitalError,
     interface::{VitalDomain, VitalResult},
     model::VitalType,

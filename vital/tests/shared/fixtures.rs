@@ -1,6 +1,6 @@
 use core::{ids::CombatantId, testing::TestCombatants};
 
-use vital::domain::default::{CappedVitalDomain, vital::CappedVital};
+use vital::domain::capped::{CappedVitalDomain, vital::CappedVital};
 
 pub const MAX_HP: f64 = 100.0;
 
