@@ -30,11 +30,11 @@ pub fn setup() -> (
     let domain = DefaultStatDomain::new([
         (
             combatant,
-            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
+            DefaultStatStorage::new(&[100.0], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
         (
             other_combatant,
-            DefaultStatStorage::new(&[100], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
+            DefaultStatStorage::new(&[100.0], &[BASE_ATK], &[BASE_DEF], 0.0, 1.0),
         ),
     ]);
 

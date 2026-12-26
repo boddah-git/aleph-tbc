@@ -15,8 +15,13 @@ dependencies = [
 name = "arena"
 version = "0.1.0"
 dependencies = [
+ "core",
  "effect",
+ "event",
+ "slotmap",
  "spell",
+ "stat",
+ "vital",
 ]
 
 [[package]]
@@ -265,7 +270,6 @@ dependencies = [
  "rustc-hash",
  "slotmap",
  "smallvec",
- "vital",
 ]
 
 [[package]]

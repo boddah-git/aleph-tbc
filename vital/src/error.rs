@@ -1,7 +1,5 @@
-use core::ids::CombatantId;
+use core::ids::{CombatantId, VitalId};
 use std::{error::Error, fmt::Display};
-
-use crate::model::VitalId;
 
 #[derive(Debug)]
 pub enum VitalError {

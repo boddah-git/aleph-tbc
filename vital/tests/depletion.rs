@@ -15,7 +15,7 @@ fn fresh_vital_is_not_depleted() {
 fn consuming_to_zero_depletes_vital() {
     let (mut domain, combatant) = setup();
 
-    domain.consume(combatant, 100).unwrap();
+    domain.consume(combatant, 100.0).unwrap();
 
     assert!(domain.is_depleted(combatant).unwrap());
 }
@@ -24,7 +24,7 @@ fn consuming_to_zero_depletes_vital() {
 fn saturated_consume_depletes_vital() {
     let (mut domain, combatant) = setup();
 
-    domain.consume(combatant, 500).unwrap();
+    domain.consume(combatant, 500.0).unwrap();
 
     assert!(domain.is_depleted(combatant).unwrap());
 }
@@ -33,8 +33,8 @@ fn saturated_consume_depletes_vital() {
 fn restoring_after_depletion_clears_state() {
     let (mut domain, combatant) = setup();
 
-    domain.consume(combatant, 100).unwrap();
-    domain.restore(combatant, 1).unwrap();
+    domain.consume(combatant, 100.0).unwrap();
+    domain.restore(combatant, 1.0).unwrap();
 
     assert!(!domain.is_depleted(combatant).unwrap());
 }
@@ -43,7 +43,7 @@ fn restoring_after_depletion_clears_state() {
 fn setting_zero_marks_depleted() {
     let (mut domain, combatant) = setup();
 
-    domain.set(combatant, 0).unwrap();
+    domain.set(combatant, 0.0).unwrap();
 
     assert!(domain.is_depleted(combatant).unwrap());
 }

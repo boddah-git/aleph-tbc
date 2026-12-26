@@ -8,16 +8,16 @@ use crate::shared::fixtures::setup;
 fn returns_current_value() {
     let (domain, combatant) = setup();
 
-    assert!(domain.get(combatant).unwrap().get() == 100);
+    assert!(domain.get(combatant).unwrap() == 100.0);
 }
 
 #[test]
 fn reflects_previous_mutations() {
     let (mut domain, combatant) = setup();
 
-    domain.consume(combatant, 40).unwrap();
+    domain.consume(combatant, 40.0).unwrap();
 
-    assert!(domain.get(combatant).unwrap().get() == 60);
+    assert!(domain.get(combatant).unwrap() == 60.0);
 }
 
 #[test]
@@ -31,17 +31,17 @@ fn invalid_combatant_returns_error() {
     ));
 
     assert!(matches!(
-        domain.consume(bad_id, 10),
+        domain.consume(bad_id, 10.0),
         Err(VitalError::CombatantNotFound(_))
     ));
 
     assert!(matches!(
-        domain.restore(bad_id, 10),
+        domain.restore(bad_id, 10.0),
         Err(VitalError::CombatantNotFound(_))
     ));
 
     assert!(matches!(
-        domain.set(bad_id, 10),
+        domain.set(bad_id, 10.0),
         Err(VitalError::CombatantNotFound(_))
     ));
 

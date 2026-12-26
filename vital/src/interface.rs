@@ -1,13 +1,10 @@
 use core::ids::CombatantId;
-use std::hash::Hash;
 
-use crate::{error::VitalError, model::VitalValue};
+use crate::{error::VitalError, model::VitalType};
 
 pub type VitalResult<T> = Result<T, VitalError>;
 
 pub trait VitalDomain {
-    type Vital: Copy + Eq + Hash;
-
     /// Retrieves the current value of the managed vital from the given combatant.
     ///
     /// # Errors
@@ -16,7 +13,7 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn get(&self, combatant: CombatantId) -> VitalResult<Self::Vital>;
+    fn get(&self, combatant: CombatantId) -> VitalResult<VitalType>;
 
     /// Sets the managed vital to an absolute value, verifying capacity restrictions.
     ///
@@ -28,7 +25,7 @@ pub trait VitalDomain {
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
     /// [`VitalError::ExceededMaxCapacity`]: crate::error::vital_error::VitalError::ExceededMaxCapacity
-    fn set(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<()>;
+    fn set(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<()>;
 
     /// Consumes a specified amount from the managed vital.
     ///
@@ -41,7 +38,7 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn consume(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue>;
+    fn consume(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType>;
 
     /// Restores a specified amount to the managed vital.
     ///
@@ -53,7 +50,7 @@ pub trait VitalDomain {
     /// the bounds of the combatant's current vitals allocation size.
     ///
     /// [`VitalError::VitalNotFound`]: crate::error::vital_error::VitalError::VitalNotFound
-    fn restore(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue>;
+    fn restore(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType>;
 
     /// Checks whether the managed vital has completely dropped to zero.
     ///

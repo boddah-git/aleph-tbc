@@ -4,11 +4,12 @@ use slotmap::new_key_type;
 
 new_key_type! {
     pub struct CombatantId;
-
 }
+
 pub type DamageTypeId = u8;
 pub type EffectId = u32;
 pub type SpellId = u32;
+pub type VitalId = u8;
 pub type Turn = u32;
 
 pub struct TurnSlot {

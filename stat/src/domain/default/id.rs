@@ -1,6 +1,4 @@
-use core::ids::DamageTypeId;
-
-use vital::model::VitalId;
+use core::ids::{DamageTypeId, VitalId};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Copy)]
 pub enum DefaultStatId {

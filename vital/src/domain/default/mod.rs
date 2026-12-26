@@ -5,24 +5,22 @@ use core::ids::CombatantId;
 use slotmap::SecondaryMap;
 
 use crate::{
-    domain::default::vital::DefaultVital,
+    domain::default::vital::CappedVital,
     error::VitalError,
     interface::{VitalDomain, VitalResult},
-    model::VitalValue,
+    model::VitalType,
 };
 
-pub struct DefaultVitalDomain {
-    combatants: SecondaryMap<CombatantId, DefaultVital>,
+pub struct CappedVitalDomain {
+    combatants: SecondaryMap<CombatantId, CappedVital>,
 }
 
-impl VitalDomain for DefaultVitalDomain {
-    type Vital = DefaultVital;
-
-    fn get(&self, combatant: CombatantId) -> VitalResult<Self::Vital> {
-        self.get_vital(combatant).copied()
+impl VitalDomain for CappedVitalDomain {
+    fn get(&self, combatant: CombatantId) -> VitalResult<VitalType> {
+        Ok(self.get_vital(combatant)?.get())
     }
 
-    fn set(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<()> {
+    fn set(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<()> {
         let vital = self.get_vital_mut(combatant)?;
         if value <= vital.max() {
             vital.set(value);
@@ -32,23 +30,23 @@ impl VitalDomain for DefaultVitalDomain {
         }
     }
 
-    fn consume(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue> {
+    fn consume(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType> {
         Ok(self.get_vital_mut(combatant)?.sub(value))
     }
 
-    fn restore(&mut self, combatant: CombatantId, value: VitalValue) -> VitalResult<VitalValue> {
+    fn restore(&mut self, combatant: CombatantId, value: VitalType) -> VitalResult<VitalType> {
         Ok(self.get_vital_mut(combatant)?.add(value))
     }
 
     fn is_depleted(&self, combatant: CombatantId) -> VitalResult<bool> {
-        Ok(self.get_vital(combatant)?.get() == 0)
+        Ok(self.get_vital(combatant)?.get() == 0.0)
     }
 }
 
-impl DefaultVitalDomain {
+impl CappedVitalDomain {
     pub fn new<I>(combatants: I) -> Self
     where
-        I: IntoIterator<Item = (CombatantId, DefaultVital)>,
+        I: IntoIterator<Item = (CombatantId, CappedVital)>,
     {
         let mut store = SecondaryMap::new();
         for (id, v) in combatants {
@@ -57,13 +55,13 @@ impl DefaultVitalDomain {
         Self { combatants: store }
     }
 
-    fn get_vital(&self, combatant: CombatantId) -> VitalResult<&DefaultVital> {
+    fn get_vital(&self, combatant: CombatantId) -> VitalResult<&CappedVital> {
         self.combatants
             .get(combatant)
             .ok_or_else(|| VitalError::CombatantNotFound(combatant))
     }
 
-    fn get_vital_mut(&mut self, combatant: CombatantId) -> VitalResult<&mut DefaultVital> {
+    fn get_vital_mut(&mut self, combatant: CombatantId) -> VitalResult<&mut CappedVital> {
         self.combatants
             .get_mut(combatant)
             .ok_or_else(|| VitalError::CombatantNotFound(combatant))

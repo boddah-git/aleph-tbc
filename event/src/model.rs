@@ -11,14 +11,19 @@ pub type EventId = u64;
 pub struct EventRecord {
     #[getset(get_copy = "pub")]
     id: EventId,
+
     #[getset(get_copy = "pub")]
     event_type: TypeId,
+
     #[getset(get_copy = "pub")]
     cause: Option<EventId>,
+
     #[getset(get_copy = "pub")]
     root: EventId,
+
     #[getset(get_copy = "pub")]
     depth: u32,
+
     event: Arc<dyn Any + Send + Sync>,
 }
 

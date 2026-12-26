@@ -1,12 +1,12 @@
 use core::{ids::CombatantId, testing::TestCombatants};
 
-use vital::domain::default::{DefaultVitalDomain, vital::DefaultVital};
+use vital::domain::default::{CappedVitalDomain, vital::CappedVital};
 
-pub const MAX_HP: u32 = 100;
+pub const MAX_HP: f64 = 100.0;
 
-pub fn setup() -> (DefaultVitalDomain, CombatantId) {
+pub fn setup() -> (CappedVitalDomain, CombatantId) {
     let mut combatants = TestCombatants::new();
     let target = combatants.spawn();
-    let domain = DefaultVitalDomain::new([(target, DefaultVital::new(MAX_HP))]);
+    let domain = CappedVitalDomain::new([(target, CappedVital::new(MAX_HP))]);
     (domain, target)
 }

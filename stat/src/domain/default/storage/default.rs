@@ -1,5 +1,7 @@
 use smallvec::SmallVec;
-use vital::model::{MAX_VITALS, VitalValue};
+
+pub const MAX_VITALS: usize = 16;
+pub const MAX_DAMAGE_TYPES: usize = 32;
 
 use crate::{
     domain::default::{id::DefaultStatId, storage::StatStorage},
@@ -19,7 +21,7 @@ pub struct DefaultStatStorage {
 
 impl DefaultStatStorage {
     pub fn new(
-        vitals: &[VitalValue],
+        vitals: &[f64],
         proficiency: &[f64],
         vs: &[f64],
         crit_rate: f64,
