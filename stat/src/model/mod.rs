@@ -5,8 +5,6 @@ pub mod modifier;
 pub mod operation;
 pub(crate) mod setters;
 
-pub type StatId = usize;
-
 #[derive(Debug, Clone, Getters, CopyGetters)]
 pub struct Stat {
     #[get_copy = "pub"]

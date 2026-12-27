@@ -1,15 +1,10 @@
 use aleph_core::ids::CombatantId;
-use std::hash::Hash;
 
 use crate::model::modifier::{ModifierDefinition, ModifierId};
 
-pub struct ModifierAdded<T>
-where
-    T: Copy + Eq + Hash,
-{
+pub struct ModifierAdded {
     pub combatant_id: CombatantId,
     pub modifier_id: ModifierId,
-    pub stat_type: T,
     pub definition: ModifierDefinition,
 }
 
