@@ -6,7 +6,6 @@ pub mod operation;
 pub(crate) mod setters;
 
 pub type StatId = usize;
-pub const MAX_STATS: usize = 16;
 
 #[derive(Debug, Clone, Getters, CopyGetters)]
 pub struct Stat {

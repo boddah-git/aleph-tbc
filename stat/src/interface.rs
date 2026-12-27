@@ -1,5 +1,4 @@
 use aleph_core::ids::CombatantId;
-use std::hash::Hash;
 
 use crate::{
     error::StatError,
@@ -15,58 +14,43 @@ pub enum RemovalResult {
     Removed,
 }
 
-/// Stats and the modifiers applied to them.
+/// One stat (attack, speed, ...) for every combatant that has it, along with
+/// the modifiers applied to it. Use one domain per stat.
 pub trait StatDomain {
-    type StatId: Copy + Eq + Hash;
-
-    /// Returns the absolute value of a certain Stat.
+    /// Returns the value of the stat, with all modifiers applied.
     ///
     /// # Errors
     ///
-    /// - [`StatError::CombatantNotFound`] if the combatant is not present
-    /// - [`StatError::StatNotFound`] if it doesn't have that stat
+    /// - [`StatError::CombatantNotFound`] if the combatant doesn't have this stat
     ///
     /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
-    /// [`StatError::StatNotFound`]: crate::error::StatError::StatNotFound
-    fn get_stat(&self, combatant: CombatantId, stat: Self::StatId) -> StatResult<f64>;
+    fn get(&self, combatant: CombatantId) -> StatResult<f64>;
 
-    /// Applies a modifier to one or more stats of the given combatant.
+    /// Applies a modifier with one stack.
     ///
-    /// A modifier identifier represents a single logical modifier that may affect
-    /// multiple stats simultaneously. The same modifier instance is applied to
-    /// every stat listed in `stat_types`, sharing the same configuration and
-    /// stack count across all affected stats.
-    ///
-    /// If a modifier with the same identifier is already present on the combatant,
-    /// the operation fails instead of replacing or merging the existing modifier.
+    /// The same identifier can be used in several stat domains to mark
+    /// modifiers that share an origin. Within one domain it must be unique per
+    /// combatant.
     ///
     /// # Errors
     ///
-    /// - [`StatError::ModifierAlreadyPresent`] if the combatant already has
-    ///   a modifier with the provided identifier.
-    /// - [`StatError::CombatantNotFound`] if the combatant is not present
-    /// - [`StatError::NoStatsForModifier`] if `stat_types` is empty
-    /// - [`StatError::StatNotFound`] if any of the stats doesn't exist
     /// - [`StatError::InvalidValue`] if the modifier's value isn't finite
+    /// - [`StatError::CombatantNotFound`] if the combatant doesn't have this stat
+    /// - [`StatError::ModifierAlreadyPresent`] if the identifier is taken
     ///
-    /// [`StatError::NoStatsForModifier`]: crate::error::StatError::NoStatsForModifier
-    /// [`StatError::StatNotFound`]: crate::error::StatError::StatNotFound
     /// [`StatError::InvalidValue`]: crate::error::StatError::InvalidValue
-    /// [`StatError::ModifierAlreadyPresent`]: crate::error::StatError::ModifierAlreadyPresent
     /// [`StatError::CombatantNotFound`]: crate::error::StatError::CombatantNotFound
+    /// [`StatError::ModifierAlreadyPresent`]: crate::error::StatError::ModifierAlreadyPresent
     fn add_modifier(
         &mut self,
         combatant: CombatantId,
-        identifier: ModifierId,
-        stat_types: &[Self::StatId],
-        modifier: ModifierDefinition,
+        id: ModifierId,
+        definition: ModifierDefinition,
     ) -> StatResult<()>;
 
     /// Adds stacks to an existing modifier.
     ///
-    /// Since a modifier represents a single logical effect, the specified number
-    /// of stacks is applied uniformly to every stat currently affected by the
-    /// modifier. The returned value is the new shared stack count after the
+    /// The returned value is the new stack count after the
     /// operation completes.
     ///
     /// # Errors
@@ -89,9 +73,7 @@ pub trait StatDomain {
 
     /// Removes a modifier from the given combatant.
     ///
-    /// The modifier is removed from every stat it currently affects. If the
-    /// operation succeeds, the modifier is guaranteed to no longer exist on the
-    /// combatant.
+    /// All of its stacks are removed from this stat.
     ///
     /// Returns [`RemovalResult::Removed`] when the modifier is successfully
     /// removed.
@@ -111,10 +93,6 @@ pub trait StatDomain {
     ) -> StatResult<RemovalResult>;
 
     /// Removes stacks from an existing modifier.
-    ///
-    /// Since a modifier represents a single logical effect, the specified number
-    /// of stacks is removed uniformly from every stat currently affected by the
-    /// modifier.
     ///
     /// Returns [`RemovalResult::Removed`] if the modifier is completely removed
     /// after the operation, or [`RemovalResult::StillPresent`] if one or more

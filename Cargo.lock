@@ -231,7 +231,6 @@ dependencies = [
  "getset",
  "rustc-hash",
  "slotmap",
- "smallvec",
  "thiserror",
 ]
 

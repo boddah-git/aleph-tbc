@@ -13,10 +13,6 @@ pub enum StatError {
     MaxStacksReached(usize),
     #[error("Modifier {0} is already present")]
     ModifierAlreadyPresent(ModifierId),
-    #[error("No stats were given for the modifier")]
-    NoStatsForModifier,
-    #[error("Stat not found in the combatant's storage")]
-    StatNotFound,
     #[error("Modifier value must be finite")]
     InvalidValue,
 }

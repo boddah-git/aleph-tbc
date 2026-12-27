@@ -7,20 +7,20 @@ use stat::interface::StatDomain;
 use vital::interface::VitalDomain;
 
 /// Owns every combatant and the domains that hold their data.
-pub struct Arena<Stat> {
+pub struct Arena {
     combatants: SlotMap<CombatantId, ()>,
     vitals: Vec<Box<dyn VitalDomain>>,
-    stats: Option<Box<dyn StatDomain<StatId = Stat>>>,
+    stats: Vec<Box<dyn StatDomain>>,
     effects: TurnEffectDomain,
     events: EventDomain,
 }
 
-impl<Stat> Arena<Stat> {
+impl Arena {
     pub fn new(registry: InMemoryEffectRegistry) -> Self {
         Self {
             combatants: SlotMap::with_key(),
             vitals: Vec::new(),
-            stats: None,
+            stats: Vec::new(),
             effects: TurnEffectDomain::new(registry),
             events: EventDomain::new(),
         }

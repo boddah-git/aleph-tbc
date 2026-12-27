@@ -9,7 +9,6 @@ aleph-core.path = "../core"
 
 rustc-hash.workspace = true
 getset.workspace = true
-smallvec.workspace = true
 slotmap.workspace = true
 
 [dev-dependencies]
