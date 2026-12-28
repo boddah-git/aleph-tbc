@@ -9,6 +9,7 @@ new_key_type! {
 pub type EffectId = u32;
 pub type SpellId = u32;
 pub type VitalId = u8;
+pub type StatId = u8;
 pub type Turn = u32;
 
 pub struct TurnSlot {

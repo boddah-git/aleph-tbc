@@ -26,9 +26,12 @@ dependencies = [
  "aleph-core",
  "effect",
  "event",
+ "rustc-hash",
  "slotmap",
  "spell",
  "stat",
+ "thiserror",
+ "turn",
  "vital",
 ]
 

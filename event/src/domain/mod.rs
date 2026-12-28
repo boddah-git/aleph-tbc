@@ -5,7 +5,8 @@ use std::sync::Arc;
 
 mod cursor;
 
-use crate::domain::cursor::HistoryCursor;
+pub use cursor::HistoryCursor;
+
 use crate::error::EventError;
 use crate::interface::{EventBus, EventResult};
 use crate::model::{EventId, EventRecord, HistoryLog};
@@ -85,6 +86,26 @@ impl EventDomain {
             log: Arc::clone(&self.history),
             position: self.committed_len(),
         }
+    }
+
+    /// Queues an event caused by an already committed one. Unlike
+    /// [`EventBus::emit_child`] this enforces no depth limit, so the caller
+    /// has to stop runaway chains.
+    pub fn emit_caused_by<T: Any + Send + Sync>(
+        &mut self,
+        cause: &EventRecord,
+        event: T,
+    ) -> EventId {
+        let id = self.allocate_id();
+        let depth = cause.depth().saturating_add(1);
+        self.pending.push_back(EventRecord::new(
+            id,
+            Some(cause.id()),
+            cause.root(),
+            depth,
+            event,
+        ));
+        id
     }
 
     fn allocate_id(&mut self) -> EventId {

@@ -10,5 +10,11 @@ spell.path = "../spell"
 effect.path = "../effect"
 vital.path = "../vital"
 stat.path = "../stat"
+turn.path = "../turn"
+thiserror.workspace = true
 
 slotmap.workspace = true
+rustc-hash.workspace = true
+
+[dev-dependencies]
+aleph-core = { path = "../core", features = ["testing"] }
