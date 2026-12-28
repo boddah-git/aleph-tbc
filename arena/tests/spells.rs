@@ -3,7 +3,7 @@ mod shared;
 use crate::shared::fixtures::*;
 use arena::{
     error::ArenaError,
-    event::{Countered, SpellCasting, filters},
+    event::{Canceled, SpellCasting, filters},
 };
 use event::{filter::EventFilter, interface::EventReader};
 use vital::event::{VitalConsumed, VitalDepleted};
@@ -35,7 +35,7 @@ fn counterspell_stops_a_spell_before_it_runs() {
     let mut battle = battle();
     let (alice, bob) = (battle.alice, battle.bob);
     battle.arena.add_effect(bob, None, COUNTERSPELL).unwrap();
-    let mut listener = battle.arena.listen(filters::vitals().of::<Countered>());
+    let mut listener = battle.arena.listen(filters::vitals().of::<Canceled>());
 
     let ran = Attack {
         damage: ATTACK_DAMAGE,
@@ -46,7 +46,7 @@ fn counterspell_stops_a_spell_before_it_runs() {
     assert_eq!(battle.arena.vital(bob, battle.health).unwrap(), 100.0);
     let records = listener.try_read().unwrap();
     assert_eq!(records.len(), 1);
-    assert!(records[0].is::<Countered>());
+    assert!(records[0].is::<Canceled>());
 }
 
 #[test]
@@ -100,7 +100,7 @@ fn ending_an_outer_action_closes_the_ones_left_inside() {
 fn countering_twice_is_published_once() {
     let mut battle = battle();
     let action = battle.arena.begin(()).unwrap();
-    let mut listener = battle.arena.listen(EventFilter::new().of::<Countered>());
+    let mut listener = battle.arena.listen(EventFilter::new().of::<Canceled>());
 
     battle.arena.counter(action.id()).unwrap();
     battle.arena.counter(action.id()).unwrap();

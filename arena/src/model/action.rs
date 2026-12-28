@@ -6,7 +6,7 @@ use spell::model::context::SpellContext;
 
 use crate::{
     error::{ArenaError, ArenaResult},
-    event::{Countered, EffectActivating, EffectTriggered, SpellCasting},
+    event::{Canceled, EffectActivating, EffectTriggered, SpellCasting},
     model::{Arena, OpenAction},
 };
 
@@ -85,7 +85,7 @@ impl Arena {
             .ok_or(ArenaError::NotOpen(action))?;
         if !open.countered {
             open.countered = true;
-            self.publish(Countered { action })?;
+            self.publish(Canceled { action })?;
         }
         Ok(())
     }

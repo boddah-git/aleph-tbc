@@ -34,7 +34,7 @@ pub struct EffectActivating {
 }
 
 #[derive(Debug, Clone, Copy)]
-pub struct Countered {
+pub struct Canceled {
     pub action: EventId,
 }
 
