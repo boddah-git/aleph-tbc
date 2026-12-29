@@ -66,3 +66,7 @@ Also, since turns are never mentioned in the business logic, this system technic
 | `stat` | Stats and modifiers |
 | `vital` | Health, mana and other capped values |
 | `bindings` | FFI (placeholder) |
+
+## Example
+
+`cargo run -p aleph-example` starts a terminal battle against a training dummy.

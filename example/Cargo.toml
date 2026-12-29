@@ -1,0 +1,19 @@
+[package]
+name = "aleph-example"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+aleph-core.path = "../core"
+arena.path = "../arena"
+effect.path = "../effect"
+event.path = "../event"
+spell.path = "../spell"
+stat.path = "../stat"
+turn.path = "../turn"
+vital.path = "../vital"
+
+anyhow = "1"
+dialoguer = "0.12"
+rand = "0.10"
